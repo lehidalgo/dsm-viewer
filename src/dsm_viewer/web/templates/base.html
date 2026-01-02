@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DSM Planning Viewer{% endblock %}</title>
+
+    <!-- HTMX for dynamic updates -->
+    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dsm': '#3B82F6',
+                        'cost': '#10B981',
+                        'pricing': '#8B5CF6',
+                        'data': '#F59E0B',
+                        'docs': '#EC4899',
+                        'reports': '#06B6D4',
+                        'other': '#6B7280',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    {% block content %}{% endblock %}
+
+    <script>
+        // HTMX event handlers
+        document.body.addEventListener('htmx:afterSwap', function(event) {
+            // Scroll to viewer when a file is loaded
+            if (event.detail.target.id === 'viewer-container') {
+                event.detail.target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>

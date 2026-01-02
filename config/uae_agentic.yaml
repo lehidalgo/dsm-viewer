@@ -1,0 +1,37 @@
+# UAE Agentic Project - DSM Viewer Configuration
+
+data_source:
+  type: local
+  local_path: /Users/laht/projects/dsmplanning/output
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  reload: false
+
+# To use Google Drive instead:
+# data_source:
+#   type: gdrive
+#   gdrive_folder_id: "your-folder-id"
+#
+# Then run: gcloud auth application-default login \
+#   --scopes=https://www.googleapis.com/auth/drive.readonly
+
+costing:
+  team:
+    devs: 3
+    hours_per_week_per_dev: 20.0
+    focus_factor: 0.65
+
+  costs:
+    labor_rate_per_hour: 10.36
+    fixed_monthly: 700.0
+
+  pricing:
+    market_rate: 67.0
+    discount_tiers: [0, 20, 40, 60, 70, 80, 85]
+    target_margin: 0.30
+    max_loss_risk: 0.05
+
+  thresholds:
+    safe_probability: 0.85

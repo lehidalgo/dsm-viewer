@@ -1,0 +1,814 @@
+<!-- Guide: DSM Planning Methodology -->
+<div class="p-6 space-y-8 max-w-6xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">DSM Planning Methodology Guide</h1>
+
+    <!-- Quick Navigation -->
+    <nav class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <h2 class="text-sm font-semibold text-blue-800 mb-2">Quick Navigation</h2>
+        <div class="flex flex-wrap gap-2">
+            <a href="#pipeline" class="text-sm text-blue-600 hover:text-blue-800 underline">Pipeline</a>
+            <span class="text-gray-400">|</span>
+            <a href="#metrics" class="text-sm text-blue-600 hover:text-blue-800 underline">Key Metrics</a>
+            <span class="text-gray-400">|</span>
+            <a href="#dsm" class="text-sm text-blue-600 hover:text-blue-800 underline">DSM Analysis</a>
+            <span class="text-gray-400">|</span>
+            <a href="#simulation" class="text-sm text-blue-600 hover:text-blue-800 underline">Monte Carlo</a>
+            <span class="text-gray-400">|</span>
+            <a href="#formulas" class="text-sm text-blue-600 hover:text-blue-800 underline">Cost Formulas</a>
+            <span class="text-gray-400">|</span>
+            <a href="#parameters" class="text-sm text-blue-600 hover:text-blue-800 underline">Dashboard Parameters</a>
+            <span class="text-gray-400">|</span>
+            <a href="#pricing" class="text-sm text-blue-600 hover:text-blue-800 underline">Pricing Strategies</a>
+            <span class="text-gray-400">|</span>
+            <a href="#config" class="text-sm text-blue-600 hover:text-blue-800 underline">Configuration</a>
+        </div>
+    </nav>
+
+    <!-- 1. Pipeline Overview -->
+    <section id="pipeline" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            How DSM Planning Works
+        </h2>
+        <p class="text-gray-700 mb-4">
+            DSM Planning transforms your task data through a multi-stage analysis pipeline
+            to produce actionable project estimates, cost analysis, and pricing recommendations.
+        </p>
+
+        <!-- Pipeline Flow Diagram -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+                <div class="flex flex-col items-center bg-white p-3 rounded-lg border shadow-sm min-w-[120px]">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                        <span class="font-bold text-blue-600">1</span>
+                    </div>
+                    <span class="font-medium">Input CSV</span>
+                    <span class="text-gray-500 text-xs">Tasks + Dependencies</span>
+                </div>
+                <svg class="w-6 h-6 text-gray-400 transform rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <div class="flex flex-col items-center bg-white p-3 rounded-lg border shadow-sm min-w-[120px]">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                        <span class="font-bold text-green-600">2</span>
+                    </div>
+                    <span class="font-medium">DSM Analysis</span>
+                    <span class="text-gray-500 text-xs">Optimize Order</span>
+                </div>
+                <svg class="w-6 h-6 text-gray-400 transform rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <div class="flex flex-col items-center bg-white p-3 rounded-lg border shadow-sm min-w-[120px]">
+                    <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mb-2">
+                        <span class="font-bold text-yellow-600">3</span>
+                    </div>
+                    <span class="font-medium">Monte Carlo</span>
+                    <span class="text-gray-500 text-xs">1000 Simulations</span>
+                </div>
+                <svg class="w-6 h-6 text-gray-400 transform rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <div class="flex flex-col items-center bg-white p-3 rounded-lg border shadow-sm min-w-[120px]">
+                    <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                        <span class="font-bold text-purple-600">4</span>
+                    </div>
+                    <span class="font-medium">Cost Analysis</span>
+                    <span class="text-gray-500 text-xs">Financial Model</span>
+                </div>
+                <svg class="w-6 h-6 text-gray-400 transform rotate-90 md:rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <div class="flex flex-col items-center bg-white p-3 rounded-lg border shadow-sm min-w-[120px]">
+                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mb-2">
+                        <span class="font-bold text-red-600">5</span>
+                    </div>
+                    <span class="font-medium">Pricing</span>
+                    <span class="text-gray-500 text-xs">Recommendations</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Key Metrics (moved earlier - foundational) -->
+    <section id="metrics" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Key Metrics Explained
+        </h2>
+        <p class="text-gray-600 mb-4 text-sm">
+            Understanding these metrics is essential for interpreting all results in the dashboard.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-4">
+            <!-- Percentile Metrics -->
+            <div class="space-y-3">
+                <h3 class="font-medium text-gray-900 text-sm uppercase tracking-wide">Statistical Percentiles</h3>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="font-semibold text-blue-900">P50 (Median)</div>
+                    <p class="text-sm text-blue-700 mt-1">
+                        50% of simulations complete at or below this value. Your <strong>expected</strong> outcome.
+                    </p>
+                </div>
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="font-semibold text-green-900">P85 (Conservative)</div>
+                    <p class="text-sm text-green-700 mt-1">
+                        85% of simulations complete at or below this. Use for <strong>planning and pricing</strong>.
+                    </p>
+                </div>
+                <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                    <div class="font-semibold text-orange-900">P95 (Worst Case)</div>
+                    <p class="text-sm text-orange-700 mt-1">
+                        95% of simulations complete at or below this. Use for <strong>risk assessment</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Business Metrics -->
+            <div class="space-y-3">
+                <h3 class="font-medium text-gray-900 text-sm uppercase tracking-wide">Business Metrics</h3>
+                <div class="bg-gray-50 border rounded-lg p-4">
+                    <div class="font-semibold text-gray-900">Effective Rate</div>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Market Rate × (1 - Discount%). The actual hourly rate after discount.
+                    </p>
+                    <div class="mt-2 text-xs font-mono bg-white p-2 rounded">67 EUR × (1 - 20%) = 53.60 EUR/h</div>
+                </div>
+                <div class="bg-gray-50 border rounded-lg p-4">
+                    <div class="font-semibold text-gray-900">Expected Revenue</div>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Hours (P85) × Effective Rate. Projected billing for hourly engagements.
+                    </p>
+                </div>
+                <div class="bg-gray-50 border rounded-lg p-4">
+                    <div class="font-semibold text-gray-900">Profit Probability</div>
+                    <p class="text-sm text-gray-600 mt-1">
+                        % of simulations where Revenue > Cost. Aim for <strong>≥ 85%</strong> for safe pricing.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. DSM Analysis -->
+    <section id="dsm" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z"/>
+            </svg>
+            Design Structure Matrix (DSM)
+        </h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="font-medium text-gray-900 mb-2">What is a DSM?</h3>
+                <p class="text-gray-700 text-sm mb-4">
+                    A <strong>Design Structure Matrix</strong> is a square matrix representing task dependencies.
+                    If task B depends on task A, the cell at row B, column A contains a mark.
+                </p>
+                <h3 class="font-medium text-gray-900 mb-2">Clustering Methods</h3>
+                <ul class="text-sm text-gray-700 space-y-2">
+                    <li class="flex items-start gap-2">
+                        <span class="text-green-600 font-bold">Markov:</span>
+                        <span>Groups tasks by dependency flow using random walk simulation.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-green-600 font-bold">Hierarchical:</span>
+                        <span>Builds nested clusters based on dependency similarity.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-green-600 font-bold">Tarjan's SCC:</span>
+                        <span>Identifies cycles (strongly connected components) in the graph.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-2">Key Concepts</h3>
+                <dl class="text-sm space-y-3">
+                    <div>
+                        <dt class="font-medium text-gray-700">Feedback Loops</dt>
+                        <dd class="text-gray-600">Backward dependencies causing potential rework cycles.</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-700">Torn Matrix</dt>
+                        <dd class="text-gray-600">Optimally reordered DSM that minimizes feedback above diagonal.</dd>
+                    </div>
+                    <div>
+                        <dt class="font-medium text-gray-700">Clusters</dt>
+                        <dd class="text-gray-600">Groups of tightly coupled tasks that should execute together.</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Monte Carlo Simulation -->
+    <section id="simulation" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            Monte Carlo Simulation
+        </h2>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="font-medium text-gray-900 mb-2">Simulation Process</h3>
+                <ol class="text-sm text-gray-700 space-y-2 list-decimal list-inside">
+                    <li>Run 1000 simulations of project execution</li>
+                    <li>Sample each task's duration from PERT distribution</li>
+                    <li>Apply rework probability based on feedback loops</li>
+                    <li>Execute tasks respecting dependencies and parallelism</li>
+                    <li>Aggregate results into P50, P85, P95 distributions</li>
+                </ol>
+
+                <h3 class="font-medium text-gray-900 mt-4 mb-2">PERT Distribution</h3>
+                <p class="text-sm text-gray-700 mb-2">Each task uses three estimates:</p>
+                <ul class="text-sm text-gray-700 space-y-1">
+                    <li><strong>Optimistic (O):</strong> Best-case scenario</li>
+                    <li><strong>Most Likely (M):</strong> Expected duration</li>
+                    <li><strong>Pessimistic (P):</strong> Worst-case scenario</li>
+                </ul>
+                <p class="text-sm text-gray-600 mt-2 bg-gray-100 p-2 rounded font-mono">
+                    Mean = (O + 4M + P) / 6
+                </p>
+            </div>
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-2">Rework Modeling</h3>
+                <p class="text-sm text-gray-700 mb-3">
+                    When a task in a cycle completes, there's a probability it triggers rework
+                    of dependent tasks. This is controlled by <code class="bg-gray-200 px-1 rounded">rework_probability</code>.
+                </p>
+
+                <div class="bg-amber-50 border border-amber-200 rounded p-3 mt-4">
+                    <div class="flex items-center gap-2 text-amber-800 font-medium text-sm mb-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Why Duration is Fixed
+                    </div>
+                    <p class="text-xs text-amber-700">
+                        Duration comes from Monte Carlo simulation and cannot change with sidebar parameters.
+                        Only cost and revenue calculations respond to parameter adjustments.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Cost Formulas -->
+    <section id="formulas" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            Cost & Revenue Formulas
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Cost Calculation -->
+            <div>
+                <h3 class="font-medium text-gray-900 mb-3">Internal Cost Calculation</h3>
+                <div class="bg-purple-50 p-4 rounded-lg text-sm font-mono space-y-2 border border-purple-200">
+                    <p class="text-purple-800">hours = duration_days × 8</p>
+                    <p class="text-purple-800">weeks = duration_days / 5</p>
+                    <p class="text-purple-800">months = duration_days / 20</p>
+                    <p class="text-purple-600 pt-2 border-t border-purple-300">labor_cost = devs × hours_per_week × weeks × focus_factor × labor_rate</p>
+                    <p class="text-purple-600">fixed_cost = months × fixed_monthly</p>
+                    <p class="font-bold text-purple-900 pt-2 border-t border-purple-300">total_cost = labor_cost + fixed_cost</p>
+                </div>
+            </div>
+
+            <!-- Revenue Calculation -->
+            <div>
+                <h3 class="font-medium text-gray-900 mb-3">Revenue Calculation (Hourly Billing)</h3>
+                <div class="bg-green-50 p-4 rounded-lg text-sm font-mono space-y-2 border border-green-200">
+                    <p class="text-green-800">effective_rate = market_rate × (1 - discount%)</p>
+                    <p class="font-bold text-green-900 pt-2 border-t border-green-300">revenue = hours × effective_rate</p>
+                    <p class="font-bold text-green-900">margin = revenue - total_cost</p>
+                </div>
+
+                <h3 class="font-medium text-gray-900 mb-3 mt-4">Constants</h3>
+                <div class="flex gap-4 text-sm">
+                    <div class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded">
+                        <code class="font-mono font-bold">8</code>
+                        <span class="text-gray-600">hours/day</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded">
+                        <code class="font-mono font-bold">5</code>
+                        <span class="text-gray-600">days/week</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded">
+                        <code class="font-mono font-bold">20</code>
+                        <span class="text-gray-600">days/month</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount Viability -->
+        <div class="bg-gray-50 rounded-lg p-4 mt-6">
+            <h3 class="font-medium text-gray-900 mb-3">Discount Viability Analysis</h3>
+            <p class="text-sm text-gray-700 mb-3">
+                The system compares <strong>Revenue</strong> against <strong>Cost</strong> across all 1000 simulations:
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="flex items-center gap-2 bg-white p-3 rounded border">
+                    <span class="w-4 h-4 bg-green-500 rounded-full flex-shrink-0"></span>
+                    <div>
+                        <strong class="text-green-700">Safe</strong>
+                        <p class="text-gray-600 text-xs">Profit probability ≥ 85%</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white p-3 rounded border">
+                    <span class="w-4 h-4 bg-yellow-500 rounded-full flex-shrink-0"></span>
+                    <div>
+                        <strong class="text-yellow-700">Marginal</strong>
+                        <p class="text-gray-600 text-xs">Profit probability 50-85%</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white p-3 rounded border">
+                    <span class="w-4 h-4 bg-red-500 rounded-full flex-shrink-0"></span>
+                    <div>
+                        <strong class="text-red-700">Risky</strong>
+                        <p class="text-gray-600 text-xs">Profit probability < 50%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Dashboard Parameters (THE consolidated reference) -->
+    <section id="parameters" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+            Dashboard Parameters Reference
+        </h2>
+        <p class="text-gray-700 mb-6">
+            The sidebar allows you to adjust parameters and see how they affect costs, revenue, and margins.
+            Click <strong>Apply</strong> to recalculate with your custom values.
+        </p>
+
+        <!-- Team Size -->
+        <div class="mb-6 border-l-4 border-blue-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Scenario</span>
+                Team Size (developers)
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Number of developers working in parallel. Each "slot" in the Monte Carlo simulation represents one developer.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Effects</div>
+                    <ul class="text-gray-700 space-y-1">
+                        <li>• Duration ↓ (more devs = faster)</li>
+                        <li>• Selects which simulation to display</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Examples</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">1 dev</code> → 586 days</li>
+                        <li><code class="bg-white px-1 rounded">3 devs</code> → 196 days</li>
+                        <li><code class="bg-white px-1 rounded">7 devs</code> → 88 days</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                    <div class="text-xs text-blue-600 uppercase mb-1">Note</div>
+                    <p class="text-blue-700 text-xs">Duration is from simulation - changing team size loads different simulation results.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount % -->
+        <div class="mb-6 border-l-4 border-green-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-xs">Scenario</span>
+                Discount %
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Percentage reduction from market rate for hourly billing. Affects revenue and margin.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Formula</div>
+                    <div class="font-mono text-xs bg-white p-2 rounded">
+                        Effective Rate = Market Rate × (1 - Discount%)
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Examples (67 EUR/h market rate)</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">0%</code> → 67.00 EUR/h</li>
+                        <li><code class="bg-white px-1 rounded">20%</code> → 53.60 EUR/h</li>
+                        <li><code class="bg-white px-1 rounded">40%</code> → 40.20 EUR/h</li>
+                    </ul>
+                </div>
+                <div class="bg-red-50 p-3 rounded border border-red-200">
+                    <div class="text-xs text-red-600 uppercase mb-1">Warning</div>
+                    <p class="text-red-700 text-xs">High discounts (70%+) often result in loss. Check profit probability!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hours/Week/Dev -->
+        <div class="mb-6 border-l-4 border-purple-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-xs">Team</span>
+                Hours/Week/Dev
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Average hours each developer works per week on this project.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Effects</div>
+                    <ul class="text-gray-700 space-y-1">
+                        <li>• Cost ↑ (more hours = higher labor cost)</li>
+                        <li>• Duration unchanged</li>
+                        <li>• Margin ↓</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Common Values</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">40</code> → Full-time dedicated</li>
+                        <li><code class="bg-white px-1 rounded">20</code> → Half-time or shared</li>
+                        <li><code class="bg-white px-1 rounded">8</code> → One day per week</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Use Cases</div>
+                    <p class="text-gray-700 text-xs">Model part-time teams, shared resources, or fractional allocations.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Focus Factor -->
+        <div class="mb-6 border-l-4 border-indigo-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded text-xs">Team</span>
+                Focus Factor
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Fraction of work hours spent on productive, billable project work (0.3 to 1.0).
+            </p>
+            <div class="bg-amber-50 border border-amber-200 rounded p-3 mb-3">
+                <div class="flex items-center gap-2 text-amber-800 font-medium text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    Key Insight
+                </div>
+                <p class="text-sm text-amber-700 mt-1">
+                    Lower focus = <strong>higher costs</strong>. At 35% focus, you pay for 100% of time but get 35% productivity.
+                </p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Cost Impact (88-day project)</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-green-100 text-green-700 px-1 rounded">1.0</code> → ~8,500 EUR (ideal)</li>
+                        <li><code class="bg-white px-1 rounded">0.65</code> → ~10,200 EUR (typical)</li>
+                        <li><code class="bg-red-100 text-red-700 px-1 rounded">0.35</code> → ~12,000 EUR (high overhead)</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Typical Values</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">0.80-1.0</code> → Focused startup</li>
+                        <li><code class="bg-white px-1 rounded">0.60-0.75</code> → Typical team</li>
+                        <li><code class="bg-white px-1 rounded">0.30-0.40</code> → High overhead enterprise</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Labor Rate -->
+        <div class="mb-6 border-l-4 border-orange-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded text-xs">Cost</span>
+                Labor Rate (EUR/hr)
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Your <strong>internal cost</strong> per developer hour. NOT the billing rate - what each hour costs YOU.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">How to Calculate</div>
+                    <div class="font-mono text-xs bg-white p-2 rounded mb-2">
+                        (Annual Salary + Benefits) / (52 × 40)
+                    </div>
+                    <p class="text-gray-600 text-xs">Include: salary, taxes, insurance, equipment, training</p>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Examples by Seniority</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">10 EUR</code> → Junior / low-cost region</li>
+                        <li><code class="bg-white px-1 rounded">25 EUR</code> → Mid-level</li>
+                        <li><code class="bg-white px-1 rounded">50 EUR</code> → Senior / high-cost region</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 p-3 rounded border border-blue-200">
+                    <div class="text-xs text-blue-600 uppercase mb-1">Tip</div>
+                    <p class="text-blue-700 text-xs">Use fully-loaded cost. A 50K EUR salary typically becomes ~30 EUR/hour fully loaded.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fixed Monthly -->
+        <div class="mb-6 border-l-4 border-red-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-xs">Cost</span>
+                Fixed Monthly (EUR)
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Monthly overhead costs independent of labor hours. Spread across project duration.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">What to Include</div>
+                    <ul class="text-gray-700 space-y-1 text-xs">
+                        <li>• Software licenses (IDE, SaaS)</li>
+                        <li>• Cloud infrastructure</li>
+                        <li>• Office space allocation</li>
+                        <li>• Project management tools</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Examples</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">200 EUR</code> → Minimal tooling</li>
+                        <li><code class="bg-white px-1 rounded">700 EUR</code> → Typical SaaS stack</li>
+                        <li><code class="bg-white px-1 rounded">2,000 EUR</code> → Heavy cloud usage</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Impact (4-month project)</div>
+                    <div class="font-mono text-xs bg-white p-2 rounded">
+                        4 × 700 = <strong>2,800 EUR</strong> fixed cost
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Rate -->
+        <div class="mb-6 border-l-4 border-teal-500 pl-4">
+            <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded text-xs">Pricing</span>
+                Market Rate (EUR/hr)
+            </h3>
+            <p class="text-sm text-gray-600 mt-1 mb-3">
+                Your <strong>external billing rate</strong> per hour. What you charge clients before discounts.
+            </p>
+            <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Margin Calculation</div>
+                    <div class="font-mono text-xs bg-white p-2 rounded">
+                        (Market - Labor) / Market<br>
+                        (67 - 10) / 67 = <strong>85%</strong>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-3 rounded">
+                    <div class="text-xs text-gray-500 uppercase mb-1">Examples by Market</div>
+                    <ul class="space-y-1">
+                        <li><code class="bg-white px-1 rounded">40-60 EUR</code> → Budget/offshore</li>
+                        <li><code class="bg-white px-1 rounded">60-90 EUR</code> → Mid-market EU</li>
+                        <li><code class="bg-white px-1 rounded">100-150 EUR</code> → Premium</li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 p-3 rounded border border-green-200">
+                    <div class="text-xs text-green-600 uppercase mb-1">Revenue Example</div>
+                    <p class="text-green-700 text-xs">704h × 67 EUR = <strong>47,168 EUR</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Reference Table -->
+        <div class="bg-blue-50 rounded-lg p-4 mt-6">
+            <h3 class="font-semibold text-blue-900 mb-3">Quick Reference: Parameter Effects</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-blue-800">
+                            <th class="py-2 pr-4">When Parameter ↑</th>
+                            <th class="py-2 px-4">Duration</th>
+                            <th class="py-2 px-4">Cost</th>
+                            <th class="py-2 px-4">Revenue</th>
+                            <th class="py-2 px-4">Margin</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700">
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Team Size</td>
+                            <td class="py-2 px-4 text-green-600">↓</td>
+                            <td class="py-2 px-4 text-green-600">↓</td>
+                            <td class="py-2 px-4 text-green-600">↓</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Discount %</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↓</td>
+                            <td class="py-2 px-4 text-red-600">↓</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Hours/Week/Dev</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↑</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↓</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Focus Factor</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-green-600">↓</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-green-600">↑</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Labor Rate</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↑</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↓</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Fixed Monthly</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↑</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-red-600">↓</td>
+                        </tr>
+                        <tr class="border-t border-blue-200">
+                            <td class="py-2 pr-4 font-medium">Market Rate</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-gray-500">→</td>
+                            <td class="py-2 px-4 text-green-600">↑</td>
+                            <td class="py-2 px-4 text-green-600">↑</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-blue-600 mt-2">↑ increases, ↓ decreases, → no change</p>
+        </div>
+    </section>
+
+    <!-- 7. Pricing Strategies -->
+    <section id="pricing" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+            </svg>
+            Pricing Strategies
+        </h2>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Billing Models -->
+            <div>
+                <h3 class="font-medium text-gray-900 mb-3">Billing Models</h3>
+                <div class="space-y-3">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div class="font-semibold text-blue-900">Hourly (Time & Materials)</div>
+                        <p class="text-sm text-blue-700 mt-1">
+                            Bill actual hours at Market Rate minus Discount. Lower risk, variable revenue.
+                        </p>
+                        <div class="text-xs font-mono mt-2 bg-white p-2 rounded">
+                            Revenue = Hours × Market Rate × (1 - Discount%)
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                        <div class="font-semibold text-purple-900">Fixed-Price Quote</div>
+                        <p class="text-sm text-purple-700 mt-1">
+                            Set project price upfront. Higher risk requires conservative estimates.
+                        </p>
+                        <p class="text-xs text-purple-600 mt-2">
+                            Use Pricing tab recommendations based on P85 cost distribution.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fixed-Price Points -->
+            <div>
+                <h3 class="font-medium text-gray-900 mb-3">Fixed-Price Recommendations</h3>
+                <dl class="space-y-3 text-sm">
+                    <div class="bg-blue-50 p-3 rounded border border-blue-100">
+                        <dt class="font-medium text-blue-800">Optimal Price</dt>
+                        <dd class="text-blue-700">Maximizes expected profit. P50 cost + target margin (30%).</dd>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded border border-green-100">
+                        <dt class="font-medium text-green-800">Safe Price</dt>
+                        <dd class="text-green-700">Ensures ≥85% profit probability. P85 cost + risk buffer.</dd>
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded border border-purple-100">
+                        <dt class="font-medium text-purple-800">Target Price</dt>
+                        <dd class="text-purple-700">Achieves your configured target margin at P50 cost.</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Configuration Reference -->
+    <section id="config" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            YAML Configuration Reference
+        </h2>
+        <p class="text-gray-600 text-sm mb-4">
+            These settings are defined in your project's YAML config file. For interactive adjustment, use the sidebar.
+        </p>
+
+        <div class="grid md:grid-cols-2 gap-4">
+            <!-- Simulation Config -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-3 text-sm uppercase tracking-wide">Simulation</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">simulation.runs</code>
+                        <span class="text-gray-500">1000</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">simulation.rework_probability</code>
+                        <span class="text-gray-500">0.15</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">simulation.slot_values</code>
+                        <span class="text-gray-500">[1, 2, 3, 4, 5]</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Costing Config -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-3 text-sm uppercase tracking-wide">Costing</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.team.devs</code>
+                        <span class="text-gray-500">3</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.team.focus_factor</code>
+                        <span class="text-gray-500">0.65</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.costs.labor_rate_per_hour</code>
+                        <span class="text-gray-500">10</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.costs.fixed_monthly</code>
+                        <span class="text-gray-500">700</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Config -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-3 text-sm uppercase tracking-wide">Pricing</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.pricing.market_rate</code>
+                        <span class="text-gray-500">67</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.pricing.discount_tiers</code>
+                        <span class="text-gray-500">[0, 20, 40, 60]</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">pricing.target_margin</code>
+                        <span class="text-gray-500">0.30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thresholds Config -->
+            <div class="bg-gray-50 rounded-lg p-4">
+                <h3 class="font-medium text-gray-900 mb-3 text-sm uppercase tracking-wide">Thresholds</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">costing.thresholds.safe_probability</code>
+                        <span class="text-gray-500">0.85</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <code class="text-purple-600">pricing.max_loss_risk</code>
+                        <span class="text-gray-500">0.05</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-sm text-gray-500 py-4">
+        DSM Planning v0.1.0 | Methodology based on Design Structure Matrix analysis and Monte Carlo simulation
+    </footer>
+</div>

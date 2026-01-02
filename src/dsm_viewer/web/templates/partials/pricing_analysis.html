@@ -1,0 +1,310 @@
+<!-- Pricing Analysis Dashboard -->
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Pricing Analysis</h2>
+        <div class="flex items-center gap-2">
+            {% if selected_discount %}
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                {{ selected_discount }}% Discount
+            </span>
+            {% endif %}
+            {% if selected_slot %}
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                Viewing Slot {{ selected_slot }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if has_pricing_data %}
+    <!-- Discount Impact Section (shown when non-zero discount selected) -->
+    {% if selected_discount and selected_discount_data %}
+    {% set dd = selected_discount_data %}
+    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
+        <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path>
+            </svg>
+            <span class="font-medium text-purple-800">{{ selected_discount }}% Discount Applied</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div>
+                <p class="text-purple-600">Effective Rate</p>
+                <p class="font-bold text-purple-800" data-field="pricing-effective-rate">{{ "%.2f"|format(dd.effective_rate or 0) }} EUR/h</p>
+            </div>
+            <div>
+                <p class="text-purple-600">Expected Revenue</p>
+                <p class="font-bold text-purple-800" data-field="pricing-revenue">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
+            </div>
+            <div>
+                <p class="text-purple-600">Expected Margin</p>
+                {% set margin = dd.margin_p85 or 0 %}
+                <p class="font-bold {% if margin < 0 %}text-red-600{% else %}text-purple-800{% endif %}" data-field="pricing-margin">{{ "{:,.0f}".format(margin) }} EUR</p>
+            </div>
+            <div>
+                <p class="text-purple-600">Profit Probability</p>
+                {% set prob = (dd.profit_probability or 0) * 100 %}
+                {% set is_safe = dd.is_safe %}
+                <p class="font-bold {% if is_safe %}text-green-600{% else %}text-red-600{% endif %}" data-field="pricing-profit-prob">
+                    {{ "%.0f"|format(prob) }}% {% if is_safe %}✓{% else %}⚠{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommended Prices Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {% set first_slot = pricing_slots.values()|first %}
+        {% set recommended = first_slot.recommended_prices if first_slot else {} %}
+
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-gray-400">
+            <p class="text-sm font-medium text-gray-500">Minimum Viable</p>
+            <p class="text-2xl font-bold text-gray-700" id="price-minimum" data-field="price-minimum">
+                {{ "{:,.0f}".format(recommended.minimum_viable or 0) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Break-even at P85 cost</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-yellow-500">
+            <p class="text-sm font-medium text-gray-500">Safe Price</p>
+            <p class="text-2xl font-bold text-yellow-700" id="price-safe" data-field="price-safe">
+                {{ "{:,.0f}".format(recommended.safe_price or 0) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Max 5% loss probability</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-blue-500">
+            <p class="text-sm font-medium text-gray-500">Target Price</p>
+            <p class="text-2xl font-bold text-blue-700" id="price-target" data-field="price-target">
+                {{ "{:,.0f}".format(recommended.target_price or 0) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">30% margin target</p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-green-500">
+            <p class="text-sm font-medium text-gray-500">Optimal Price</p>
+            <p class="text-2xl font-bold text-green-700" id="price-optimal" data-field="price-optimal">
+                {{ "{:,.0f}".format(recommended.optimal_price or 0) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Best risk/reward balance</p>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Price vs Profit Probability -->
+        <div class="bg-white rounded-lg shadow p-5 overflow-hidden">
+            <h3 class="text-lg font-medium text-gray-800 mb-4">Price vs Loss Probability</h3>
+            <div id="price-probability-chart" style="height: 300px; overflow: hidden;">
+                <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Risk-Reward Scatter -->
+        <div class="bg-white rounded-lg shadow p-5 overflow-hidden">
+            <h3 class="text-lg font-medium text-gray-800 mb-4">Risk-Reward Analysis</h3>
+            <div id="risk-reward-chart" style="height: 300px; overflow: hidden;">
+                <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Analyses Table -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-800">Price Point Analysis</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Expected Profit</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Margin %</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Loss Probability</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Profit P15</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Profit P85</th>
+                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Assessment</th>
+                    </tr>
+                </thead>
+                <tbody id="price-analyses-table" class="bg-white divide-y divide-gray-200">
+                    {% for analysis in first_slot.price_analyses if first_slot %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                            {{ "{:,.0f}".format(analysis.price) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "{:,.0f}".format(analysis.profit_expected) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "%.1f"|format(analysis.margin_expected) }}%
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full
+                                {% if analysis.loss_probability <= 5 %}bg-green-100 text-green-800
+                                {% elif analysis.loss_probability <= 15 %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ "%.1f"|format(analysis.loss_probability) }}%
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right
+                            {% if analysis.profit_p15 < 0 %}text-red-600{% else %}text-gray-700{% endif %}">
+                            {{ "{:,.0f}".format(analysis.profit_p15) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "{:,.0f}".format(analysis.profit_p85) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-center">
+                            {% if analysis.loss_probability <= 5 %}
+                            <span class="text-green-600 font-medium">Recommended</span>
+                            {% elif analysis.loss_probability <= 10 %}
+                            <span class="text-blue-600 font-medium">Acceptable</span>
+                            {% elif analysis.loss_probability <= 20 %}
+                            <span class="text-yellow-600 font-medium">High Risk</span>
+                            {% else %}
+                            <span class="text-red-600 font-medium">Too Risky</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Pricing data from server (must be declared before any function that uses it)
+            const pricingSlots = {{ pricing_slots | tojson }};
+
+            // Load Plotly if not already loaded
+            if (typeof Plotly === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
+                script.onload = initPricingCharts;
+                document.head.appendChild(script);
+            } else {
+                initPricingCharts();
+            }
+
+            function initPricingCharts() {
+                renderPriceProbabilityChart();
+                renderRiskRewardChart();
+            }
+
+            function renderPriceProbabilityChart(slotData) {
+            if (!slotData) slotData = Object.values(pricingSlots)[0];
+            if (!slotData || !slotData.price_analyses) return;
+
+            const container = document.getElementById('price-probability-chart');
+            Plotly.purge(container);
+            container.innerHTML = '';
+
+            const analyses = slotData.price_analyses;
+            const prices = analyses.map(a => a.price);
+            const lossProbs = analyses.map(a => a.loss_probability);
+
+            const data = [{
+                x: prices,
+                y: lossProbs,
+                type: 'scatter',
+                mode: 'lines+markers',
+                marker: {
+                    color: lossProbs.map(p => p <= 5 ? '#10B981' : p <= 15 ? '#F59E0B' : '#EF4444'),
+                    size: 10
+                },
+                line: {color: '#6B7280'},
+                hovertemplate: 'Price: %{x:,.0f} EUR<br>Loss Probability: %{y:.1f}%<extra></extra>'
+            }];
+
+            // Add safe threshold line
+            const shapes = [{
+                type: 'line',
+                x0: Math.min(...prices),
+                x1: Math.max(...prices),
+                y0: 5,
+                y1: 5,
+                line: {color: '#10B981', dash: 'dash', width: 2}
+            }];
+
+            const layout = {
+                xaxis: {title: 'Price (EUR)'},
+                yaxis: {title: 'Loss Probability (%)', range: [0, Math.max(...lossProbs) * 1.1]},
+                shapes: shapes,
+                margin: {t: 20, b: 60, l: 60, r: 20},
+                annotations: [{
+                    x: Math.max(...prices),
+                    y: 5,
+                    text: 'Safe threshold (5%)',
+                    showarrow: false,
+                    xanchor: 'right',
+                    yanchor: 'bottom',
+                    font: {color: '#10B981', size: 10}
+                }]
+            };
+
+            Plotly.newPlot('price-probability-chart', data, layout, {
+                responsive: true,
+                displayModeBar: false
+            });
+        }
+
+        function renderRiskRewardChart(slotData) {
+            if (!slotData) slotData = Object.values(pricingSlots)[0];
+            if (!slotData || !slotData.price_analyses) return;
+
+            const container = document.getElementById('risk-reward-chart');
+            Plotly.purge(container);
+            container.innerHTML = '';
+
+            const analyses = slotData.price_analyses;
+
+            const data = [{
+                x: analyses.map(a => a.loss_probability),
+                y: analyses.map(a => a.profit_expected),
+                mode: 'markers+text',
+                type: 'scatter',
+                marker: {
+                    size: analyses.map(a => Math.max(10, a.margin_expected * 2)),
+                    color: analyses.map(a => a.loss_probability),
+                    colorscale: [[0, '#10B981'], [0.2, '#F59E0B'], [1, '#EF4444']],
+                    showscale: true,
+                    colorbar: {title: 'Loss %'}
+                },
+                text: analyses.map(a => (a.price / 1000).toFixed(0) + 'k'),
+                textposition: 'top center',
+                hovertemplate: 'Price: %{text}<br>Loss Prob: %{x:.1f}%<br>Expected Profit: %{y:,.0f} EUR<extra></extra>'
+            }];
+
+            const layout = {
+                xaxis: {title: 'Loss Probability (%)'},
+                yaxis: {title: 'Expected Profit (EUR)'},
+                margin: {t: 30, b: 60, l: 80, r: 100},
+                autosize: true
+            };
+
+            Plotly.newPlot('risk-reward-chart', data, layout, {
+                responsive: true,
+                displayModeBar: false
+            });
+        }
+        })();
+    </script>
+
+    {% else %}
+    <!-- No Pricing Data State -->
+    <div class="bg-white rounded-lg shadow p-8 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No Pricing Analysis Data</h3>
+        <p class="text-gray-500 mb-4">
+            This execution doesn't have pricing analysis data.
+        </p>
+        <p class="text-sm text-gray-400">
+            Ensure cost analysis includes pricing settings in your config.
+        </p>
+    </div>
+    {% endif %}
+</div>

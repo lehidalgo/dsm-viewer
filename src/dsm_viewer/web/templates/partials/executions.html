@@ -1,0 +1,27 @@
+{% if executions %}
+    {% for execution in executions %}
+    <button
+        class="execution-btn w-full text-left px-3 py-2 rounded-md text-sm
+               text-gray-600 hover:bg-gray-100 hover:text-gray-900
+               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1
+               transition-colors duration-150"
+        hx-get="/htmx/files/output/{{ project }}/{{ execution.name }}"
+        hx-target="#files"
+        hx-swap="innerHTML"
+        onclick="document.querySelectorAll('.execution-btn').forEach(b => b.classList.remove('bg-green-50', 'text-green-700')); this.classList.add('bg-green-50', 'text-green-700'); loadDashboard('output/{{ project }}/{{ execution.name }}');">
+        <div class="flex items-center justify-between">
+            {% if execution.timestamp %}
+            <span class="font-medium">{{ execution.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+            {% else %}
+            <span class="font-medium">{{ execution.name[:20] }}...</span>
+            {% endif %}
+            <span class="text-xs text-gray-400">{{ execution.file_count }} files</span>
+        </div>
+        <div class="text-xs text-gray-400 mt-0.5 truncate" title="{{ execution.description }}">
+            {{ execution.description }}
+        </div>
+    </button>
+    {% endfor %}
+{% else %}
+    <p class="text-sm text-gray-400 italic px-3 py-2">No executions found</p>
+{% endif %}

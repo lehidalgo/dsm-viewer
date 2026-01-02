@@ -1,0 +1,136 @@
+/* DSM Planning Viewer - Custom Styles */
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Hide scrollbars but allow scrolling */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+/* Custom scrollbar for file lists */
+#files::-webkit-scrollbar,
+#executions::-webkit-scrollbar {
+    width: 6px;
+}
+
+#files::-webkit-scrollbar-track,
+#executions::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+#files::-webkit-scrollbar-thumb,
+#executions::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+#files::-webkit-scrollbar-thumb:hover,
+#executions::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Iframe styling */
+#viewer iframe {
+    background: white;
+}
+
+/* Loading indicator for HTMX */
+.htmx-request .htmx-indicator {
+    display: inline;
+}
+.htmx-indicator {
+    display: none;
+}
+
+/* Pulse animation for loading */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.htmx-request {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+/* Category badge colors - defined with Tailwind config */
+.badge-dsm { background-color: #3B82F6; }
+.badge-cost { background-color: #10B981; }
+.badge-pricing { background-color: #8B5CF6; }
+.badge-data { background-color: #F59E0B; }
+.badge-docs { background-color: #EC4899; }
+.badge-reports { background-color: #06B6D4; }
+.badge-other { background-color: #6B7280; }
+
+/* File type badges */
+.file-type-badge {
+    font-size: 0.6rem;
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+    background: #e5e7eb;
+    color: #4b5563;
+    text-transform: uppercase;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+/* File item hover effect */
+.file-btn {
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.file-btn:hover {
+    border-left-color: #3B82F6;
+}
+
+.file-btn.active {
+    border-left-color: #3B82F6;
+    background-color: #EFF6FF;
+}
+
+/* Sidebar section dividers */
+aside > div:not(:last-child) {
+    position: relative;
+}
+
+/* Project/Execution button active states */
+.project-btn.active,
+.execution-btn.active {
+    font-weight: 500;
+}
+
+/* Viewer placeholder */
+#viewer > div {
+    user-select: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    aside {
+        width: 100%;
+        max-height: 40vh;
+    }
+
+    .flex-col-mobile {
+        flex-direction: column;
+    }
+}
+
+/* Print styles - hide sidebar */
+@media print {
+    aside {
+        display: none;
+    }
+
+    main {
+        width: 100%;
+    }
+}

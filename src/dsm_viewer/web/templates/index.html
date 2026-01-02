@@ -1,0 +1,662 @@
+{% extends "base.html" %}
+
+{% block title %}DSM Planning Viewer{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-screen">
+    <!-- Header with dropdowns -->
+    <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-3">
+        <div class="flex items-center justify-between">
+            <!-- Logo and title -->
+            <div class="flex items-center gap-3">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <h1 class="text-xl font-semibold text-gray-900">DSM Planning Viewer</h1>
+            </div>
+
+            <!-- Selectors -->
+            <div class="flex items-center gap-4">
+                <!-- Project dropdown -->
+                <div class="flex items-center gap-2">
+                    <label for="project-select" class="text-sm font-medium text-gray-600">Project:</label>
+                    <select id="project-select"
+                            class="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[180px]"
+                            onchange="onProjectChange(this.value)">
+                        <option value="">Select project...</option>
+                        {% for project in projects %}
+                        <option value="{{ project.name }}">{{ project.name }} ({{ project.execution_count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Execution dropdown -->
+                <div class="flex items-center gap-2">
+                    <label for="execution-select" class="text-sm font-medium text-gray-600">Execution:</label>
+                    <select id="execution-select"
+                            class="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[220px]"
+                            onchange="onExecutionChange(this.value)"
+                            disabled>
+                        <option value="">Select execution...</option>
+                    </select>
+                </div>
+
+                <!-- Open in new tab -->
+                <button id="open-new-tab"
+                        class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 ml-4"
+                        onclick="openInNewTab()">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    Open in New Tab
+                </button>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content area with sidebar -->
+    <main class="flex-1 flex overflow-hidden bg-gray-50 relative">
+        <!-- Sidebar expand strip (only visible when sidebar is collapsed) -->
+        <div id="sidebar-expand-btn"
+             class="hidden flex-shrink-0 w-6 bg-gradient-to-b from-blue-50 via-indigo-50 to-blue-50 border-r border-gray-200 cursor-pointer hover:w-8 hover:bg-gradient-to-b hover:from-blue-100 hover:via-indigo-100 hover:to-blue-100 transition-all duration-200 flex items-center justify-center group"
+             onclick="toggleSidebar()"
+             title="Expand parameters panel">
+            <div class="flex flex-col items-center gap-1">
+                <svg class="w-4 h-4 text-blue-500 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7"/>
+                </svg>
+                <span class="text-[9px] font-medium text-blue-500 group-hover:text-blue-600 writing-mode-vertical hidden group-hover:block transition-all" style="writing-mode: vertical-rl; text-orientation: mixed;">Parameters</span>
+            </div>
+        </div>
+
+        <!-- Left Sidebar (hidden until execution selected) -->
+        <aside id="dashboard-sidebar" class="w-72 bg-white border-r border-gray-200 flex-shrink-0 hidden overflow-hidden transition-all duration-300">
+            <!-- Sidebar content loaded via HTMX -->
+        </aside>
+
+        <!-- Content area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Dashboard tabs -->
+            <nav id="dashboard-tabs" class="bg-white border-b border-gray-200 px-6 hidden">
+                <div class="flex gap-1">
+                <button onclick="loadDashboardTab('overview')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="overview">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                    Overview
+                </button>
+                <button onclick="loadDashboardTab('dsm')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="dsm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
+                    </svg>
+                    DSM
+                </button>
+                <button onclick="loadDashboardTab('gantt')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="gantt">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Gantt
+                </button>
+                <button onclick="loadDashboardTab('cost')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="cost">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Cost
+                </button>
+                <button onclick="loadDashboardTab('pricing')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="pricing">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                    </svg>
+                    Pricing
+                </button>
+                <button onclick="loadDashboardTab('data')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="data">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Data
+                </button>
+                <button onclick="loadDashboardTab('guide')"
+                        class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                        data-tab="guide">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    Guide
+                </button>
+            </div>
+        </nav>
+
+        <!-- Dashboard content area -->
+        <div id="dashboard-content" class="flex-1 overflow-auto">
+            <!-- Welcome state -->
+            <div id="welcome-state" class="h-full flex items-center justify-center">
+                <div class="text-center text-gray-400">
+                    <svg class="w-20 h-20 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                    </svg>
+                    <p class="text-xl font-medium">Welcome to DSM Planning Viewer</p>
+                    <p class="text-sm mt-2">Select a project and execution to view analysis</p>
+                </div>
+            </div>
+
+            <!-- Tab content will be loaded here -->
+            <div id="tab-content" class="hidden">
+            </div>
+        </div>
+        </div><!-- End content area -->
+    </main>
+</div>
+
+<script>
+    // State
+    let currentProject = null;
+    let currentExecution = null;
+    let currentTab = 'overview';
+    let currentSlot = '';  // Empty means "All Slots"
+    let currentDiscount = '0';  // Default 0% discount
+    let availableSlots = [];
+    let availableDiscounts = [];
+    let sidebarCollapsed = false;  // Track sidebar collapsed state
+
+    // Custom parameters mode (when Apply is clicked)
+    let customParams = null;  // null = use original values, object = use custom values
+    let originalParams = null;  // Store original config values
+
+    // Update URL to reflect current state (enables reload persistence)
+    function updateUrl() {
+        const params = new URLSearchParams();
+        if (currentProject) params.set('project', currentProject);
+        if (currentExecution) params.set('execution', currentExecution);
+        if (currentTab && currentTab !== 'overview') params.set('tab', currentTab);
+        if (currentSlot) params.set('slot', currentSlot);
+        if (currentDiscount && currentDiscount !== '0') params.set('discount', currentDiscount);
+
+        const newUrl = params.toString() ? `?${params.toString()}` : window.location.pathname;
+        history.replaceState({ project: currentProject, execution: currentExecution, tab: currentTab, slot: currentSlot, discount: currentDiscount }, '', newUrl);
+    }
+
+    // Handle project selection
+    async function onProjectChange(projectName) {
+        currentProject = projectName;
+        currentExecution = null;
+
+        const executionSelect = document.getElementById('execution-select');
+
+        if (!projectName) {
+            executionSelect.innerHTML = '<option value="">Select execution...</option>';
+            executionSelect.disabled = true;
+            hideDashboard();
+            updateUrl();
+            return;
+        }
+
+        // Fetch executions for this project
+        try {
+            const response = await fetch(`/api/executions/${projectName}`);
+            const executions = await response.json();
+
+            executionSelect.innerHTML = '<option value="">Select execution...</option>';
+            executions.forEach(exec => {
+                const timestamp = exec.timestamp ? new Date(exec.timestamp).toLocaleString() : exec.name;
+                const option = document.createElement('option');
+                option.value = `output/${projectName}/${exec.name}`;
+                option.textContent = `${timestamp} (${exec.file_count} files)`;
+                executionSelect.appendChild(option);
+            });
+            executionSelect.disabled = false;
+
+            // Auto-select first execution if available
+            if (executions.length > 0) {
+                executionSelect.value = `output/${projectName}/${executions[0].name}`;
+                onExecutionChange(executionSelect.value);
+            }
+        } catch (error) {
+            console.error('Failed to load executions:', error);
+        }
+    }
+
+    // Handle execution selection
+    async function onExecutionChange(executionPath) {
+        currentExecution = executionPath;
+        currentSlot = '';  // Reset slot selection
+        currentDiscount = '0';  // Reset discount selection
+
+        if (!executionPath) {
+            hideDashboard();
+            hideSlotSelector();
+            hideDiscountSelector();
+            updateUrl();
+            return;
+        }
+
+        // Load available slots for this execution
+        await loadAvailableSlots(executionPath);
+
+        // Load available discounts for this execution
+        await loadAvailableDiscounts(executionPath);
+
+        showDashboard();
+        loadSidebar();  // Load the parameter sidebar
+        loadDashboardTab('overview');  // This will call updateUrl()
+    }
+
+    // Load available slots for an execution (stores in state, sidebar handles UI)
+    async function loadAvailableSlots(executionPath) {
+        try {
+            const response = await fetch(`/api/slots/${executionPath}`);
+            const data = await response.json();
+            availableSlots = data.slots || [];
+        } catch (error) {
+            console.error('Failed to load slots:', error);
+            availableSlots = [];
+        }
+    }
+
+    // Load available discount tiers for an execution (stores in state, sidebar handles UI)
+    async function loadAvailableDiscounts(executionPath) {
+        try {
+            let url = `/htmx/dashboard/${executionPath}/discounts`;
+            if (currentSlot) {
+                url += `?slot=${currentSlot}`;
+            }
+            const response = await fetch(url);
+            const data = await response.json();
+            availableDiscounts = data.discounts || [];
+
+            // Set default discount if current is not in available list
+            if (availableDiscounts.length > 0 && !availableDiscounts.includes(parseInt(currentDiscount))) {
+                currentDiscount = String(availableDiscounts[0]);
+            }
+        } catch (error) {
+            console.error('Failed to load discounts:', error);
+            availableDiscounts = [];
+        }
+    }
+
+    // Load sidebar content
+    async function loadSidebar() {
+        if (!currentExecution) return;
+
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const expandStrip = document.getElementById('sidebar-expand-btn');
+
+        // Show sidebar
+        sidebar.classList.remove('hidden');
+
+        // Apply collapsed state if needed
+        if (sidebarCollapsed) {
+            sidebar.classList.add('w-0', 'overflow-hidden');
+            sidebar.classList.remove('w-72');
+            expandStrip.classList.remove('hidden');
+            expandStrip.classList.add('flex');
+        } else {
+            sidebar.classList.remove('w-0', 'overflow-hidden');
+            sidebar.classList.add('w-72');
+            expandStrip.classList.add('hidden');
+            expandStrip.classList.remove('flex');
+        }
+
+        // Build URL with slot and discount parameters
+        let url = `/htmx/dashboard/${currentExecution}/sidebar`;
+        const params = new URLSearchParams();
+        if (currentSlot) params.set('slot', currentSlot);
+        if (currentDiscount && currentDiscount !== '0') params.set('discount', currentDiscount);
+        if (params.toString()) url += '?' + params.toString();
+
+        htmx.ajax('GET', url, {
+            target: '#dashboard-sidebar',
+            swap: 'innerHTML'
+        });
+    }
+
+    // Hide sidebar
+    function hideSidebar() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const expandStrip = document.getElementById('sidebar-expand-btn');
+        sidebar.classList.add('hidden');
+        sidebar.innerHTML = '';
+        expandStrip.classList.add('hidden');
+        expandStrip.classList.remove('flex');
+        sidebarCollapsed = false;
+    }
+
+    // Toggle sidebar collapsed state
+    function toggleSidebar() {
+        sidebarCollapsed = !sidebarCollapsed;
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const expandStrip = document.getElementById('sidebar-expand-btn');
+
+        if (sidebarCollapsed) {
+            sidebar.classList.add('w-0', 'overflow-hidden', 'p-0');
+            sidebar.classList.remove('w-72');
+            expandStrip.classList.remove('hidden');
+            expandStrip.classList.add('flex');
+        } else {
+            sidebar.classList.remove('w-0', 'overflow-hidden', 'p-0');
+            sidebar.classList.add('w-72');
+            expandStrip.classList.add('hidden');
+            expandStrip.classList.remove('flex');
+        }
+    }
+
+    // Handle sidebar slot change
+    function onSidebarSlotChange(slot) {
+        currentSlot = slot;
+        // Reload sidebar with new slot (to get correct discounts and config)
+        loadSidebar();
+        // Reload current tab
+        loadDashboardTab(currentTab);
+    }
+
+    // Handle sidebar discount change
+    function onSidebarDiscountChange(discount) {
+        currentDiscount = discount;
+        // Reload current tab with new discount
+        loadDashboardTab(currentTab);
+    }
+
+    // Collect parameters from sidebar inputs
+    function collectSidebarParams() {
+        // Derive devs from selected slot (slot number = team size)
+        const devs = currentSlot ? parseInt(currentSlot) : 3;
+        return {
+            devs: devs,
+            hours_per_week_per_dev: parseFloat(document.getElementById('param-hours')?.value) || 20,
+            focus_factor: parseFloat(document.getElementById('param-focus')?.value) || 0.65,
+            labor_rate_per_hour: parseFloat(document.getElementById('param-labor')?.value) || 10.36,
+            fixed_monthly: parseFloat(document.getElementById('param-fixed')?.value) || 700,
+            market_rate: parseFloat(document.getElementById('param-market')?.value) || 67,
+        };
+    }
+
+    // Apply sidebar parameters - calls what-if API and updates all values
+    async function applySidebarParams() {
+        const params = collectSidebarParams();
+
+        // Show loading indicator on Apply button
+        const applyBtn = document.querySelector('button[onclick="applySidebarParams()"]');
+        if (applyBtn) {
+            applyBtn.disabled = true;
+            applyBtn.innerHTML = '<svg class="animate-spin h-4 w-4 mr-2 inline" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Calculating...';
+        }
+
+        try {
+            const response = await fetch('/api/whatif/calculate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    execution_path: currentExecution,
+                    slot_config: currentSlot || '1',
+                    team: {
+                        devs: params.devs,
+                        hours_per_week_per_dev: params.hours_per_week_per_dev,
+                        focus_factor: params.focus_factor
+                    },
+                    costs: {
+                        labor_rate_per_hour: params.labor_rate_per_hour,
+                        fixed_monthly: params.fixed_monthly
+                    },
+                    pricing: {
+                        market_rate: params.market_rate,
+                        target_margin: 0.30,
+                        max_loss_risk: 0.05
+                    }
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+
+                // Store custom parameters and results (including pricing recommendations)
+                customParams = {
+                    input: params,
+                    whatif: result.whatif,
+                    original: result.original,
+                    whatif_pricing: result.whatif_pricing,
+                    original_pricing: result.original_pricing
+                };
+
+                // Update all cost/pricing values in the DOM
+                updateAllCostValues(result.whatif, params, result.whatif_pricing);
+
+                // Show visual indicator that custom params are active
+                showCustomParamsIndicator();
+            } else {
+                console.error('What-if calculation failed:', response.status);
+                alert('Calculation failed. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error applying parameters:', error);
+            alert('Error applying parameters. Please try again.');
+        } finally {
+            // Restore Apply button
+            if (applyBtn) {
+                applyBtn.disabled = false;
+                applyBtn.innerHTML = 'Apply';
+            }
+        }
+    }
+
+    // Update all cost and pricing values in the DOM
+    function updateAllCostValues(whatif, params, pricing) {
+        // Helper to format numbers
+        const fmt = (n, decimals = 0) => typeof n === 'number' && !isNaN(n) ? n.toLocaleString(undefined, {maximumFractionDigits: decimals}) : 'N/A';
+
+        // Calculate derived values
+        const discount = parseInt(currentDiscount) || 0;
+        const effectiveRate = params.market_rate * (1 - discount / 100);
+
+        // Hours = duration × 8 working hours per day (matches backend calculation)
+        const durationDays = whatif.duration_p85 || 0;
+        const hours = durationDays * 8;
+
+        const revenue = hours * effectiveRate;
+        const margin = revenue - whatif.cost_p85;
+        const marginPct = revenue > 0 ? (margin / revenue) * 100 : 0;
+
+        // Update Overview tab values
+        updateElement('[data-field="internal-cost"]', `${fmt(whatif.cost_p85)} EUR`);
+        updateElement('[data-field="total-hours"]', `${fmt(hours)} h`);
+        updateElement('[data-field="effective-rate"]', `${fmt(effectiveRate, 2)} EUR/h`);
+        updateElement('[data-field="revenue"]', `${fmt(revenue)} EUR`);
+        updateElement('[data-field="margin"]', `${fmt(margin)} EUR`);
+        updateElement('[data-field="margin-pct"]', `${fmt(marginPct, 1)}%`);
+        updateElement('[data-field="break-even-rate"]', `${fmt(whatif.break_even_rate_p85, 2)} EUR/hr`);
+        updateElement('[data-field="max-safe-discount"]', `${fmt(whatif.max_safe_discount, 0)}%`);
+
+        // Calculate cost components
+        const laborCost = hours * params.labor_rate_per_hour;
+        const months = durationDays / 30;
+        const fixedCost = months * params.fixed_monthly;
+
+        // Update Cost tab values (Internal Cost Details section)
+        updateElement('[data-field="labor-cost"]', `${fmt(laborCost)} EUR`);
+        updateElement('[data-field="fixed-cost"]', `${fmt(fixedCost)} EUR`);
+        updateElement('[data-field="total-cost"]', `${fmt(whatif.cost_p85)} EUR`);
+
+        // Update config display values
+        updateElement('[data-field="config-labor-rate"]', `${fmt(params.labor_rate_per_hour, 2)} €/h`);
+        updateElement('[data-field="config-fixed-monthly"]', `${fmt(params.fixed_monthly)} €`);
+        updateElement('[data-field="config-focus-factor"]', `${Math.round(params.focus_factor * 100)}%`);
+        updateElement('[data-field="config-team-size"]', `${params.devs} devs`);
+        updateElement('[data-field="config-market-rate"]', `${fmt(params.market_rate)} EUR/h`);
+
+        // Update formula displays with new values
+        updateElement('[data-field="labor-formula"]', `(${fmt(hours)}h × ${params.labor_rate_per_hour}€)`);
+        updateElement('[data-field="fixed-formula"]', `(${fmt(months, 1)}mo × ${params.fixed_monthly}€)`);
+
+        // Update Pricing tab values (discount impact section)
+        updateElement('[data-field="pricing-effective-rate"]', `${fmt(effectiveRate, 2)} EUR/h`);
+        updateElement('[data-field="pricing-revenue"]', `${fmt(revenue)} EUR`);
+        updateElement('[data-field="pricing-margin"]', `${fmt(margin)} EUR`);
+
+        // Update recommended prices if pricing data available
+        if (pricing) {
+            updateElement('[data-field="price-minimum"]', `${fmt(pricing.minimum_viable)} EUR`);
+            updateElement('[data-field="price-safe"]', `${fmt(pricing.safe_price)} EUR`);
+            updateElement('[data-field="price-target"]', `${fmt(pricing.target_price)} EUR`);
+            updateElement('[data-field="price-optimal"]', `${fmt(pricing.optimal_price)} EUR`);
+        }
+    }
+
+    // Helper to update element text content
+    function updateElement(selector, value) {
+        const elements = document.querySelectorAll(selector);
+        elements.forEach(el => {
+            if (el) el.textContent = value;
+        });
+    }
+
+    // Show visual indicator that custom parameters are active
+    function showCustomParamsIndicator() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        sidebar.classList.add('border-l-4', 'border-l-blue-500');
+
+        // Show the "Modified" badge in sidebar header
+        const badge = document.getElementById('custom-params-badge');
+        if (badge) badge.classList.remove('hidden');
+    }
+
+    // Hide custom parameters indicator
+    function hideCustomParamsIndicator() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        sidebar.classList.remove('border-l-4', 'border-l-blue-500');
+
+        // Hide the "Modified" badge
+        const badge = document.getElementById('custom-params-badge');
+        if (badge) badge.classList.add('hidden');
+    }
+
+    // Reset sidebar parameters to original values
+    function resetSidebarParams() {
+        // Clear custom parameters
+        customParams = null;
+
+        // Hide custom params indicator
+        hideCustomParamsIndicator();
+
+        // Reload sidebar with original values
+        loadSidebar();
+
+        // Reload current tab with original values
+        loadDashboardTab(currentTab);
+    }
+
+    // Show dashboard
+    function showDashboard() {
+        document.getElementById('dashboard-tabs').classList.remove('hidden');
+        document.getElementById('welcome-state').classList.add('hidden');
+        document.getElementById('tab-content').classList.remove('hidden');
+    }
+
+    // Hide dashboard
+    function hideDashboard() {
+        document.getElementById('dashboard-tabs').classList.add('hidden');
+        document.getElementById('welcome-state').classList.remove('hidden');
+        document.getElementById('tab-content').classList.add('hidden');
+        document.getElementById('tab-content').innerHTML = '';
+        hideSlotSelector();
+        hideDiscountSelector();
+        hideSidebar();
+    }
+
+    // Load dashboard tab content
+    function loadDashboardTab(tab) {
+        if (!currentExecution) return;
+
+        currentTab = tab;
+        updateUrl();
+
+        // Update tab active state
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            const isActive = btn.dataset.tab === tab;
+            btn.classList.toggle('text-blue-600', isActive);
+            btn.classList.toggle('border-blue-600', isActive);
+            btn.classList.toggle('text-gray-600', !isActive);
+            btn.classList.toggle('border-transparent', !isActive);
+        });
+
+        // Build URL with slot and discount parameters
+        let url = `/htmx/dashboard/${currentExecution}/${tab}`;
+        const params = new URLSearchParams();
+        if (currentSlot) params.set('slot', currentSlot);
+        if (currentDiscount && currentDiscount !== '0') params.set('discount', currentDiscount);
+        if (params.toString()) url += '?' + params.toString();
+
+        // Load content via HTMX
+        htmx.ajax('GET', url, {
+            target: '#tab-content',
+            swap: 'innerHTML'
+        });
+    }
+
+    // Open current view in new tab
+    function openInNewTab() {
+        if (currentExecution) {
+            let url = `/htmx/dashboard/${currentExecution}/${currentTab}`;
+            const params = new URLSearchParams();
+            if (currentSlot) params.set('slot', currentSlot);
+            if (currentDiscount && currentDiscount !== '0') params.set('discount', currentDiscount);
+            if (params.toString()) url += '?' + params.toString();
+            window.open(url, '_blank');
+        }
+    }
+
+    // Re-apply custom parameters after HTMX content swaps
+    document.body.addEventListener('htmx:afterSwap', function(event) {
+        // Only process tab content swaps
+        if (event.detail.target.id === 'tab-content' && customParams) {
+            // Small delay to ensure DOM is fully updated
+            setTimeout(() => {
+                updateAllCostValues(customParams.whatif, customParams.input, customParams.whatif_pricing);
+            }, 50);
+        }
+    });
+
+    // Initialize: restore state from URL params
+    document.addEventListener('DOMContentLoaded', async function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const project = urlParams.get('project');
+        const execution = urlParams.get('execution');
+        const tab = urlParams.get('tab') || 'overview';
+        const slot = urlParams.get('slot') || '';
+        const discount = urlParams.get('discount') || '0';
+
+        if (project) {
+            document.getElementById('project-select').value = project;
+            await onProjectChange(project);
+
+            if (execution) {
+                document.getElementById('execution-select').value = execution;
+                currentExecution = execution;
+                currentSlot = slot;
+                currentDiscount = discount;
+
+                // Load available slots and discounts
+                await loadAvailableSlots(execution);
+                await loadAvailableDiscounts(execution);
+
+                showDashboard();
+                loadSidebar();  // Load the parameter sidebar (will show current slot/discount)
+                loadDashboardTab(tab);
+            }
+        }
+    });
+</script>
+{% endblock %}

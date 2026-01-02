@@ -1,0 +1,513 @@
+<!-- Cost Analysis Dashboard -->
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Cost Analysis</h2>
+        <div class="flex items-center gap-4">
+            {% if selected_discount is not none %}
+            <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                {{ selected_discount }}% Discount
+            </span>
+            {% endif %}
+            {% if selected_slot %}
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                Viewing Slot {{ selected_slot }}
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if has_cost_data %}
+    <!-- Discount Scenario Cards (values from selected global discount) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6" id="discount-scenario-cards">
+        {% set dd = selected_discount_data %}
+        {% set first_slot = cost_data.values()|first %}
+        {% set effective_rate = dd.effective_rate if dd else (first_slot.pricing.market_rate if first_slot else 0) %}
+        {% set revenue_p85 = dd.revenue_p85 if dd else 0 %}
+        {% set margin_p85 = dd.margin_p85 if dd else 0 %}
+        {% set margin_pct = dd.margin_pct_p50 if dd else 0 %}
+        {% set profit_prob = (dd.profit_probability * 100) if dd else 0 %}
+        {% set is_safe = dd.is_safe if dd else false %}
+
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-blue-500">
+            <p class="text-sm font-medium text-gray-500">Effective Rate</p>
+            <p class="text-2xl font-bold text-blue-700">
+                {{ "%.2f"|format(effective_rate) }} EUR/h
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Market rate × (1 - discount)</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-green-500">
+            <p class="text-sm font-medium text-gray-500">Revenue P85</p>
+            <p class="text-2xl font-bold text-green-700">
+                {{ "{:,.0f}".format(revenue_p85) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Hours × effective rate</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-yellow-500">
+            <p class="text-sm font-medium text-gray-500">Margin P85</p>
+            <p class="text-2xl font-bold {% if margin_p85 < 0 %}text-red-600{% elif margin_p85 > 10000 %}text-green-700{% else %}text-yellow-700{% endif %}">
+                {{ "{:,.0f}".format(margin_p85) }} EUR
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Revenue - Cost</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 border-purple-500">
+            <p class="text-sm font-medium text-gray-500">Margin %</p>
+            <p class="text-2xl font-bold {% if margin_pct < 0 %}text-red-600{% elif margin_pct >= 30 %}text-green-700{% else %}text-purple-700{% endif %}">
+                {{ "%.1f"|format(margin_pct) }}%
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Margin / Revenue</p>
+        </div>
+        <div class="bg-white rounded-lg shadow p-5 border-t-4 {% if is_safe %}border-green-500{% else %}border-red-500{% endif %}">
+            <p class="text-sm font-medium text-gray-500">Profit Probability</p>
+            <p class="text-2xl font-bold {% if profit_prob < 50 %}text-red-600{% elif profit_prob < 85 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                {{ "%.0f"|format(profit_prob) }}%
+            </p>
+            <p class="text-xs mt-1 {% if is_safe %}text-green-500{% else %}text-red-500{% endif %}">
+                {% if is_safe %}✓ Safe discount{% else %}⚠ Risky discount{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Budget Breakdown Pie -->
+        <div class="bg-white rounded-lg shadow p-5 overflow-hidden">
+            <h3 class="text-lg font-medium text-gray-800 mb-4">Budget Breakdown</h3>
+            <div id="cost-breakdown-chart" style="height: 300px; overflow: hidden;">
+                <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Internal Cost Breakdown Details -->
+        <div class="bg-white rounded-lg shadow p-5">
+            <h3 class="text-lg font-medium text-gray-800 mb-4">Internal Cost Details (P85)</h3>
+            {% set first_slot = cost_data.values()|first %}
+            {% if first_slot %}
+            {% set duration_p85 = first_slot.duration.p85 %}
+            {% set hours_p85 = duration_p85 * 8 %}
+            {% set labor_rate = first_slot.costs.labor_rate_per_hour %}
+            {% set labor_cost = hours_p85 * labor_rate %}
+            {% set months = duration_p85 / 20 %}
+            {% set fixed_monthly = first_slot.costs.fixed_monthly %}
+            {% set fixed_cost = months * fixed_monthly %}
+            {% set total_cost = first_slot.cost.p85 %}
+            {% set focus_factor = first_slot.team.focus_factor %}
+
+            <!-- Calculation Flow -->
+            <div class="space-y-3 text-sm">
+                <!-- Duration Input -->
+                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                        <span class="text-gray-600">Duration (P85)</span>
+                    </div>
+                    <span class="font-mono text-gray-900">{{ "%.1f"|format(duration_p85) }} days</span>
+                </div>
+
+                <!-- Hours Calculation -->
+                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-400 rounded-full"></span>
+                        <span class="text-gray-600">Total Hours</span>
+                        <span class="text-xs text-gray-400">({{ "%.1f"|format(duration_p85) }} × 8)</span>
+                    </div>
+                    <span class="font-mono text-gray-900">{{ "{:,.0f}".format(hours_p85) }} h</span>
+                </div>
+
+                <!-- Labor Cost -->
+                <div class="flex items-center justify-between py-2 border-b border-gray-100 bg-blue-50 -mx-2 px-2 rounded">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                        <span class="text-blue-800 font-medium">Labor Cost</span>
+                        <span class="text-xs text-blue-500" data-field="labor-formula">({{ "{:,.0f}".format(hours_p85) }}h × {{ "%.2f"|format(labor_rate) }}€)</span>
+                    </div>
+                    <span class="font-mono font-semibold text-blue-800" data-field="labor-cost">{{ "{:,.0f}".format(labor_cost) }} EUR</span>
+                </div>
+
+                <!-- Months Calculation -->
+                <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+                        <span class="text-gray-600">Project Months</span>
+                        <span class="text-xs text-gray-400">({{ "%.1f"|format(duration_p85) }} / 20)</span>
+                    </div>
+                    <span class="font-mono text-gray-900">{{ "%.1f"|format(months) }} mo</span>
+                </div>
+
+                <!-- Fixed Cost -->
+                <div class="flex items-center justify-between py-2 border-b border-gray-100 bg-green-50 -mx-2 px-2 rounded">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-600 rounded-full"></span>
+                        <span class="text-green-800 font-medium">Fixed Costs</span>
+                        <span class="text-xs text-green-500" data-field="fixed-formula">({{ "%.1f"|format(months) }}mo × {{ "{:,.0f}".format(fixed_monthly) }}€)</span>
+                    </div>
+                    <span class="font-mono font-semibold text-green-800" data-field="fixed-cost">{{ "{:,.0f}".format(fixed_cost) }} EUR</span>
+                </div>
+
+                <!-- Total Cost -->
+                <div class="flex items-center justify-between py-3 mt-2 bg-gray-800 text-white -mx-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="font-semibold">Total Internal Cost</span>
+                    </div>
+                    <span class="font-mono text-xl font-bold" data-field="total-cost">{{ "{:,.0f}".format(total_cost) }} EUR</span>
+                </div>
+
+                <!-- Config Parameters -->
+                <div class="mt-4 pt-3 border-t border-gray-200">
+                    <p class="text-xs text-gray-500 mb-2">Configuration Parameters</p>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="flex justify-between bg-gray-50 px-2 py-1 rounded">
+                            <span class="text-gray-500">Labor Rate:</span>
+                            <span class="font-mono" data-field="config-labor-rate">{{ "%.2f"|format(labor_rate) }} €/h</span>
+                        </div>
+                        <div class="flex justify-between bg-gray-50 px-2 py-1 rounded">
+                            <span class="text-gray-500">Fixed Monthly:</span>
+                            <span class="font-mono" data-field="config-fixed-monthly">{{ "{:,.0f}".format(fixed_monthly) }} €</span>
+                        </div>
+                        <div class="flex justify-between bg-gray-50 px-2 py-1 rounded">
+                            <span class="text-gray-500">Focus Factor:</span>
+                            <span class="font-mono" data-field="config-focus-factor">{{ "%.0f"|format(focus_factor * 100) }}%</span>
+                        </div>
+                        <div class="flex justify-between bg-gray-50 px-2 py-1 rounded">
+                            <span class="text-gray-500">Team Size:</span>
+                            <span class="font-mono" data-field="config-team-size">{{ first_slot.team.devs }} devs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center text-gray-400 py-8">No cost data available</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Cost Distribution Chart -->
+    <div class="bg-white rounded-lg shadow p-5 mb-6 overflow-hidden">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">Cost Distribution (P50 / P85 / P95)</h3>
+        <div id="cost-distribution-chart" style="height: 250px; overflow: hidden;">
+            <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Slot Comparison Chart -->
+    <div class="bg-white rounded-lg shadow p-5 mb-6 overflow-hidden">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">Slot Configuration Comparison</h3>
+        <div id="cost-comparison-chart" style="height: 350px; overflow: hidden; position: relative;">
+            <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+        </div>
+    </div>
+
+    <!-- Cost Details Table -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-800">Cost Details by Configuration</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Config</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Duration P50</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Duration P85</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Cost P50</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Cost P85</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Break-Even</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Max Discount</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for slot_key, slot_data in cost_data.items() %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ slot_key }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "%.0f"|format(slot_data.duration.p50) }} days
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "%.0f"|format(slot_data.duration.p85) }} days
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "{:,.0f}".format(slot_data.cost.p50) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right font-medium">
+                            {{ "{:,.0f}".format(slot_data.cost.p85) }} EUR
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            {{ "%.2f"|format(slot_data.break_even_rate.p50) }} EUR/h
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full
+                                {% if slot_data.max_safe_discount >= 50 %}bg-green-100 text-green-800
+                                {% elif slot_data.max_safe_discount >= 30 %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ slot_data.max_safe_discount }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pre-generated Visualizations -->
+    {% if cost_distributions or break_evens or other_charts %}
+    <div class="bg-white rounded-lg shadow overflow-hidden mt-6">
+        <div class="px-5 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-800">Monte Carlo Simulation Visualizations</h3>
+        </div>
+
+        <!-- Visualization Tabs -->
+        <div class="border-b border-gray-200">
+            <nav class="flex gap-1 px-4 pt-2" id="viz-tabs">
+                {% if cost_distributions %}
+                <button onclick="showVizTab('cost-dist')" class="viz-tab-btn px-4 py-2 text-sm font-medium text-blue-600 border-b-2 border-blue-500" data-tab="cost-dist">
+                    Cost Distribution
+                </button>
+                {% endif %}
+                {% if break_evens %}
+                <button onclick="showVizTab('break-even')" class="viz-tab-btn px-4 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700" data-tab="break-even">
+                    Break-Even Analysis
+                </button>
+                {% endif %}
+                {% if other_charts %}
+                <button onclick="showVizTab('other')" class="viz-tab-btn px-4 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700" data-tab="other">
+                    Additional Charts
+                </button>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="p-4">
+            {% if cost_distributions %}
+            <div id="viz-cost-dist" class="viz-tab-content">
+                <div class="mb-3 flex items-center gap-3">
+                    <a id="cost-dist-link" href="{{ cost_distributions[0].url if cost_distributions else '#' }}" target="_blank" class="text-sm text-blue-600 hover:underline">Open in new tab</a>
+                </div>
+                <div class="bg-gray-50 rounded-lg overflow-hidden" style="height: 500px;">
+                    <iframe id="cost-dist-iframe" src="{{ cost_distributions[0].url if cost_distributions else '' }}" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if break_evens %}
+            <div id="viz-break-even" class="viz-tab-content hidden">
+                <div class="mb-3 flex items-center gap-3">
+                    <a id="break-even-link" href="{{ break_evens[0].url if break_evens else '#' }}" target="_blank" class="text-sm text-blue-600 hover:underline">Open in new tab</a>
+                </div>
+                <div class="bg-gray-50 rounded-lg overflow-hidden" style="height: 500px;">
+                    <iframe id="break-even-iframe" src="{{ break_evens[0].url if break_evens else '' }}" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if other_charts %}
+            <div id="viz-other" class="viz-tab-content hidden">
+                <div class="mb-3 flex items-center gap-3">
+                    <label class="text-sm text-gray-600">Select Chart:</label>
+                    <select id="other-select" class="text-sm border border-gray-300 rounded px-3 py-1.5" onchange="updateVizIframe('other')">
+                        {% for viz in other_charts %}
+                        <option value="{{ viz.url }}">{{ viz.label }}</option>
+                        {% endfor %}
+                    </select>
+                    <a id="other-link" href="{{ other_charts[0].url if other_charts else '#' }}" target="_blank" class="text-sm text-blue-600 hover:underline">Open in new tab</a>
+                </div>
+                <div class="bg-gray-50 rounded-lg overflow-hidden" style="height: 500px;">
+                    <iframe id="other-iframe" src="{{ other_charts[0].url if other_charts else '' }}" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function showVizTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.viz-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.viz-tab-btn').forEach(el => {
+                el.classList.remove('text-blue-600', 'border-blue-500');
+                el.classList.add('text-gray-500', 'border-transparent');
+            });
+            // Show selected tab
+            const content = document.getElementById('viz-' + tab);
+            if (content) content.classList.remove('hidden');
+            const btn = document.querySelector(`.viz-tab-btn[data-tab="${tab}"]`);
+            if (btn) {
+                btn.classList.remove('text-gray-500', 'border-transparent');
+                btn.classList.add('text-blue-600', 'border-blue-500');
+            }
+        }
+
+    </script>
+    {% endif %}
+
+    <script>
+        // Cost data from server (exposed to window for charts)
+        (function() {
+        window._costData = {{ cost_data | tojson }};
+        })();
+
+        (function() {
+            // Load Plotly if not already loaded
+            if (typeof Plotly === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
+                script.onload = initCostCharts;
+                document.head.appendChild(script);
+            } else {
+                initCostCharts();
+            }
+
+            function initCostCharts() {
+                renderBreakdownChart();
+                renderDistributionChart();
+                renderComparisonChart();
+            }
+
+            function renderBreakdownChart(slotData) {
+                if (!slotData) slotData = Object.values(window._costData)[0];
+                const container = document.getElementById('cost-breakdown-chart');
+                Plotly.purge(container);
+                container.innerHTML = '';
+
+                // Calculate labor vs fixed costs ratio (approximate)
+                const laborCostRatio = slotData.costs?.labor_rate_per_hour || 10;
+                const totalCost = slotData.cost?.p85 || 50000;
+
+                // Estimate breakdown (simplified)
+                const hours = (slotData.duration?.p85 || 400) * 8;
+                const laborCost = hours * laborCostRatio;
+                const fixedCost = totalCost - laborCost;
+
+                const data = [{
+                    values: [Math.max(0, laborCost), Math.max(0, fixedCost)],
+                    labels: ['Labor Cost', 'Fixed Costs'],
+                    type: 'pie',
+                    marker: {
+                        colors: ['#3B82F6', '#10B981']
+                    },
+                    textinfo: 'label+percent',
+                    hovertemplate: '%{label}: %{value:,.0f} EUR<extra></extra>'
+                }];
+
+                const layout = {
+                    showlegend: true,
+                    legend: {orientation: 'h', y: -0.15, x: 0.5, xanchor: 'center'},
+                    margin: {t: 10, b: 50, l: 10, r: 10},
+                    autosize: true
+                };
+
+                Plotly.newPlot('cost-breakdown-chart', data, layout, {
+                    responsive: true,
+                    displayModeBar: false
+                });
+            }
+
+            function renderDistributionChart(slotData) {
+                if (!slotData) slotData = Object.values(window._costData)[0];
+                const container = document.getElementById('cost-distribution-chart');
+                Plotly.purge(container);
+                container.innerHTML = '';
+
+                const p50 = slotData.cost?.p50 || 0;
+                const p85 = slotData.cost?.p85 || 0;
+                const p95 = slotData.cost?.p95 || 0;
+
+                const maxVal = Math.max(p50, p85, p95);
+
+                const data = [{
+                    x: ['P50', 'P85', 'P95'],
+                    y: [p50, p85, p95],
+                    type: 'bar',
+                    marker: {
+                        color: ['#10B981', '#3B82F6', '#EF4444']
+                    },
+                    text: [p50.toLocaleString(), p85.toLocaleString(), p95.toLocaleString()],
+                    textposition: 'outside',
+                    hovertemplate: '%{x}: %{y:,.0f} EUR<extra></extra>',
+                    cliponaxis: false
+                }];
+
+                const layout = {
+                    xaxis: {title: 'Percentile'},
+                    yaxis: {
+                        title: 'Cost (EUR)',
+                        range: [0, maxVal * 1.15]  // Add 15% headroom for labels
+                    },
+                    margin: {t: 40, b: 60, l: 80, r: 40},
+                    autosize: true
+                };
+
+                Plotly.newPlot('cost-distribution-chart', data, layout, {
+                    responsive: true,
+                    displayModeBar: false
+                });
+            }
+
+            function renderComparisonChart() {
+                const container = document.getElementById('cost-comparison-chart');
+
+                // Properly clean up any existing Plotly chart
+                Plotly.purge(container);
+                container.innerHTML = '';
+
+                const slots = Object.keys(window._costData);
+
+                // If only one slot, show a message instead of comparison chart
+                if (slots.length <= 1) {
+                    container.innerHTML = '<div class="flex items-center justify-center h-full text-gray-400">' +
+                        '<div class="text-center">' +
+                        '<p class="text-sm">Select "All Slots" to compare configurations</p>' +
+                        '<p class="text-xs mt-1">Currently viewing a single slot</p>' +
+                        '</div></div>';
+                    return;
+                }
+
+                const p50Values = slots.map(k => window._costData[k].cost?.p50 || 0);
+                const p85Values = slots.map(k => window._costData[k].cost?.p85 || 0);
+                const p95Values = slots.map(k => window._costData[k].cost?.p95 || 0);
+
+                // Format slot labels for display
+                const slotLabels = slots.map(s => 'Slot ' + s);
+
+                const data = [
+                    {x: slotLabels, y: p50Values, name: 'P50', type: 'bar', marker: {color: '#10B981'}},
+                    {x: slotLabels, y: p85Values, name: 'P85', type: 'bar', marker: {color: '#3B82F6'}},
+                    {x: slotLabels, y: p95Values, name: 'P95', type: 'bar', marker: {color: '#EF4444'}}
+                ];
+
+                const layout = {
+                    barmode: 'group',
+                    xaxis: {title: 'Slot Configuration', tickangle: 0},
+                    yaxis: {title: 'Total Cost (EUR)', automargin: true},
+                    legend: {orientation: 'h', y: 1.08, x: 0.5, xanchor: 'center'},
+                    margin: {t: 60, b: 50, l: 90, r: 30},
+                    autosize: true
+                };
+
+                Plotly.newPlot('cost-comparison-chart', data, layout, {
+                    responsive: true,
+                    displayModeBar: false
+                });
+            }
+        })();
+    </script>
+
+    {% else %}
+    <!-- No Cost Data State -->
+    <div class="bg-white rounded-lg shadow p-8 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No Cost Analysis Data</h3>
+        <p class="text-gray-500 mb-4">
+            This execution doesn't have cost analysis data.
+        </p>
+        <p class="text-sm text-gray-400">
+            Add a <code class="bg-gray-100 px-2 py-1 rounded">costing:</code> section to your config file.
+        </p>
+    </div>
+    {% endif %}
+</div>

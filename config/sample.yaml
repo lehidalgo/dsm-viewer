@@ -1,0 +1,45 @@
+# DSM Viewer Configuration
+# Copy this file and customize for your project
+
+# Data source - where to find simulation results
+data_source:
+  # Options: "local" or "gdrive"
+  type: local
+  # For local: path to output directory
+  local_path: ./output
+  # For gdrive: folder ID (requires ADC authentication)
+  # gdrive_folder_id: "1abc..."
+  #
+  # To use Google Drive, run this once:
+  #   gcloud auth application-default login \
+  #     --scopes=https://www.googleapis.com/auth/drive.readonly
+
+# Web server settings
+server:
+  host: 127.0.0.1
+  port: 8000
+  reload: false  # Set to true for development
+
+# Cost analysis configuration
+costing:
+  # Team capacity
+  team:
+    devs: 3
+    hours_per_week_per_dev: 20.0
+    focus_factor: 0.65
+
+  # Cost structure
+  costs:
+    labor_rate_per_hour: 10.36  # EUR/hour (internal cost)
+    fixed_monthly: 700.0        # EUR (cloud, tools, infra)
+
+  # Pricing strategy
+  pricing:
+    market_rate: 67.0           # EUR/hour (reference rate at 0% discount)
+    discount_tiers: [0, 20, 40, 60, 70, 80, 85]
+    target_margin: 0.30         # 30% target profit margin
+    max_loss_risk: 0.05         # 5% max acceptable loss risk
+
+  # Risk thresholds
+  thresholds:
+    safe_probability: 0.85      # P85 - 85% confidence level
