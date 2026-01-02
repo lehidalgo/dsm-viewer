@@ -1,0 +1,142 @@
+# Pre-commit configuration for DSM Viewer
+# Install: uv run pre-commit install && uv run pre-commit install --hook-type commit-msg
+# Run manually: uv run pre-commit run --all-files
+#
+# NOTE: All hooks use `language: system` to work with corporate proxy environments.
+# This uses the project's uv-managed virtual environment instead of creating isolated envs.
+
+repos:
+  # ============================================
+  # STANDARD HOOKS - Basic file hygiene (local)
+  # ============================================
+  - repo: local
+    hooks:
+      - id: check-yaml
+        name: Check YAML syntax
+        entry: uv run python -c "import sys,yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]"
+        language: system
+        types: [yaml]
+
+      - id: check-toml
+        name: Check TOML syntax
+        entry: uv run python -c "import sys,tomllib; [tomllib.load(open(f,'rb')) for f in sys.argv[1:]]"
+        language: system
+        types: [toml]
+
+      - id: check-json
+        name: Check JSON syntax
+        entry: uv run python -c "import sys,json; [json.load(open(f)) for f in sys.argv[1:]]"
+        language: system
+        types: [json]
+
+      - id: check-ast
+        name: Check Python AST
+        entry: uv run python -c "import sys,ast; [ast.parse(open(f).read()) for f in sys.argv[1:]]"
+        language: system
+        types: [python]
+
+      - id: debug-statements
+        name: Check for debug statements
+        entry: uv run python -c "import sys,re; p=re.compile(r'\\b(breakpoint|pdb\\.set_trace)\\s*\\('); any(p.search(open(f).read()) and (print(f'Debug in {f}'),exit(1)) for f in sys.argv[1:])"
+        language: system
+        types: [python]
+
+      - id: detect-private-key
+        name: Detect private keys
+        entry: uv run python -c "import sys,re; p=r'^-----BEGIN.*PRIVATE KEY-----'; any(re.search(p,open(f,errors='ignore').read(),re.M) and (print(f'Key in {f}'),exit(1)) for f in sys.argv[1:])"
+        language: system
+        types: [text]
+        exclude: \.pre-commit-config\.yaml$
+
+      - id: check-merge-conflict
+        name: Check for merge conflicts
+        entry: uv run python -c "import sys,re; p=re.compile(r'^(<<<<<<<|>>>>>>>)',re.M); any(p.search(open(f,errors='ignore').read()) and (print(f'Conflict in {f}'),exit(1)) for f in sys.argv[1:])"
+        language: system
+        types: [text]
+
+  # ============================================
+  # RUFF - Fast Python linter and formatter
+  # ============================================
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Ruff linter
+        entry: uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: Ruff formatter
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+  # ============================================
+  # DJLINT - HTML/Jinja2 template linter
+  # ============================================
+  - repo: local
+    hooks:
+      - id: djlint
+        name: DjLint HTML/Jinja2 linter
+        entry: uv run djlint --reformat --profile=jinja
+        language: system
+        types: [html]
+        files: ^src/.*\.html$
+
+  # ============================================
+  # TYPE CHECKING - Static type verification
+  # ============================================
+  - repo: local
+    hooks:
+      - id: mypy
+        name: MyPy type checker
+        entry: uv run mypy src/
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+
+  # ============================================
+  # TESTING - Verify tests are valid
+  # ============================================
+  - repo: local
+    hooks:
+      - id: pytest-check
+        name: Pytest collection check
+        entry: uv run pytest tests/ --collect-only -q
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+  # ============================================
+  # COMMIT MESSAGE - Conventional commits
+  # ============================================
+  - repo: local
+    hooks:
+      - id: conventional-pre-commit
+        name: Conventional commit message
+        entry: uv run python scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+
+  # ============================================
+  # CUSTOM HOOKS - Project-specific checks
+  # ============================================
+  - repo: local
+    hooks:
+      - id: check-file-size
+        name: Check Python file size (max 700 LOC)
+        entry: uv run python -c "import sys; any(sum(1 for _ in open(f))>700 and (print(f'ERROR {f} exceeds 700 lines'),exit(1)) for f in sys.argv[1:])"
+        language: system
+        types: [python]
+        exclude: ^tests/
+
+      - id: no-print-statements
+        name: No print statements in src/
+        entry: uv run python -c "import sys,re; p=re.compile(r'^[^#]*\\bprint\\s*\\(',re.M); any(p.search(open(f).read()) and (print(f'ERROR print() in {f}'),exit(1)) for f in sys.argv[1:])"
+        language: system
+        types: [python]
+        files: ^src/
+        exclude: (cli\.py$|__main__\.py$|gdrive\.py$)

@@ -125,6 +125,6 @@ class ServerConfig(BaseModel):
 class ViewerConfig(BaseModel):
     """Main configuration for DSM Viewer."""
 
-    data_source: DataSourceConfig = Field(default_factory=DataSourceConfig)
-    costing: CostingConfig = Field(default_factory=CostingConfig)
-    server: ServerConfig = Field(default_factory=ServerConfig)
+    data_source: DataSourceConfig = Field(default_factory=lambda: DataSourceConfig())
+    costing: CostingConfig = Field(default_factory=lambda: CostingConfig())
+    server: ServerConfig = Field(default_factory=lambda: ServerConfig())

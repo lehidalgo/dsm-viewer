@@ -5,9 +5,13 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 import yaml
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from dsm_viewer.schemas.models import ViewerConfig
 
@@ -90,7 +94,9 @@ def auth() -> None:
     if check_adc_configured():
         click.echo("Already authenticated with Google Drive.")
         click.echo("To re-authenticate, run:")
-        click.echo("  gcloud auth application-default login --scopes=https://www.googleapis.com/auth/drive.readonly")
+        click.echo(
+            "  gcloud auth application-default login --scopes=https://www.googleapis.com/auth/drive.readonly"
+        )
         return
 
     if ensure_adc_configured(auto_login=True):
@@ -158,9 +164,7 @@ def run_analysis(config: ViewerConfig) -> None:
 
     for slot_config, results_df in results.items():
         valid_df = (
-            results_df[results_df["success"]]
-            if "success" in results_df.columns
-            else results_df
+            results_df[results_df["success"]] if "success" in results_df.columns else results_df
         )
         if valid_df.empty:
             valid_df = results_df
@@ -237,7 +241,7 @@ def run_analysis(config: ViewerConfig) -> None:
     click.echo(f"\nOutput saved to: {output_dir}")
 
 
-def find_simulation_results(path: Path) -> dict[str, "pd.DataFrame"]:
+def find_simulation_results(path: Path) -> dict[str, pd.DataFrame]:
     """Find and load all simulation result CSVs in a directory."""
     import pandas as pd
 

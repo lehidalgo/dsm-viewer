@@ -230,12 +230,14 @@ class GoogleDriveClient:
 
         for folder in folders:
             executions = self.list_folders(folder.id)
-            projects.append({
-                "name": folder.name,
-                "id": folder.id,
-                "modified_time": folder.modified_time,
-                "execution_count": len(executions),
-            })
+            projects.append(
+                {
+                    "name": folder.name,
+                    "id": folder.id,
+                    "modified_time": folder.modified_time,
+                    "execution_count": len(executions),
+                }
+            )
 
         return projects
 
@@ -253,12 +255,14 @@ class GoogleDriveClient:
 
         for folder in folders:
             files = self.list_files(folder.id)
-            executions.append({
-                "name": folder.name,
-                "id": folder.id,
-                "modified_time": folder.modified_time,
-                "file_count": len(files),
-            })
+            executions.append(
+                {
+                    "name": folder.name,
+                    "id": folder.id,
+                    "modified_time": folder.modified_time,
+                    "file_count": len(files),
+                }
+            )
 
         return executions
 
@@ -314,7 +318,9 @@ def run_adc_login() -> bool:
     # Check if gcloud is installed
     gcloud_path = shutil.which("gcloud")
     if not gcloud_path:
-        logger.error("gcloud CLI not found. Install from: https://cloud.google.com/sdk/docs/install")
+        logger.error(
+            "gcloud CLI not found. Install from: https://cloud.google.com/sdk/docs/install"
+        )
         return False
 
     # Build the gcloud auth command

@@ -1,60 +1,36 @@
 <!-- Category tabs -->
 <div class="flex flex-wrap gap-1 mb-3">
-    {% set categories = [
-        ('dsm', 'DSM', 'bg-dsm'),
-        ('cost', 'Cost', 'bg-cost'),
-        ('pricing', 'Pricing', 'bg-pricing'),
-        ('data', 'Data', 'bg-data'),
-        ('docs', 'Docs', 'bg-docs'),
-        ('reports', 'Reports', 'bg-reports'),
-        ('other', 'Other', 'bg-other')
-    ] %}
-
+    {% set categories = [('dsm', 'DSM', 'bg-dsm'), ('cost', 'Cost', 'bg-cost'), ('pricing', 'Pricing', 'bg-pricing'), ('data', 'Data', 'bg-data'), ('docs', 'Docs', 'bg-docs'), ('reports', 'Reports', 'bg-reports'), ('other', 'Other', 'bg-other')] %}
     {% for cat_id, cat_name, cat_color in categories %}
         {% if files.get(cat_id) %}
-        <button
-            class="category-tab px-2 py-1 rounded text-xs font-medium transition-all duration-150
-                   {% if active_category == cat_id %}
-                   {{ cat_color }} text-white
-                   {% else %}
-                   bg-gray-200 text-gray-600 hover:bg-gray-300
-                   {% endif %}"
-            onclick="showCategory('{{ cat_id }}', this)">
-            {{ cat_name }}
-            <span class="ml-1 opacity-75">({{ files[cat_id]|length }})</span>
-        </button>
+            <button class="category-tab px-2 py-1 rounded text-xs font-medium transition-all duration-150 {% if active_category == cat_id %} {{ cat_color }} text-white {% else %} bg-gray-200 text-gray-600 hover:bg-gray-300 {% endif %}"
+                    onclick="showCategory('{{ cat_id }}', this)">
+                {{ cat_name }}
+                <span class="ml-1 opacity-75">({{ files[cat_id]|length }})</span>
+            </button>
         {% endif %}
     {% endfor %}
 </div>
-
 <!-- File lists by category -->
 {% for cat_id, cat_name, cat_color in categories %}
     {% if files.get(cat_id) %}
-    <div id="cat-{{ cat_id }}"
-         class="file-category space-y-1 {% if active_category != cat_id %}hidden{% endif %}">
-        {% for file in files[cat_id] %}
-        <button
-            class="file-btn w-full text-left px-3 py-2 rounded-md text-sm
-                   text-gray-600 hover:bg-gray-100 hover:text-gray-900
-                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1
-                   transition-colors duration-150"
-            onclick="loadFile('{{ file.path }}', '{{ file.file_type }}', '{{ file.display_name }}'); markActive(this);">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full {{ cat_color }} flex-shrink-0"></span>
-                <span class="file-type-badge">{{ file.file_type }}</span>
-                <span class="truncate" title="{{ file.display_name }}">{{ file.display_name }}</span>
-            </div>
-        </button>
-        {% endfor %}
-    </div>
+        <div id="cat-{{ cat_id }}"
+             class="file-category space-y-1 {% if active_category != cat_id %}hidden{% endif %}">
+            {% for file in files[cat_id] %}
+                <button class="file-btn w-full text-left px-3 py-2 rounded-md text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors duration-150"
+                        onclick="loadFile('{{ file.path }}', '{{ file.file_type }}', '{{ file.display_name }}'); markActive(this);">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full {{ cat_color }} flex-shrink-0"></span>
+                        <span class="file-type-badge">{{ file.file_type }}</span>
+                        <span class="truncate" title="{{ file.display_name }}">{{ file.display_name }}</span>
+                    </div>
+                </button>
+            {% endfor %}
+        </div>
     {% endif %}
 {% endfor %}
-
 {% set has_files = files.dsm or files.cost or files.pricing or files.data or files.docs or files.reports or files.other %}
-{% if not has_files %}
-    <p class="text-sm text-gray-400 italic">No files found</p>
-{% endif %}
-
+{% if not has_files %}<p class="text-sm text-gray-400 italic">No files found</p>{% endif %}
 <script>
     function showCategory(categoryId, btn) {
         // Hide all categories
