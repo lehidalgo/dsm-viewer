@@ -1,5 +1,87 @@
 /* DSM Planning Viewer - Custom Styles */
 
+/* ========== Design System Tokens ========== */
+:root {
+    /* Primary - Main brand color */
+    --color-primary: 59 130 246;          /* blue-500 */
+    --color-primary-light: 219 234 254;   /* blue-100 */
+    --color-primary-dark: 37 99 235;      /* blue-600 */
+
+    /* Success - Positive states, safe values */
+    --color-success: 16 185 129;          /* emerald-500 */
+    --color-success-light: 209 250 229;   /* emerald-100 */
+    --color-success-dark: 5 150 105;      /* emerald-600 */
+
+    /* Warning - Caution states, near limits */
+    --color-warning: 245 158 11;          /* amber-500 */
+    --color-warning-light: 254 243 199;   /* amber-100 */
+    --color-warning-dark: 217 119 6;      /* amber-600 */
+
+    /* Danger - Risk states, over limits */
+    --color-danger: 239 68 68;            /* red-500 */
+    --color-danger-light: 254 226 226;    /* red-100 */
+    --color-danger-dark: 220 38 38;       /* red-600 */
+
+    /* Semantic metric colors */
+    --color-duration: 59 130 246;         /* blue-500 - time */
+    --color-cost: 16 185 129;             /* emerald-500 - money out */
+    --color-revenue: 20 184 166;          /* teal-500 - money in */
+    --color-margin: 139 92 246;           /* violet-500 - profit/loss */
+    --color-probability: 168 85 247;      /* purple-500 - likelihood */
+
+    /* Category colors for DSM analysis */
+    --color-dsm: 99 102 241;              /* indigo-500 */
+    --color-pricing: 139 92 246;          /* violet-500 */
+    --color-data: 245 158 11;             /* amber-500 */
+    --color-reports: 6 182 212;           /* cyan-500 */
+
+    /* Neutral scale */
+    --color-surface: 255 255 255;         /* white */
+    --color-surface-secondary: 249 250 251; /* gray-50 */
+    --color-border: 229 231 235;          /* gray-200 */
+    --color-text: 17 24 39;               /* gray-900 */
+    --color-text-secondary: 107 114 128;  /* gray-500 */
+    --color-text-muted: 156 163 175;      /* gray-400 */
+
+    /* Spacing scale */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+
+    /* Border radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+}
+
+/* ========== Utility Classes for Tokens ========== */
+
+/* Status backgrounds */
+.bg-status-safe { background-color: rgb(var(--color-success-light)); }
+.bg-status-warning { background-color: rgb(var(--color-warning-light)); }
+.bg-status-danger { background-color: rgb(var(--color-danger-light)); }
+
+/* Status text */
+.text-status-safe { color: rgb(var(--color-success-dark)); }
+.text-status-warning { color: rgb(var(--color-warning-dark)); }
+.text-status-danger { color: rgb(var(--color-danger-dark)); }
+
+/* Metric colors */
+.text-metric-duration { color: rgb(var(--color-duration)); }
+.text-metric-cost { color: rgb(var(--color-cost)); }
+.text-metric-revenue { color: rgb(var(--color-revenue)); }
+.text-metric-margin { color: rgb(var(--color-margin)); }
+.text-metric-probability { color: rgb(var(--color-probability)); }
+
+/* Card borders for metrics */
+.border-l-metric-duration { border-left-color: rgb(var(--color-duration)); }
+.border-l-metric-cost { border-left-color: rgb(var(--color-cost)); }
+.border-l-metric-revenue { border-left-color: rgb(var(--color-revenue)); }
+.border-l-metric-margin { border-left-color: rgb(var(--color-margin)); }
+
 /* Smooth scrolling */
 html {
     scroll-behavior: smooth;

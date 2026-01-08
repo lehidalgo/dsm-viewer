@@ -194,6 +194,47 @@
                 </div>
             </div>
         </details>
+        <!-- Saved Simulations Section -->
+        <details class="group">
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
+                <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gray-500"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                    Saved Simulations
+                </span>
+                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </summary>
+            <div class="mt-3 space-y-2 pl-6">
+                <div id="simulations-list" class="space-y-2">
+                    <p class="text-gray-400 text-sm">No saved simulations</p>
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="saveSimulation()"
+                            class="flex-1 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors flex items-center justify-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Save
+                    </button>
+                    <button onclick="loadCompareView()"
+                            class="flex-1 px-3 py-1.5 text-xs font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-md hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors flex items-center justify-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        Compare
+                    </button>
+                </div>
+            </div>
+        </details>
     </div>
     <!-- Footer with action buttons -->
     <div class="px-4 py-3 border-t border-gray-200 bg-gray-50">

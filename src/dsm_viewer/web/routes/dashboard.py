@@ -537,6 +537,21 @@ async def dashboard_sidebar(
     )
 
 
+@router.get("/{execution:path}/compare", response_class=HTMLResponse)
+async def dashboard_compare(request: Request, execution: str) -> HTMLResponse:
+    """Render the simulation comparison view."""
+    if _templates is None:
+        raise HTTPException(status_code=500, detail="Dashboard not configured")
+
+    return _templates.TemplateResponse(
+        "partials/compare.html",
+        {
+            "request": request,
+            "execution": execution,
+        },
+    )
+
+
 @router.get("/{execution:path}/whatif", response_class=HTMLResponse)
 async def dashboard_whatif(
     request: Request, execution: str, slot: str | None = None

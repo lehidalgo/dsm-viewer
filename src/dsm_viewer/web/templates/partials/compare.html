@@ -1,0 +1,281 @@
+<!-- Simulation Comparison View -->
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Compare Simulations</h2>
+        <div class="flex items-center gap-2">
+            <button onclick="closeCompareView()"
+                    class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+                Close
+            </button>
+            <button onclick="exportComparison()"
+                    class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">
+                Export
+            </button>
+        </div>
+    </div>
+    <!-- Simulation Selection -->
+    <div class="bg-white rounded-lg shadow p-4 mb-6">
+        <h3 class="text-sm font-medium text-gray-700 mb-3">Select Simulations to Compare</h3>
+        <div id="compare-selection" class="flex flex-wrap gap-2">
+            <!-- Populated by JavaScript -->
+            <p class="text-gray-400 text-sm">No simulations available</p>
+        </div>
+    </div>
+    <!-- Comparison Table -->
+    <div id="compare-content" class="hidden">
+        <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Metric</th>
+                        <th id="compare-header-1"
+                            class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Simulation 1</th>
+                        <th id="compare-header-2"
+                            class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Simulation 2</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Delta</th>
+                    </tr>
+                </thead>
+                <tbody id="compare-table-body" class="bg-white divide-y divide-gray-200">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <!-- Parameter Differences -->
+        <div class="bg-white rounded-lg shadow p-4">
+            <h3 class="text-sm font-medium text-gray-700 mb-3">Parameter Differences</h3>
+            <div id="param-diff" class="space-y-2">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    <!-- Empty State -->
+    <div id="compare-empty" class="bg-white rounded-lg shadow p-8 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Select Simulations to Compare</h3>
+        <p class="text-gray-500">Choose at least 2 simulations from the list above to see comparison.</p>
+    </div>
+</div>
+<script>
+(function() {
+    // Compare view state
+    let selectedSimulations = [];
+
+    // Initialize compare view
+    function initCompareView() {
+        const simulations = appState.getSimulationsForCurrentExecution();
+        const container = document.getElementById('compare-selection');
+
+        if (simulations.length === 0) {
+            container.innerHTML = '<p class="text-gray-400 text-sm">No saved simulations. Save some simulations first.</p>';
+            return;
+        }
+
+        container.innerHTML = simulations.map(sim => `
+            <label class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-md cursor-pointer hover:bg-gray-100 transition-colors">
+                <input type="checkbox" value="${sim.id}" onchange="toggleSimulationSelect('${sim.id}')" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                <span class="text-sm text-gray-700">${sim.label}</span>
+                <span class="text-xs text-gray-400">${new Date(sim.createdAt).toLocaleDateString()}</span>
+            </label>
+        `).join('');
+    }
+
+    // Toggle simulation selection
+    window.toggleSimulationSelect = function(simulationId) {
+        const idx = selectedSimulations.indexOf(simulationId);
+        if (idx === -1) {
+            if (selectedSimulations.length < 4) {
+                selectedSimulations.push(simulationId);
+            } else {
+                // Limit to 4 simulations
+                document.querySelector(`input[value="${simulationId}"]`).checked = false;
+                return;
+            }
+        } else {
+            selectedSimulations.splice(idx, 1);
+        }
+        updateComparisonTable();
+    };
+
+    // Update comparison table
+    function updateComparisonTable() {
+        const emptyState = document.getElementById('compare-empty');
+        const content = document.getElementById('compare-content');
+
+        if (selectedSimulations.length < 2) {
+            emptyState.classList.remove('hidden');
+            content.classList.add('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        content.classList.remove('hidden');
+
+        const simulations = selectedSimulations.map(id =>
+            appState.state.simulations.find(s => s.id === id)
+        ).filter(Boolean);
+
+        // Update headers
+        simulations.forEach((sim, idx) => {
+            const header = document.getElementById(`compare-header-${idx + 1}`);
+            if (header) {
+                header.textContent = sim.label;
+            }
+        });
+
+        // Define comparison metrics
+        const metrics = [
+            { key: 'duration_p85', label: 'Duration (P85)', unit: 'days', decimals: 1 },
+            { key: 'cost_p85', label: 'Cost (P85)', unit: 'EUR', decimals: 0 },
+            { key: 'break_even_rate_p85', label: 'Break-even Rate', unit: 'EUR/h', decimals: 2 },
+            { key: 'max_safe_discount', label: 'Max Safe Discount', unit: '%', decimals: 0 },
+        ];
+
+        // Build table rows
+        const tbody = document.getElementById('compare-table-body');
+        tbody.innerHTML = metrics.map(metric => {
+            const values = simulations.map(sim => sim.results.whatif[metric.key] || 0);
+            const val1 = values[0];
+            const val2 = values[1] || 0;
+            const delta = val2 - val1;
+            const deltaPct = val1 !== 0 ? ((delta / val1) * 100) : 0;
+
+            const deltaColor = delta > 0 ? 'text-red-600' : (delta < 0 ? 'text-green-600' : 'text-gray-500');
+            const deltaSign = delta > 0 ? '+' : '';
+
+            return `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">${metric.label}</td>
+                    <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                        ${formatNumber(val1, metric.decimals)} ${metric.unit}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                        ${values[1] !== undefined ? `${formatNumber(val2, metric.decimals)} ${metric.unit}` : '-'}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-right ${deltaColor}">
+                        ${values[1] !== undefined ? `${deltaSign}${formatNumber(delta, metric.decimals)} (${deltaSign}${deltaPct.toFixed(1)}%)` : '-'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        // Add pricing comparison if available
+        if (simulations[0].results.pricing) {
+            const pricingMetrics = [
+                { key: 'minimum_viable', label: 'Minimum Price', unit: 'EUR' },
+                { key: 'safe_price', label: 'Safe Price', unit: 'EUR' },
+                { key: 'target_price', label: 'Target Price', unit: 'EUR' },
+                { key: 'optimal_price', label: 'Optimal Price', unit: 'EUR' },
+            ];
+
+            tbody.innerHTML += '<tr class="bg-gray-50"><td colspan="4" class="px-4 py-2 text-xs font-medium text-gray-500 uppercase">Pricing</td></tr>';
+
+            tbody.innerHTML += pricingMetrics.map(metric => {
+                const val1 = simulations[0].results.pricing?.[metric.key] || 0;
+                const val2 = simulations[1]?.results.pricing?.[metric.key] || 0;
+                const delta = val2 - val1;
+                const deltaPct = val1 !== 0 ? ((delta / val1) * 100) : 0;
+
+                const deltaColor = delta > 0 ? 'text-green-600' : (delta < 0 ? 'text-red-600' : 'text-gray-500');
+                const deltaSign = delta > 0 ? '+' : '';
+
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">${metric.label}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">${formatNumber(val1)} ${metric.unit}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                            ${simulations[1] ? `${formatNumber(val2)} ${metric.unit}` : '-'}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-right ${deltaColor}">
+                            ${simulations[1] ? `${deltaSign}${formatNumber(delta)} (${deltaSign}${deltaPct.toFixed(1)}%)` : '-'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Parameter differences
+        updateParamDiff(simulations);
+    }
+
+    // Update parameter differences
+    function updateParamDiff(simulations) {
+        const container = document.getElementById('param-diff');
+        if (simulations.length < 2) {
+            container.innerHTML = '<p class="text-gray-400 text-sm">Select 2 simulations to see differences</p>';
+            return;
+        }
+
+        const params1 = simulations[0].params;
+        const params2 = simulations[1].params;
+
+        const paramLabels = {
+            devs: 'Team Size',
+            hours_per_week_per_dev: 'Hours/Week/Dev',
+            focus_factor: 'Focus Factor',
+            labor_rate_per_hour: 'Labor Rate',
+            fixed_monthly: 'Fixed Monthly',
+            market_rate: 'Market Rate',
+        };
+
+        const diffs = Object.keys(paramLabels).filter(key => params1[key] !== params2[key]);
+
+        if (diffs.length === 0) {
+            container.innerHTML = '<p class="text-green-600 text-sm">All parameters are identical</p>';
+            return;
+        }
+
+        container.innerHTML = diffs.map(key => `
+            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+                <span class="text-sm text-gray-600">${paramLabels[key]}</span>
+                <span class="text-sm">
+                    <span class="text-gray-500">${params1[key]}</span>
+                    <span class="text-gray-400 mx-2">→</span>
+                    <span class="font-medium text-blue-600">${params2[key]}</span>
+                </span>
+            </div>
+        `).join('');
+    }
+
+    // Close compare view
+    window.closeCompareView = function() {
+        // Switch back to previous tab
+        loadDashboardTab(appState.state.activeTab || 'overview');
+    };
+
+    // Export comparison
+    window.exportComparison = function() {
+        if (selectedSimulations.length < 2) return;
+
+        const simulations = selectedSimulations.map(id =>
+            appState.state.simulations.find(s => s.id === id)
+        ).filter(Boolean);
+
+        const exportData = {
+            exportedAt: new Date().toISOString(),
+            executionPath: appState.state.execution,
+            simulations: simulations.map(sim => ({
+                label: sim.label,
+                createdAt: sim.createdAt,
+                params: sim.params,
+                results: sim.results,
+            })),
+        };
+
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `comparison-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
+    // Initialize on load
+    initCompareView();
+})();
+</script>
