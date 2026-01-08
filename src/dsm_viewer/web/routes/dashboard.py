@@ -84,14 +84,18 @@ async def dashboard_overview(
     )
 
 
-@router.get("/{execution:path}/dsm", response_class=HTMLResponse)
-async def dashboard_dsm(request: Request, execution: str) -> HTMLResponse:
-    """Render the DSM matrix visualization dashboard."""
+@router.get("/{execution:path}/timeline", response_class=HTMLResponse)
+async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
+    """Render the Timeline tab - Combined DSM matrix and Gantt chart views."""
     if _templates is None or _output_dir is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
 
+    # === Gantt Data ===
+    tasks_csv = find_tasks_csv(execution_path, _output_dir)
+
+    # === DSM Data ===
     # Find the base path for this execution
     base_path = _output_dir.parent / execution_path
     if not base_path.exists():
@@ -128,7 +132,6 @@ async def dashboard_dsm(request: Request, execution: str) -> HTMLResponse:
             try:
                 relations_data = json.loads(relations_file.read_text(encoding="utf-8"))
                 # Extract stats from relations data
-                # Structure: {"stories": [{"id": ..., "cluster": ..., "in": [...], "out": [...]}]}
                 stories = relations_data.get("stories", [])
                 if isinstance(stories, list):
                     total_tasks = len(stories)
@@ -138,19 +141,13 @@ async def dashboard_dsm(request: Request, execution: str) -> HTMLResponse:
 
                     for story in stories:
                         if isinstance(story, dict):
-                            # Count outgoing dependencies
                             out_deps = story.get("out", [])
                             total_dependencies += len(out_deps) if isinstance(out_deps, list) else 0
-
-                            # Track clusters
                             cluster = story.get("cluster")
                             if cluster:
                                 clusters.add(cluster)
-
-                            # Count feedback (tasks that have incoming deps from "later" tasks)
                             in_deps = story.get("in", [])
                             if isinstance(in_deps, list) and len(in_deps) > 0:
-                                # This is a rough heuristic for feedback loops
                                 feedback_count += 1
 
                     dsm_stats = {
@@ -166,34 +163,18 @@ async def dashboard_dsm(request: Request, execution: str) -> HTMLResponse:
     task_sequence = load_task_sequence(execution_path, _output_dir)
 
     return _templates.TemplateResponse(
-        "partials/dsm_analysis.html",
+        "partials/timeline.html",
         {
             "request": request,
             "execution": execution,
+            # Gantt data
+            "has_tasks": tasks_csv is not None,
+            "tasks_file": str(tasks_csv) if tasks_csv else None,
+            # DSM data
             "dsm_views": dsm_views,
             "dsm_stats": dsm_stats,
             "has_dsm_data": bool(dsm_views),
             "task_sequence": task_sequence,
-        },
-    )
-
-
-@router.get("/{execution:path}/gantt", response_class=HTMLResponse)
-async def dashboard_gantt(request: Request, execution: str) -> HTMLResponse:
-    """Render the Gantt chart view."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    execution_path = Path(execution)
-    tasks_csv = find_tasks_csv(execution_path, _output_dir)
-
-    return _templates.TemplateResponse(
-        "partials/gantt.html",
-        {
-            "request": request,
-            "execution": execution,
-            "has_tasks": tasks_csv is not None,
-            "tasks_file": str(tasks_csv) if tasks_csv else None,
         },
     )
 
@@ -207,11 +188,11 @@ async def get_discount_tiers(execution: str, slot: str | None = None) -> dict[st
     return {"discounts": tiers}
 
 
-@router.get("/{execution:path}/cost", response_class=HTMLResponse)
-async def dashboard_cost(
+@router.get("/{execution:path}/costs", response_class=HTMLResponse)
+async def dashboard_costs(
     request: Request, execution: str, slot: str | None = None, discount: str | None = None
 ) -> HTMLResponse:
-    """Render the cost analysis dashboard."""
+    """Render the Costs tab - cost analysis dashboard."""
     if _templates is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
@@ -237,7 +218,7 @@ async def dashboard_cost(
     html_viz = find_html_visualizations(execution_path, _output_dir, slot)
 
     return _templates.TemplateResponse(
-        "partials/cost_analysis.html",
+        "partials/costs.html",
         {
             "request": request,
             "execution": execution,
@@ -321,57 +302,6 @@ async def dashboard_pricing(
             "selected_slot": slot,
             "selected_discount": selected_discount,
             "selected_discount_data": selected_discount_data,
-        },
-    )
-
-
-@router.get("/{execution:path}/data", response_class=HTMLResponse)
-async def dashboard_data(request: Request, execution: str) -> HTMLResponse:
-    """Render the data explorer with CSV files."""
-    if _templates is None or _output_dir is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    execution_path = Path(execution)
-
-    # Find base path
-    base_path = _output_dir.parent / execution_path
-    if not base_path.exists():
-        base_path = _output_dir / execution_path
-
-    # Find all CSV files in the execution directory
-    csv_files: list[dict[str, str]] = []
-    if base_path.exists():
-        csv_files.extend(
-            {
-                "name": csv_file.name,
-                "label": csv_file.stem.replace("_", " ").title(),
-                "path": str(csv_file.relative_to(base_path)),
-            }
-            for csv_file in sorted(base_path.glob("*.csv"))
-        )
-
-    return _templates.TemplateResponse(
-        "partials/data_explorer.html",
-        {
-            "request": request,
-            "execution": execution,
-            "csv_files": csv_files,
-            "has_csv_files": bool(csv_files),
-        },
-    )
-
-
-@router.get("/{execution:path}/guide", response_class=HTMLResponse)
-async def dashboard_guide(request: Request, execution: str) -> HTMLResponse:
-    """Render the methodology guide explaining the DSM pipeline."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
-        "partials/guide.html",
-        {
-            "request": request,
-            "execution": execution,
         },
     )
 
@@ -471,11 +401,11 @@ async def dashboard_compare(request: Request, execution: str) -> HTMLResponse:
     )
 
 
-@router.get("/{execution:path}/whatif", response_class=HTMLResponse)
-async def dashboard_whatif(
+@router.get("/{execution:path}/scenarios", response_class=HTMLResponse)
+async def dashboard_scenarios(
     request: Request, execution: str, slot: str | None = None
 ) -> HTMLResponse:
-    """Render the what-if analysis form."""
+    """Render the Scenarios tab - what-if analysis form."""
     if _templates is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
@@ -519,7 +449,7 @@ async def dashboard_whatif(
     slot_configs = list(cost_data.keys()) if cost_data else []
 
     return _templates.TemplateResponse(
-        "partials/whatif_form.html",
+        "partials/scenarios.html",
         {
             "request": request,
             "execution": execution,

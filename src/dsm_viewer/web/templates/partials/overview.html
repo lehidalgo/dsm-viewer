@@ -204,7 +204,7 @@
                 <div class="bg-white border border-ink-200 p-5">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-sm font-medium text-ink-700">DSM Analysis</h3>
-                        <button onclick="loadDashboardTab('dsm')"
+                        <button onclick="loadDashboardTab('timeline')"
                                 class="text-xs text-accent-600 hover:text-accent-800">View matrix →</button>
                     </div>
                     <div class="grid grid-cols-4 gap-4">
@@ -307,98 +307,65 @@
                 </div>
             </div>
         {% endif %}
-        <!-- Slot Configurations (visible cards, not collapsed) -->
-        {% if summary.slot_configs and summary.slot_configs|length > 1 and not selected_slot %}
-            <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-700 mb-4">Slot Configurations ({{ summary.slot_configs|length }})</h3>
-                <div class="flex flex-wrap gap-2">
-                    {% for slot in summary.slot_configs %}
-                        <span class="px-3 py-1.5 bg-ink-100 text-ink-600 text-sm border border-ink-200">Slot {{ slot }}</span>
-                    {% endfor %}
-                </div>
-                <p class="text-xs text-ink-400 mt-3">Use sidebar to filter by slot configuration.</p>
+        <!-- Phase Timeline -->
+        <div class="bg-white border border-ink-200">
+            <div class="px-4 py-3 border-b border-ink-100">
+                <h3 class="text-sm font-medium text-ink-700">Phase Breakdown & Timeline</h3>
             </div>
-        {% endif %}
-        <!-- Progressive Disclosure - Only for Heavy Visual Content -->
-        <div class="space-y-3">
-            <!-- Phase Timeline (collapsible - contains timeline visualization) -->
-            <details class="bg-white border border-ink-200">
-                <summary class="px-4 py-3 cursor-pointer text-sm text-ink-600 hover:bg-ink-50 flex items-center justify-between">
-                    <span>Phase Breakdown & Timeline</span>
-                    <svg class="w-4 h-4 text-ink-400"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </summary>
-                <div class="border-t border-ink-100">{% include "partials/phase_timeline.html" %}</div>
-            </details>
-            <!-- Monte Carlo Simulation (collapsible - contains images) -->
-            {% if has_simulation %}
-                <details class="bg-white border border-ink-200">
-                    <summary class="px-4 py-3 cursor-pointer text-sm text-ink-600 hover:bg-ink-50 flex items-center justify-between">
-                        <span>Monte Carlo Simulation Plots</span>
-                        <svg class="w-4 h-4 text-ink-400"
-                             fill="none"
-                             stroke="currentColor"
-                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </summary>
-                    <div class="px-4 pb-4 pt-3 border-t border-ink-100">
-                        {% if simulation_plots|length > 1 %}
-                            <div class="mb-4 flex items-center gap-4">
-                                <select id="sim-plot-select"
-                                        class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
-                                        onchange="updateSimPlot()">
-                                    {% for plot in simulation_plots %}<option value="{{ plot.url }}">{{ plot.label }}</option>{% endfor %}
-                                </select>
-                                <a id="sim-plot-link"
-                                   href="{{ simulation_plots[0].url }}"
-                                   target="_blank"
-                                   class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
-                            </div>
-                        {% endif %}
-                        <div class="bg-ink-50 flex items-center justify-center"
-                             style="min-height: 350px">
-                            <img id="sim-plot-img"
-                                 src="{{ simulation_plots[0].url if simulation_plots else '' }}"
-                                 alt="Monte Carlo Simulation"
-                                 class="max-w-full max-h-[450px] object-contain">
-                        </div>
-                    </div>
-                </details>
-                <script>
-                    function updateSimPlot() {
-                        const select = document.getElementById('sim-plot-select');
-                        const img = document.getElementById('sim-plot-img');
-                        const link = document.getElementById('sim-plot-link');
-                        if (select && img) {
-                            img.src = select.value;
-                            if (link) link.href = select.value;
-                        }
-                    }
-                </script>
-            {% endif %}
+            <div>{% include "partials/phase_timeline.html" %}</div>
         </div>
-        <!-- Quick Navigation -->
+        <!-- Monte Carlo Simulation -->
+        {% if has_simulation %}
+            <div class="bg-white border border-ink-200">
+                <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
+                    <h3 class="text-sm font-medium text-ink-700">Monte Carlo Simulation</h3>
+                    {% if simulation_plots|length > 1 %}
+                        <div class="flex items-center gap-4">
+                            <select id="sim-plot-select"
+                                    class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
+                                    onchange="updateSimPlot()">
+                                {% for plot in simulation_plots %}<option value="{{ plot.url }}">{{ plot.label }}</option>{% endfor %}
+                            </select>
+                            <a id="sim-plot-link"
+                               href="{{ simulation_plots[0].url }}"
+                               target="_blank"
+                               class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-4 bg-ink-50 flex items-center justify-center"
+                     style="min-height: 350px">
+                    <img id="sim-plot-img"
+                         src="{{ simulation_plots[0].url if simulation_plots else '' }}"
+                         alt="Monte Carlo Simulation"
+                         class="max-w-full max-h-[450px] object-contain">
+                </div>
+            </div>
+            <script>
+                function updateSimPlot() {
+                    const select = document.getElementById('sim-plot-select');
+                    const img = document.getElementById('sim-plot-img');
+                    const link = document.getElementById('sim-plot-link');
+                    if (select && img) {
+                        img.src = select.value;
+                        if (link) link.href = select.value;
+                    }
+                }
+            </script>
+        {% endif %}
+        <!-- Quick Navigation - Storytelling Flow -->
         <div class="flex flex-wrap gap-2 pt-2">
-            <button onclick="loadDashboardTab('dsm')"
+            <button onclick="loadDashboardTab('timeline')"
                     class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
-                DSM Matrix
+                Timeline →
             </button>
-            <button onclick="loadDashboardTab('gantt')"
+            <button onclick="loadDashboardTab('costs')"
                     class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
-                Gantt Chart
-            </button>
-            <button onclick="loadDashboardTab('cost')"
-                    class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
-                Cost Analysis
+                Costs →
             </button>
             <button onclick="loadDashboardTab('pricing')"
                     class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
-                Fixed-Price Quotes
+                Pricing →
             </button>
         </div>
     {% else %}
