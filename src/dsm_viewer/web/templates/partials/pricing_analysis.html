@@ -1,17 +1,14 @@
 <!-- Pricing Analysis Dashboard -->
 <div class="p-6">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">Pricing Analysis</h2>
-        <div class="flex items-center gap-2">
+        <h2 class="text-lg font-medium text-ink-900">Pricing Analysis</h2>
+        <div class="flex items-center gap-3 text-sm text-ink-500">
             {% if selected_discount %}
-                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
-                    {{ selected_discount }}% Discount
-                </span>
+                <span>{{ selected_discount }}% discount</span>
             {% endif %}
             {% if selected_slot %}
-                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-                    Viewing Slot {{ selected_slot }}
-                </span>
+                <span class="text-ink-400">·</span>
+                <span>Slot {{ selected_slot }}</span>
             {% endif %}
         </div>
     </div>
@@ -19,143 +16,138 @@
         <!-- Discount Impact Section (shown when non-zero discount selected) -->
         {% if selected_discount and selected_discount_data %}
             {% set dd = selected_discount_data %}
-            <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
-                <div class="flex items-center gap-2 mb-3">
-                    <svg class="w-5 h-5 text-purple-600"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z">
-                        </path>
-                    </svg>
-                    <span class="font-medium text-purple-800">{{ selected_discount }}% Discount Applied</span>
-                </div>
+            <div class="bg-ink-50 border-l-2 border-ink-400 p-4 mb-6">
+                <p class="text-xs text-ink-500 uppercase tracking-wider mb-3">{{ selected_discount }}% Discount Applied</p>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div>
-                        <p class="text-purple-600">Effective Rate</p>
-                        <p class="font-bold text-purple-800" data-field="pricing-effective-rate">
+                        <p class="text-xs text-ink-400">Effective Rate</p>
+                        <p class="font-light text-ink-800" data-field="pricing-effective-rate">
                             {{ "%.2f"|format(dd.effective_rate or 0) }} EUR/h
                         </p>
                     </div>
                     <div>
-                        <p class="text-purple-600">Expected Revenue</p>
-                        <p class="font-bold text-purple-800" data-field="pricing-revenue">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
+                        <p class="text-xs text-ink-400">Expected Revenue</p>
+                        <p class="font-light text-ink-800" data-field="pricing-revenue">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
                     </div>
                     <div>
-                        <p class="text-purple-600">Expected Margin</p>
+                        <p class="text-xs text-ink-400">Expected Margin</p>
                         {% set margin = dd.margin_p85 or 0 %}
-                        <p class="font-bold {% if margin < 0 %}text-red-600{% else %}text-purple-800{% endif %}"
+                        <p class="font-light {% if margin < 0 %}text-negative{% else %}text-ink-800{% endif %}"
                            data-field="pricing-margin">{{ "{:,.0f}".format(margin) }} EUR</p>
                     </div>
                     <div>
-                        <p class="text-purple-600">Profit Probability</p>
+                        <p class="text-xs text-ink-400">Profit Probability</p>
                         {% set prob = (dd.profit_probability or 0) * 100 %}
                         {% set is_safe = dd.is_safe %}
-                        <p class="font-bold {% if is_safe %}text-green-600{% else %}text-red-600{% endif %}"
+                        <p class="font-light {% if is_safe %}text-ink-800{% else %}text-negative{% endif %}"
                            data-field="pricing-profit-prob">
                             {{ "%.0f"|format(prob) }}%
-                            {% if is_safe %}
-                                ✓
-                            {% else %}
-                                ⚠
-                            {% endif %}
+                            {% if not is_safe %}⚠{% endif %}
                         </p>
                     </div>
                 </div>
             </div>
         {% endif %}
         <!-- Recommended Prices Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             {% set first_slot = pricing_slots.values()|first %}
             {% set recommended = first_slot.recommended_prices if first_slot else {} %}
-            <div class="bg-white rounded-lg shadow p-5 border-t-4 border-gray-400">
-                <p class="text-sm font-medium text-gray-500">Minimum Viable</p>
-                <p class="text-2xl font-bold text-gray-700"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Minimum Viable</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    id="price-minimum"
-                   data-field="price-minimum">{{ "{:,.0f}".format(recommended.minimum_viable or 0) }} EUR</p>
-                <p class="text-xs text-gray-400 mt-1">Break-even at P85 cost</p>
+                   data-field="price-minimum">
+                    {{ "{:,.0f}".format(recommended.minimum_viable or 0) }} <span class="text-sm text-ink-400">EUR</span>
+                </p>
+                <p class="text-xs text-ink-400 mt-2">Break-even at P85 cost</p>
             </div>
-            <div class="bg-white rounded-lg shadow p-5 border-t-4 border-yellow-500">
-                <p class="text-sm font-medium text-gray-500">Safe Price</p>
-                <p class="text-2xl font-bold text-yellow-700"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Safe Price</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    id="price-safe"
-                   data-field="price-safe">{{ "{:,.0f}".format(recommended.safe_price or 0) }} EUR</p>
-                <p class="text-xs text-gray-400 mt-1">Max 5% loss probability</p>
+                   data-field="price-safe">
+                    {{ "{:,.0f}".format(recommended.safe_price or 0) }} <span class="text-sm text-ink-400">EUR</span>
+                </p>
+                <p class="text-xs text-ink-400 mt-2">Max 5% loss probability</p>
             </div>
-            <div class="bg-white rounded-lg shadow p-5 border-t-4 border-blue-500">
-                <p class="text-sm font-medium text-gray-500">Target Price</p>
-                <p class="text-2xl font-bold text-blue-700"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Target Price</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    id="price-target"
-                   data-field="price-target">{{ "{:,.0f}".format(recommended.target_price or 0) }} EUR</p>
-                <p class="text-xs text-gray-400 mt-1">30% margin target</p>
+                   data-field="price-target">
+                    {{ "{:,.0f}".format(recommended.target_price or 0) }} <span class="text-sm text-ink-400">EUR</span>
+                </p>
+                <p class="text-xs text-ink-400 mt-2">30% margin target</p>
             </div>
-            <div class="bg-white rounded-lg shadow p-5 border-t-4 border-green-500">
-                <p class="text-sm font-medium text-gray-500">Optimal Price</p>
-                <p class="text-2xl font-bold text-green-700"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Optimal Price</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    id="price-optimal"
-                   data-field="price-optimal">{{ "{:,.0f}".format(recommended.optimal_price or 0) }} EUR</p>
-                <p class="text-xs text-gray-400 mt-1">Best risk/reward balance</p>
+                   data-field="price-optimal">
+                    {{ "{:,.0f}".format(recommended.optimal_price or 0) }} <span class="text-sm text-ink-400">EUR</span>
+                </p>
+                <p class="text-xs text-ink-400 mt-2">Best risk/reward balance</p>
             </div>
         </div>
-        <!-- Charts Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Charts (Single Column) -->
+        <div class="space-y-6 mb-6">
             <!-- Price vs Profit Probability -->
-            <div class="bg-white rounded-lg shadow p-5 overflow-hidden">
-                <h3 class="text-lg font-medium text-gray-800 mb-4">Price vs Loss Probability</h3>
+            <div class="bg-white border border-ink-200 p-5 overflow-hidden">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Price vs Loss Probability</h3>
                 <div id="price-probability-chart" style="height: 300px; overflow: hidden;">
-                    <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
                 </div>
             </div>
             <!-- Risk-Reward Scatter -->
-            <div class="bg-white rounded-lg shadow p-5 overflow-hidden">
-                <h3 class="text-lg font-medium text-gray-800 mb-4">Risk-Reward Analysis</h3>
+            <div class="bg-white border border-ink-200 p-5 overflow-hidden">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Risk-Reward Analysis</h3>
                 <div id="risk-reward-chart" style="height: 300px; overflow: hidden;">
-                    <div class="flex items-center justify-center h-full text-gray-400">Loading...</div>
+                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
                 </div>
             </div>
         </div>
         <!-- Price Analyses Table -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="px-5 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-800">Price Point Analysis</h3>
+        <div class="bg-white border border-ink-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-ink-100">
+                <h3 class="text-sm font-medium text-ink-600">Price Point Analysis</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+                <table class="min-w-full">
+                    <thead class="bg-ink-50">
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Expected Profit</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Margin %</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Loss Probability</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Profit P15</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Profit P85</th>
-                            <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Assessment</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Price</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Expected Profit</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Margin %</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Loss Prob</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Profit P15</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Profit P85</th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase tracking-wider">Assessment</th>
                         </tr>
                     </thead>
-                    <tbody id="price-analyses-table" class="bg-white divide-y divide-gray-200">
+                    <tbody id="price-analyses-table" class="divide-y divide-ink-100">
                         {% for analysis in first_slot.price_analyses if first_slot %}
-                            <tr class="hover:bg-gray-50">
-                                <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ "{:,.0f}".format(analysis.price) }} EUR</td>
-                                <td class="px-4 py-3 text-sm text-gray-700 text-right">{{ "{:,.0f}".format(analysis.profit_expected) }} EUR</td>
-                                <td class="px-4 py-3 text-sm text-gray-700 text-right">{{ "%.1f"|format(analysis.margin_expected) }}%</td>
+                            <tr class="hover:bg-ink-50">
+                                <td class="px-4 py-3 text-sm font-medium text-ink-900">{{ "{:,.0f}".format(analysis.price) }} EUR</td>
+                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "{:,.0f}".format(analysis.profit_expected) }} EUR</td>
+                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "%.1f"|format(analysis.margin_expected) }}%</td>
                                 <td class="px-4 py-3 text-sm text-right">
-                                    <span class="px-2 py-1 text-xs font-medium rounded-full {% if analysis.loss_probability <= 5 %}bg-green-100 text-green-800 {% elif analysis.loss_probability <= 15 %}bg-yellow-100 text-yellow-800 {% else %}bg-red-100 text-red-800{% endif %}">
+                                    <span class="{% if analysis.loss_probability <= 5 %}text-ink-600{% elif analysis.loss_probability <= 15 %}text-caution{% else %}text-negative{% endif %}">
                                         {{ "%.1f"|format(analysis.loss_probability) }}%
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-sm text-right {% if analysis.profit_p15 < 0 %}text-red-600{% else %}text-gray-700{% endif %}">
+                                <td class="px-4 py-3 text-sm text-right {% if analysis.profit_p15 < 0 %}text-negative{% else %}text-ink-600{% endif %}">
                                     {{ "{:,.0f}".format(analysis.profit_p15) }} EUR
                                 </td>
-                                <td class="px-4 py-3 text-sm text-gray-700 text-right">{{ "{:,.0f}".format(analysis.profit_p85) }} EUR</td>
+                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "{:,.0f}".format(analysis.profit_p85) }} EUR</td>
                                 <td class="px-4 py-3 text-sm text-center">
                                     {% if analysis.loss_probability <= 5 %}
-                                        <span class="text-green-600 font-medium">Recommended</span>
+                                        <span class="text-ink-800 font-medium">Recommended</span>
                                     {% elif analysis.loss_probability <= 10 %}
-                                        <span class="text-blue-600 font-medium">Acceptable</span>
+                                        <span class="text-ink-500">Acceptable</span>
                                     {% elif analysis.loss_probability <= 20 %}
-                                        <span class="text-yellow-600 font-medium">High Risk</span>
+                                        <span class="text-caution">High Risk</span>
                                     {% else %}
-                                        <span class="text-red-600 font-medium">Too Risky</span>
+                                        <span class="text-negative">Too Risky</span>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -284,17 +276,9 @@
         </script>
     {% else %}
         <!-- No Pricing Data State -->
-        <div class="bg-white rounded-lg shadow p-8 text-center">
-            <svg class="w-16 h-16 mx-auto text-gray-400 mb-4"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
-                </path>
-            </svg>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">No Pricing Analysis Data</h3>
-            <p class="text-gray-500 mb-4">This execution doesn't have pricing analysis data.</p>
-            <p class="text-sm text-gray-400">Ensure cost analysis includes pricing settings in your config.</p>
+        <div class="bg-white border border-ink-200 p-12 text-center">
+            <p class="text-ink-400 mb-4">No pricing analysis data available</p>
+            <p class="text-sm text-ink-500">Ensure cost analysis includes pricing settings in your config.</p>
         </div>
     {% endif %}
 </div>

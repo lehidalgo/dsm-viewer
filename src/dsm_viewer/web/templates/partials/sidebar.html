@@ -1,24 +1,15 @@
 <div class="h-full flex flex-col">
     <!-- Header with collapse button -->
-    <div class="px-4 py-3 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50 flex items-center justify-between">
+    <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
         <div class="flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-600"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-            </svg>
-            <h3 class="text-sm font-semibold text-gray-800 uppercase tracking-wide">Parameters</h3>
+            <h3 class="text-xs font-medium text-ink-500 uppercase tracking-wider">Parameters</h3>
             <span id="custom-params-badge"
-                  class="hidden px-2 py-0.5 text-xs font-semibold bg-amber-400 text-amber-900 rounded-full shadow-sm">Modified</span>
+                  class="hidden px-2 py-0.5 text-xs text-caution">Modified</span>
         </div>
         <button onclick="toggleSidebar()"
-                class="p-1.5 rounded-md bg-white border border-gray-200 shadow-sm hover:bg-gray-50 hover:border-gray-300 transition-all"
+                class="p-1.5 text-ink-400 hover:text-ink-600 hover:bg-ink-50"
                 title="Collapse panel">
-            <svg class="w-4 h-4 text-gray-600"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7" />
             </svg>
         </button>
@@ -27,28 +18,20 @@
     <div class="flex-1 overflow-y-auto p-4 space-y-4">
         <!-- Scenario Section -->
         <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    Scenario
-                </span>
-                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                <span>Scenario</span>
+                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </summary>
-            <div class="mt-3 space-y-3 pl-6">
+            <div class="mt-3 space-y-3 pl-2">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Team Size (developers)</label>
+                    <label class="block text-xs text-ink-400 mb-1">Team Size</label>
                     <select id="sidebar-slot"
-                            class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
                             onchange="onSidebarSlotChange(this.value)">
                         <option value="">All Configurations</option>
                         {% for slot in slots %}
@@ -60,9 +43,9 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Discount %</label>
+                    <label class="block text-xs text-ink-400 mb-1">Discount</label>
                     <select id="sidebar-discount"
-                            class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
                             onchange="onSidebarDiscountChange(this.value)">
                         {% for discount in discounts %}
                             <option value="{{ discount }}"
@@ -74,37 +57,29 @@
         </details>
         <!-- Team Section -->
         <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    Team Capacity
-                </span>
-                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                <span>Team Capacity</span>
+                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </summary>
-            <div class="mt-3 space-y-3 pl-6">
+            <div class="mt-3 space-y-3 pl-2">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Hours/Week/Dev</label>
+                    <label class="block text-xs text-ink-400 mb-1">Hours/Week/Dev</label>
                     <input type="number"
                            id="param-hours"
                            value="{{ config.team.hours_per_week_per_dev | default(20) }}"
                            min="1"
                            max="60"
                            step="0.5"
-                           class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">
-                        Focus Factor: <span id="focus-value" class="font-semibold text-gray-700">{{ config.team.focus_factor | default(0.65) }}</span>
+                    <label class="block text-xs text-ink-400 mb-1">
+                        Focus Factor: <span id="focus-value" class="text-ink-700">{{ config.team.focus_factor | default(0.65) }}</span>
                     </label>
                     <input type="range"
                            id="param-focus"
@@ -112,52 +87,44 @@
                            min="0.3"
                            max="1"
                            step="0.05"
-                           class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                           class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
                            oninput="document.getElementById('focus-value').textContent = this.value">
-                    <div class="flex justify-between text-xs text-gray-400 mt-1">
-                        <span>0.3 (high overhead)</span>
-                        <span>1.0 (minimal)</span>
+                    <div class="flex justify-between text-xs text-ink-400 mt-1">
+                        <span>0.3</span>
+                        <span>1.0</span>
                     </div>
                 </div>
             </div>
         </details>
         <!-- Costs Section -->
         <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Cost Structure
-                </span>
-                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                <span>Cost Structure</span>
+                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </summary>
-            <div class="mt-3 space-y-3 pl-6">
+            <div class="mt-3 space-y-3 pl-2">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Labor Rate (EUR/hr)</label>
+                    <label class="block text-xs text-ink-400 mb-1">Labor Rate (EUR/hr)</label>
                     <input type="number"
                            id="param-labor"
                            value="{{ config.costs.labor_rate_per_hour | default(10.36) }}"
                            min="0"
                            step="0.01"
-                           class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Fixed Monthly (EUR)</label>
+                    <label class="block text-xs text-ink-400 mb-1">Fixed Monthly (EUR)</label>
                     <input type="number"
                            id="param-fixed"
                            value="{{ config.costs.fixed_monthly | default(700) }}"
                            min="0"
                            step="10"
-                           class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                 </div>
             </div>
         </details>
@@ -165,68 +132,52 @@
         {% include "partials/developer_weighting.html" %}
         <!-- Pricing Section -->
         <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                    </svg>
-                    Pricing
-                </span>
-                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                <span>Pricing</span>
+                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </summary>
-            <div class="mt-3 space-y-3 pl-6">
+            <div class="mt-3 space-y-3 pl-2">
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Market Rate (EUR/hr)</label>
+                    <label class="block text-xs text-ink-400 mb-1">Market Rate (EUR/hr)</label>
                     <input type="number"
                            id="param-market"
                            value="{{ config.pricing.market_rate | default(67) }}"
                            min="0"
                            step="1"
-                           class="w-full text-sm border border-gray-300 rounded-md px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                 </div>
             </div>
         </details>
         <!-- Saved Simulations Section -->
         <details class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                <span class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                    Saved Simulations
-                </span>
-                <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform"
+            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                <span>Saved Simulations</span>
+                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
                      fill="none"
                      stroke="currentColor"
                      viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
             </summary>
-            <div class="mt-3 space-y-2 pl-6">
+            <div class="mt-3 space-y-2 pl-2">
                 <div id="simulations-list" class="space-y-2">
-                    <p class="text-gray-400 text-sm">No saved simulations</p>
+                    <p class="text-ink-400 text-sm">No saved simulations</p>
                 </div>
                 <div class="flex gap-2 mt-2">
                     <button onclick="saveSimulation()"
-                            class="flex-1 px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors flex items-center justify-center gap-1">
+                            class="flex-1 px-3 py-1.5 text-xs text-ink-600 bg-white border border-ink-200 hover:bg-ink-50 flex items-center justify-center gap-1">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
                         Save
                     </button>
                     <button onclick="loadCompareView()"
-                            class="flex-1 px-3 py-1.5 text-xs font-medium text-purple-600 bg-purple-50 border border-purple-200 rounded-md hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors flex items-center justify-center gap-1">
+                            class="flex-1 px-3 py-1.5 text-xs text-ink-600 bg-white border border-ink-200 hover:bg-ink-50 flex items-center justify-center gap-1">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
@@ -237,17 +188,15 @@
         </details>
     </div>
     <!-- Footer with action buttons -->
-    <div class="px-4 py-3 border-t border-gray-200 bg-gray-50">
+    <div class="px-4 py-3 border-t border-ink-100">
         <div class="flex gap-2">
             <button onclick="resetSidebarParams()"
-                    class="flex-1 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                    class="flex-1 px-3 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:bg-ink-50">
                 Reset
             </button>
             <button onclick="applySidebarParams()"
-                    class="flex-1 px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
-                Apply
-            </button>
+                    class="flex-1 px-3 py-2 text-sm text-white bg-ink-800 hover:bg-ink-900">Apply</button>
         </div>
-        <p class="mt-2 text-xs text-gray-500 text-center">Click Apply to recalculate with new parameters</p>
+        <p class="mt-2 text-xs text-ink-400 text-center">Click Apply to recalculate</p>
     </div>
 </div>

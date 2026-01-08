@@ -204,6 +204,150 @@ def find_html_visualizations(
     return visualizations
 
 
+def load_execution_report(execution_path: Path, output_dir: Path | None) -> dict[str, Any] | None:
+    """Load DACU execution report if available."""
+    return load_json_file(execution_path, "E8_1_execution_report.json", output_dir)
+
+
+def load_csv_counts(execution_path: Path, output_dir: Path | None) -> dict[str, int]:
+    """Load counts from DACU CSV files."""
+    if output_dir is None:
+        return {}
+
+    base_path = output_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = output_dir / execution_path
+
+    if not base_path.exists():
+        return {}
+
+    counts: dict[str, int] = {}
+    csv_mappings = {
+        "personas": "E2_1_personas.csv",
+        "projects": "E2_2_projects.csv",
+        "features": "E2_3_features.csv",
+        "questions": "E2_4_questions.csv",
+        "stories": "E3_1_stories.csv",
+        "tasks": "E3_4_tasks.csv",
+        "tests": "E3_5_tests.csv",
+        "metrics": "E4_3_metrics.csv",
+    }
+
+    for key, filename in csv_mappings.items():
+        csv_path = base_path / filename
+        if csv_path.exists():
+            try:
+                with csv_path.open(encoding="utf-8") as f:
+                    reader = csv.reader(f)
+                    counts[key] = sum(1 for _ in reader) - 1  # Subtract header
+            except (OSError, csv.Error):
+                continue
+
+    return counts
+
+
+def load_projects_summary(execution_path: Path, output_dir: Path | None) -> list[dict[str, Any]]:
+    """Load project summary from E2_2_projects.csv."""
+    if output_dir is None:
+        return []
+
+    base_path = output_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = output_dir / execution_path
+
+    csv_path = base_path / "E2_2_projects.csv"
+    if not csv_path.exists():
+        return []
+
+    try:
+        with csv_path.open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            return list(reader)
+    except (OSError, csv.Error):
+        return []
+
+
+def load_features_by_project(
+    execution_path: Path, output_dir: Path | None
+) -> dict[str, list[dict[str, Any]]]:
+    """Load features grouped by project from E2_3_features.csv."""
+    if output_dir is None:
+        return {}
+
+    base_path = output_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = output_dir / execution_path
+
+    csv_path = base_path / "E2_3_features.csv"
+    if not csv_path.exists():
+        return {}
+
+    try:
+        features_by_project: dict[str, list[dict[str, Any]]] = {}
+        with csv_path.open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                project = row.get("Project", "Unknown")
+                if project not in features_by_project:
+                    features_by_project[project] = []
+                features_by_project[project].append(row)
+        return features_by_project
+    except (OSError, csv.Error):
+        return {}
+
+
+def calculate_pert_totals(execution_path: Path, output_dir: Path | None) -> dict[str, float]:
+    """Calculate PERT totals from tasks CSV."""
+    if output_dir is None:
+        return {}
+
+    base_path = output_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = output_dir / execution_path
+
+    csv_path = base_path / "E3_4_tasks.csv"
+    if not csv_path.exists():
+        return {}
+
+    try:
+        optimistic = 0.0
+        most_likely = 0.0
+        pessimistic = 0.0
+        task_count = 0
+
+        with csv_path.open(encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                try:
+                    o = float(row.get("Optimistic", 0) or 0)
+                    m = float(row.get("Most_Likely", 0) or 0)
+                    p = float(row.get("Pessimistic", 0) or 0)
+                    optimistic += o
+                    most_likely += m
+                    pessimistic += p
+                    task_count += 1
+                except (ValueError, TypeError):
+                    continue
+
+        if task_count == 0:
+            return {}
+
+        # PERT calculation: (O + 4M + P) / 6
+        pert_total = (optimistic + 4 * most_likely + pessimistic) / 6
+        pert_std = (pessimistic - optimistic) / 6
+
+        return {
+            "optimistic": optimistic,
+            "most_likely": most_likely,
+            "pessimistic": pessimistic,
+            "pert_expected": pert_total,
+            "pert_std": pert_std,
+            "task_count": task_count,
+        }
+    except (OSError, csv.Error):
+        return {}
+
+
 def load_discount_viability(
     execution_path: Path, output_dir: Path | None, slot: str | None = None
 ) -> list[dict]:

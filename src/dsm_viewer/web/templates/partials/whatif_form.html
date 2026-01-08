@@ -1,14 +1,12 @@
 <!-- What-If Analysis Form -->
 <div class="p-6">
     <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xl font-semibold text-gray-800">What-If Analysis</h2>
+        <h2 class="text-lg font-medium text-ink-900">What-If Analysis</h2>
         {% if selected_slot %}
-            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-                Using Slot {{ selected_slot }}
-            </span>
+            <span class="px-3 py-1 bg-ink-100 text-ink-700 text-sm">Using Slot {{ selected_slot }}</span>
         {% endif %}
     </div>
-    <p class="text-gray-500 mb-6">
+    <p class="text-ink-500 mb-6">
         Adjust parameters to see how changes affect cost and pricing. Original data is preserved.
     </p>
     {% if has_cost_data %}
@@ -21,24 +19,24 @@
                            name="slot_config"
                            value="{{ selected_slot or slot_configs[0] if slot_configs else '1' }}">
                     <!-- Team Parameters -->
-                    <div class="bg-white rounded-lg shadow p-5">
-                        <h3 class="text-lg font-medium text-gray-800 mb-4">Team</h3>
+                    <div class="bg-white border border-ink-200 p-5">
+                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Team</h3>
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Developers: <span id="devs-value">{{ current_params.team.devs }}</span>
+                                <label class="block text-sm text-ink-600 mb-1">
+                                    Developers: <span id="devs-value" class="font-medium text-ink-900">{{ current_params.team.devs }}</span>
                                 </label>
                                 <input type="range"
                                        name="team_devs"
                                        min="1"
                                        max="20"
                                        value="{{ current_params.team.devs }}"
-                                       class="w-full"
+                                       class="w-full accent-ink-700"
                                        oninput="document.getElementById('devs-value').textContent=this.value">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Hours/Week/Dev: <span id="hours-value">{{ current_params.team.hours_per_week_per_dev }}</span>
+                                <label class="block text-sm text-ink-600 mb-1">
+                                    Hours/Week/Dev: <span id="hours-value" class="font-medium text-ink-900">{{ current_params.team.hours_per_week_per_dev }}</span>
                                 </label>
                                 <input type="range"
                                        name="team_hours_per_week"
@@ -46,12 +44,12 @@
                                        max="60"
                                        step="5"
                                        value="{{ current_params.team.hours_per_week_per_dev }}"
-                                       class="w-full"
+                                       class="w-full accent-ink-700"
                                        oninput="document.getElementById('hours-value').textContent=this.value">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Focus Factor: <span id="focus-value">{{ current_params.team.focus_factor }}</span>
+                                <label class="block text-sm text-ink-600 mb-1">
+                                    Focus Factor: <span id="focus-value" class="font-medium text-ink-900">{{ current_params.team.focus_factor }}</span>
                                 </label>
                                 <input type="range"
                                        name="team_focus_factor"
@@ -59,54 +57,54 @@
                                        max="1.0"
                                        step="0.05"
                                        value="{{ current_params.team.focus_factor }}"
-                                       class="w-full"
+                                       class="w-full accent-ink-700"
                                        oninput="document.getElementById('focus-value').textContent=parseFloat(this.value).toFixed(2)">
                             </div>
                         </div>
                     </div>
                     <!-- Cost Parameters -->
-                    <div class="bg-white rounded-lg shadow p-5">
-                        <h3 class="text-lg font-medium text-gray-800 mb-4">Costs</h3>
+                    <div class="bg-white border border-ink-200 p-5">
+                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Costs</h3>
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Labor Rate (EUR/hour)</label>
+                                <label class="block text-sm text-ink-600 mb-1">Labor Rate (EUR/hour)</label>
                                 <input type="number"
                                        name="costs_labor_rate"
                                        min="5"
                                        max="200"
                                        step="0.5"
                                        value="{{ current_params.costs.labor_rate_per_hour }}"
-                                       class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Fixed Monthly (EUR)</label>
+                                <label class="block text-sm text-ink-600 mb-1">Fixed Monthly (EUR)</label>
                                 <input type="number"
                                        name="costs_fixed_monthly"
                                        min="0"
                                        max="10000"
                                        step="50"
                                        value="{{ current_params.costs.fixed_monthly }}"
-                                       class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
                             </div>
                         </div>
                     </div>
                     <!-- Pricing Parameters -->
-                    <div class="bg-white rounded-lg shadow p-5">
-                        <h3 class="text-lg font-medium text-gray-800 mb-4">Pricing</h3>
+                    <div class="bg-white border border-ink-200 p-5">
+                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Pricing</h3>
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Market Rate (EUR/hour)</label>
+                                <label class="block text-sm text-ink-600 mb-1">Market Rate (EUR/hour)</label>
                                 <input type="number"
                                        name="pricing_market_rate"
                                        min="10"
                                        max="500"
                                        step="1"
                                        value="{{ current_params.pricing.market_rate }}"
-                                       class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Target Margin: <span id="margin-value">{{ (current_params.pricing.target_margin * 100)|int }}%</span>
+                                <label class="block text-sm text-ink-600 mb-1">
+                                    Target Margin: <span id="margin-value" class="font-medium text-ink-900">{{ (current_params.pricing.target_margin * 100)|int }}%</span>
                                 </label>
                                 <input type="range"
                                        name="pricing_target_margin"
@@ -114,12 +112,12 @@
                                        max="0.6"
                                        step="0.05"
                                        value="{{ current_params.pricing.target_margin }}"
-                                       class="w-full"
+                                       class="w-full accent-ink-700"
                                        oninput="document.getElementById('margin-value').textContent=(parseFloat(this.value)*100).toFixed(0)+'%'">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    Max Loss Risk: <span id="risk-value">{{ (current_params.pricing.max_loss_risk * 100)|int }}%</span>
+                                <label class="block text-sm text-ink-600 mb-1">
+                                    Max Loss Risk: <span id="risk-value" class="font-medium text-ink-900">{{ (current_params.pricing.max_loss_risk * 100)|int }}%</span>
                                 </label>
                                 <input type="range"
                                        name="pricing_max_loss_risk"
@@ -127,7 +125,7 @@
                                        max="0.20"
                                        step="0.01"
                                        value="{{ current_params.pricing.max_loss_risk }}"
-                                       class="w-full"
+                                       class="w-full accent-ink-700"
                                        oninput="document.getElementById('risk-value').textContent=(parseFloat(this.value)*100).toFixed(0)+'%'">
                             </div>
                         </div>
@@ -135,7 +133,7 @@
                     <!-- Submit Button -->
                     <button type="submit"
                             id="calculate-btn"
-                            class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            class="w-full bg-ink-800 text-white py-3 px-4 font-medium hover:bg-ink-900 transition-colors flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
                             </path>
@@ -146,8 +144,8 @@
             </div>
             <!-- Results Area -->
             <div class="lg:col-span-2">
-                <div id="whatif-results" class="bg-white rounded-lg shadow p-6">
-                    <div class="text-center py-12 text-gray-400">
+                <div id="whatif-results" class="bg-white border border-ink-200 p-6">
+                    <div class="text-center py-12 text-ink-400">
                         <svg class="w-16 h-16 mx-auto mb-4"
                              fill="none"
                              stroke="currentColor"
@@ -155,8 +153,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
                             </path>
                         </svg>
-                        <h3 class="text-lg font-medium text-gray-600 mb-2">Ready for What-If Analysis</h3>
-                        <p class="text-sm text-gray-500">Adjust the parameters and click "Calculate" to see results.</p>
+                        <h3 class="text-lg font-light text-ink-600 mb-2">Ready for What-If Analysis</h3>
+                        <p class="text-sm text-ink-500">Adjust the parameters and click "Calculate" to see results.</p>
                     </div>
                 </div>
             </div>
@@ -172,7 +170,7 @@
             btn.disabled = true;
             btn.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Calculating...';
 
-            resultsDiv.innerHTML = '<div class="text-center py-12"><svg class="w-12 h-12 mx-auto mb-4 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><p class="text-gray-500">Running what-if calculation...</p></div>';
+            resultsDiv.innerHTML = '<div class="text-center py-12"><svg class="w-12 h-12 mx-auto mb-4 animate-spin text-ink-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><p class="text-ink-500">Running what-if calculation...</p></div>';
 
             // Collect form data
             const formData = new FormData(this);
@@ -217,7 +215,7 @@
                     displayWhatIfResults(result, resultsDiv);
                 }
             } catch (error) {
-                resultsDiv.innerHTML = `<div class="text-center py-12 text-red-500"><svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><h3 class="text-lg font-medium mb-2">Calculation Error</h3><p class="text-sm">${error.message}</p></div>`;
+                resultsDiv.innerHTML = `<div class="text-center py-12 text-negative"><svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><h3 class="text-lg font-medium mb-2">Calculation Error</h3><p class="text-sm">${error.message}</p></div>`;
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Calculate What-If';
@@ -236,62 +234,62 @@
             const formatDelta = (d) => {
                 if (d == null) return '--';
                 const sign = d > 0 ? '+' : '';
-                const color = d < 0 ? 'text-green-600' : d > 0 ? 'text-red-600' : 'text-gray-500';
+                const color = d < 0 ? 'text-positive' : d > 0 ? 'text-negative' : 'text-ink-500';
                 return `<span class="${color}">${sign}${new Intl.NumberFormat().format(Math.round(d))}</span>`;
             };
 
             container.innerHTML = `
-                <h3 class="text-lg font-medium text-gray-800 mb-6">What-If Results</h3>
+                <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-6">What-If Results</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <div class="text-center">
-                        <p class="text-sm text-gray-500 mb-1">Original</p>
-                        <div class="bg-gray-100 rounded p-4">
-                            <p class="text-2xl font-bold text-gray-800">${formatNum(orig.cost_p85, ' EUR')}</p>
-                            <p class="text-xs text-gray-500">Cost P85</p>
+                        <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Original</p>
+                        <div class="bg-ink-50 p-4">
+                            <p class="text-2xl font-light text-ink-800">${formatNum(orig.cost_p85, ' EUR')}</p>
+                            <p class="text-xs text-ink-500">Cost P85</p>
                         </div>
                     </div>
                     <div class="text-center">
-                        <p class="text-sm text-gray-500 mb-1">What-If</p>
-                        <div class="bg-blue-100 rounded p-4">
-                            <p class="text-2xl font-bold text-blue-800">${formatNum(whatif.cost_p85, ' EUR')}</p>
-                            <p class="text-xs text-blue-500">Cost P85</p>
+                        <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">What-If</p>
+                        <div class="bg-ink-100 p-4">
+                            <p class="text-2xl font-light text-ink-900">${formatNum(whatif.cost_p85, ' EUR')}</p>
+                            <p class="text-xs text-ink-600">Cost P85</p>
                         </div>
                     </div>
                     <div class="text-center">
-                        <p class="text-sm text-gray-500 mb-1">Delta</p>
-                        <div class="bg-gray-50 rounded p-4">
-                            <p class="text-2xl font-bold">${formatDelta(comp.cost_p85_delta)}</p>
-                            <p class="text-xs text-gray-500">${comp.cost_p85_delta_pct != null ? (comp.cost_p85_delta_pct > 0 ? '+' : '') + comp.cost_p85_delta_pct.toFixed(1) + '%' : '--'}</p>
+                        <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Delta</p>
+                        <div class="bg-ink-50 p-4">
+                            <p class="text-2xl font-light">${formatDelta(comp.cost_p85_delta)}</p>
+                            <p class="text-xs text-ink-500">${comp.cost_p85_delta_pct != null ? (comp.cost_p85_delta_pct > 0 ? '+' : '') + comp.cost_p85_delta_pct.toFixed(1) + '%' : '--'}</p>
                         </div>
                     </div>
                 </div>
-                <div class="border-t pt-4">
+                <div class="border-t border-ink-200 pt-4">
                     <table class="w-full text-sm">
                         <thead>
-                            <tr class="text-gray-500 text-left">
+                            <tr class="text-ink-500 text-left text-xs uppercase tracking-wider">
                                 <th class="py-2">Metric</th>
                                 <th class="py-2 text-right">Original</th>
                                 <th class="py-2 text-right">What-If</th>
                                 <th class="py-2 text-right">Change</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y">
+                        <tbody class="divide-y divide-ink-100">
                             <tr>
-                                <td class="py-2">Duration P85</td>
-                                <td class="py-2 text-right">${formatNum(orig.duration_p85, ' days')}</td>
-                                <td class="py-2 text-right">${formatNum(whatif.duration_p85, ' days')}</td>
+                                <td class="py-2 text-ink-700">Duration P85</td>
+                                <td class="py-2 text-right text-ink-600">${formatNum(orig.duration_p85, ' days')}</td>
+                                <td class="py-2 text-right text-ink-600">${formatNum(whatif.duration_p85, ' days')}</td>
                                 <td class="py-2 text-right">${formatDelta(comp.duration_p85_delta)} days</td>
                             </tr>
                             <tr>
-                                <td class="py-2">Optimal Price</td>
-                                <td class="py-2 text-right">${formatNum(origPricing.optimal_price, ' EUR')}</td>
-                                <td class="py-2 text-right">${formatNum(whatifPricing.optimal_price, ' EUR')}</td>
+                                <td class="py-2 text-ink-700">Optimal Price</td>
+                                <td class="py-2 text-right text-ink-600">${formatNum(origPricing.optimal_price, ' EUR')}</td>
+                                <td class="py-2 text-right text-ink-600">${formatNum(whatifPricing.optimal_price, ' EUR')}</td>
                                 <td class="py-2 text-right">${formatDelta(comp.optimal_price_delta)} EUR</td>
                             </tr>
                             <tr>
-                                <td class="py-2">Max Safe Discount</td>
-                                <td class="py-2 text-right">${formatPct(orig.max_safe_discount)}</td>
-                                <td class="py-2 text-right">${formatPct(whatif.max_safe_discount)}</td>
+                                <td class="py-2 text-ink-700">Max Safe Discount</td>
+                                <td class="py-2 text-right text-ink-600">${formatPct(orig.max_safe_discount)}</td>
+                                <td class="py-2 text-right text-ink-600">${formatPct(whatif.max_safe_discount)}</td>
                                 <td class="py-2 text-right">${comp.discount_delta != null ? (comp.discount_delta > 0 ? '+' : '') + comp.discount_delta.toFixed(1) + '%' : '--'}</td>
                             </tr>
                         </tbody>
@@ -302,16 +300,16 @@
         </script>
     {% else %}
         <!-- No Cost Data State -->
-        <div class="bg-white rounded-lg shadow p-8 text-center">
-            <svg class="w-16 h-16 mx-auto text-gray-400 mb-4"
+        <div class="bg-white border border-ink-200 p-8 text-center">
+            <svg class="w-16 h-16 mx-auto text-ink-300 mb-4"
                  fill="none"
                  stroke="currentColor"
                  viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
                 </path>
             </svg>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">What-If Analysis Requires Cost Data</h3>
-            <p class="text-gray-500 mb-4">Run a cost analysis first to enable what-if scenarios.</p>
+            <h3 class="text-lg font-light text-ink-700 mb-2">What-If Analysis Requires Cost Data</h3>
+            <p class="text-ink-500 mb-4">Run a cost analysis first to enable what-if scenarios.</p>
         </div>
     {% endif %}
 </div>

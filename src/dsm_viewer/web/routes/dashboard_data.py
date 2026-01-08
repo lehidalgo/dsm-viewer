@@ -1,0 +1,266 @@
+"""Data preparation helpers for dashboard routes.
+
+Extracts complex data loading logic to keep route handlers lean.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from .utils import (
+    calculate_pert_totals,
+    find_simulation_files,
+    load_csv_counts,
+    load_discount_viability,
+    load_execution_report,
+    load_features_by_project,
+    load_json_file,
+    load_projects_summary,
+)
+
+
+def prepare_overview_data(
+    execution_path: Path,
+    output_dir: Path,
+    slot: str | None = None,
+    discount: str | None = None,
+) -> dict[str, Any]:
+    """Prepare all data needed for the overview dashboard.
+
+    Args:
+        execution_path: Path to execution directory.
+        output_dir: Base output directory.
+        slot: Optional slot filter.
+        discount: Optional discount percentage.
+
+    Returns:
+        Dictionary with all overview template data.
+    """
+    # Load execution report for project metadata
+    execution_report = load_execution_report(execution_path, output_dir)
+
+    # Load cost analysis data
+    cost_data = load_json_file(execution_path, "cost_analysis.json", output_dir)
+
+    # Load pricing data for selected slot or first available
+    pricing_data = _load_pricing_data(execution_path, output_dir, slot)
+
+    # Load discount viability data
+    discount_data = load_discount_viability(execution_path, output_dir, slot)
+    selected_discount = int(discount) if discount else 0
+    selected_discount_data = next(
+        (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),
+        None,
+    )
+
+    # Load scope counts from CSV files
+    csv_counts = load_csv_counts(execution_path, output_dir)
+
+    # Load sub-projects summary
+    projects_summary = load_projects_summary(execution_path, output_dir)
+
+    # Load features grouped by project
+    features_by_project = load_features_by_project(execution_path, output_dir)
+
+    # Calculate PERT totals from tasks
+    pert_totals = calculate_pert_totals(execution_path, output_dir)
+
+    # Build summary metrics
+    summary = _build_summary_metrics(cost_data, slot, selected_discount, selected_discount_data)
+
+    # Find simulation files (filtered by slot if specified)
+    simulation_data = find_simulation_files(execution_path, output_dir, slot)
+
+    # Load DSM analysis stats
+    dsm_stats = _load_dsm_stats(execution_path, output_dir, summary)
+
+    # Extract project info from execution report
+    project_info, validation_status = _extract_report_data(
+        execution_report, csv_counts, projects_summary, dsm_stats
+    )
+
+    return {
+        "summary": summary,
+        "cost_data": cost_data,
+        "pricing_data": pricing_data,
+        "simulation_plots": simulation_data.get("plots", []),
+        "has_simulation": bool(simulation_data.get("plots")),
+        "selected_slot": slot,
+        "selected_discount": selected_discount,
+        "selected_discount_data": selected_discount_data,
+        "project_info": project_info,
+        "csv_counts": csv_counts,
+        "projects_summary": projects_summary,
+        "features_by_project": features_by_project,
+        "pert_totals": pert_totals,
+        "dsm_stats": dsm_stats,
+        "validation_status": validation_status,
+    }
+
+
+def _load_pricing_data(
+    execution_path: Path, output_dir: Path, slot: str | None
+) -> dict[str, Any] | None:
+    """Load pricing data for selected slot or first available."""
+    pricing_data = None
+    if slot:
+        pricing_data = load_json_file(
+            execution_path / f"pricing_{slot}",
+            "pricing_analysis.json",
+            output_dir,
+        )
+    if not pricing_data:
+        for slot_dir in ["pricing_1", "pricing_0", ""]:
+            pricing_data = load_json_file(
+                execution_path / slot_dir if slot_dir else execution_path,
+                "pricing_analysis.json",
+                output_dir,
+            )
+            if pricing_data:
+                break
+    return pricing_data
+
+
+def _build_summary_metrics(
+    cost_data: dict[str, Any] | None,
+    slot: str | None,
+    selected_discount: int,
+    selected_discount_data: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Build summary metrics dictionary."""
+    summary: dict[str, Any] = {
+        "has_cost_data": cost_data is not None,
+        "has_pricing_data": False,
+        "cost_p85": None,
+        "duration_p85": None,
+        "hours_p85": None,
+        "market_rate": None,
+        "max_safe_discount": None,
+        "slot_configs": [],
+        "total_tasks": 0,
+        "selected_slot": slot,
+        "selected_discount": selected_discount,
+        "discount_data": selected_discount_data,
+    }
+
+    if cost_data:
+        # Get slot-specific or first slot config data
+        if slot and slot in cost_data:
+            slot_data: dict[str, Any] = cost_data[slot]
+        else:
+            slot_data = next(iter(cost_data.values()), {})
+
+        if isinstance(slot_data, dict):
+            summary["cost_p85"] = slot_data.get("cost", {}).get("p85")
+            summary["duration_p85"] = slot_data.get("duration", {}).get("p85")
+            summary["max_safe_discount"] = slot_data.get("max_safe_discount")
+            summary["slot_configs"] = list(cost_data.keys())
+            summary["market_rate"] = slot_data.get("pricing", {}).get("market_rate")
+            # Calculate hours from duration (8 hours/workday)
+            if summary["duration_p85"]:
+                summary["hours_p85"] = summary["duration_p85"] * 8
+
+    return summary
+
+
+def _load_dsm_stats(
+    execution_path: Path, output_dir: Path, summary: dict[str, Any]
+) -> dict[str, Any]:
+    """Load DSM analysis statistics."""
+    dsm_relations = load_json_file(execution_path, "dsm_relations_clusters.json", output_dir)
+    dsm_stats: dict[str, Any] = {}
+
+    if dsm_relations:
+        stories = dsm_relations.get("stories", [])
+        summary["total_tasks"] = len(stories) if isinstance(stories, list) else 0
+
+        # Calculate DSM statistics
+        total_deps = 0
+        feedback_count = 0
+        clusters: set[str] = set()
+        for story in stories if isinstance(stories, list) else []:
+            if isinstance(story, dict):
+                out_deps = story.get("out", [])
+                total_deps += len(out_deps) if isinstance(out_deps, list) else 0
+                cluster = story.get("cluster")
+                if cluster:
+                    clusters.add(cluster)
+                in_deps = story.get("in", [])
+                if isinstance(in_deps, list) and in_deps:
+                    feedback_count += 1
+
+        dsm_stats = {
+            "total_tasks": summary["total_tasks"],
+            "total_dependencies": total_deps,
+            "clusters": len(clusters),
+            "feedback_loops": feedback_count,
+        }
+
+    return dsm_stats
+
+
+def _extract_report_data(
+    execution_report: dict[str, Any] | None,
+    csv_counts: dict[str, int],
+    projects_summary: list[dict[str, Any]],
+    dsm_stats: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Extract project info and validation status from execution report."""
+    project_info: dict[str, Any] = {}
+    validation_status: dict[str, Any] = {}
+
+    if execution_report:
+        project_data = execution_report.get("project", {})
+        project_info = {
+            "name": project_data.get("name", ""),
+            "code": project_data.get("code", ""),
+            "run_id": execution_report.get("run_id", ""),
+            "started_at": execution_report.get("started_at", ""),
+            "completed_at": execution_report.get("completed_at", ""),
+        }
+
+        # Extract report summary counts (update csv_counts in place)
+        report_summary = execution_report.get("summary", {})
+        if report_summary:
+            csv_counts["personas"] = csv_counts.get(
+                "personas", report_summary.get("personas_count", 0)
+            )
+            csv_counts["features"] = csv_counts.get(
+                "features", report_summary.get("features_defined", 0)
+            )
+            csv_counts["stories"] = csv_counts.get(
+                "stories", report_summary.get("stories_generated", 0)
+            )
+            csv_counts["tasks"] = csv_counts.get("tasks", report_summary.get("tasks_created", 0))
+
+        # Extract sub-projects from report if not loaded from CSV
+        if not projects_summary:
+            projects_summary.extend(execution_report.get("projects", []))
+
+        # Extract validation status
+        validation_steps = execution_report.get("validation", {}).get("steps", [])
+        passed = sum(1 for s in validation_steps if s.get("status") == "passed")
+        failed = sum(1 for s in validation_steps if s.get("status") == "failed")
+        warned = sum(1 for s in validation_steps if s.get("status") == "warned")
+        validation_status = {
+            "total": len(validation_steps),
+            "passed": passed,
+            "failed": failed,
+            "warned": warned,
+            "steps": validation_steps[:5],  # First 5 steps for display
+        }
+
+        # Use DSM analysis from report if available
+        report_dsm = execution_report.get("dsm_analysis", {})
+        if report_dsm and not dsm_stats:
+            dsm_stats.update(
+                {
+                    "total_tasks": report_dsm.get("tasks", 0),
+                    "total_dependencies": report_dsm.get("feedforward_dependencies", 0),
+                    "clusters": report_dsm.get("clusters", 0),
+                    "feedback_loops": report_dsm.get("feedback_loops", 0),
+                }
+            )
+
+    return project_info, validation_status

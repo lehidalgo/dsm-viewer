@@ -1,9 +1,9 @@
 <!-- Category tabs -->
 <div class="flex flex-wrap gap-1 mb-3">
-    {% set categories = [('dsm', 'DSM', 'bg-dsm'), ('cost', 'Cost', 'bg-cost'), ('pricing', 'Pricing', 'bg-pricing'), ('data', 'Data', 'bg-data'), ('docs', 'Docs', 'bg-docs'), ('reports', 'Reports', 'bg-reports'), ('other', 'Other', 'bg-other')] %}
-    {% for cat_id, cat_name, cat_color in categories %}
+    {% set categories = [('dsm', 'DSM'), ('cost', 'Cost'), ('pricing', 'Pricing'), ('data', 'Data'), ('docs', 'Docs'), ('reports', 'Reports'), ('other', 'Other')] %}
+    {% for cat_id, cat_name in categories %}
         {% if files.get(cat_id) %}
-            <button class="category-tab px-2 py-1 rounded text-xs font-medium transition-all duration-150 {% if active_category == cat_id %} {{ cat_color }} text-white {% else %} bg-gray-200 text-gray-600 hover:bg-gray-300 {% endif %}"
+            <button class="category-tab px-2 py-1 text-xs transition-all duration-150 {% if active_category == cat_id %} bg-ink-700 text-white {% else %} bg-ink-100 text-ink-600 hover:bg-ink-200 {% endif %}"
                     onclick="showCategory('{{ cat_id }}', this)">
                 {{ cat_name }}
                 <span class="ml-1 opacity-75">({{ files[cat_id]|length }})</span>
@@ -12,16 +12,16 @@
     {% endfor %}
 </div>
 <!-- File lists by category -->
-{% for cat_id, cat_name, cat_color in categories %}
+{% for cat_id, cat_name in categories %}
     {% if files.get(cat_id) %}
         <div id="cat-{{ cat_id }}"
              class="file-category space-y-1 {% if active_category != cat_id %}hidden{% endif %}">
             {% for file in files[cat_id] %}
-                <button class="file-btn w-full text-left px-3 py-2 rounded-md text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors duration-150"
+                <button class="file-btn w-full text-left px-3 py-2 text-sm text-ink-600 hover:bg-ink-100 hover:text-ink-900 focus:outline-none transition-colors duration-150"
                         onclick="loadFile('{{ file.path }}', '{{ file.file_type }}', '{{ file.display_name }}'); markActive(this);">
                     <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full {{ cat_color }} flex-shrink-0"></span>
-                        <span class="file-type-badge">{{ file.file_type }}</span>
+                        <span class="w-2 h-2 bg-ink-400 flex-shrink-0"></span>
+                        <span class="file-type-badge text-xs text-ink-500">{{ file.file_type }}</span>
                         <span class="truncate" title="{{ file.display_name }}">{{ file.display_name }}</span>
                     </div>
                 </button>
@@ -30,7 +30,7 @@
     {% endif %}
 {% endfor %}
 {% set has_files = files.dsm or files.cost or files.pricing or files.data or files.docs or files.reports or files.other %}
-{% if not has_files %}<p class="text-sm text-gray-400 italic">No files found</p>{% endif %}
+{% if not has_files %}<p class="text-sm text-ink-400">No files found</p>{% endif %}
 <script>
     function showCategory(categoryId, btn) {
         // Hide all categories
@@ -40,33 +40,20 @@
 
         // Update tab styles
         document.querySelectorAll('.category-tab').forEach(tab => {
-            tab.classList.remove('text-white');
-            tab.classList.add('bg-gray-200', 'text-gray-600');
-            // Remove color classes
-            ['bg-dsm', 'bg-cost', 'bg-pricing', 'bg-data', 'bg-docs', 'bg-reports', 'bg-other'].forEach(c => {
-                tab.classList.remove(c);
-            });
+            tab.classList.remove('bg-ink-700', 'text-white');
+            tab.classList.add('bg-ink-100', 'text-ink-600');
         });
 
         // Highlight active tab
-        const colorMap = {
-            'dsm': 'bg-dsm',
-            'cost': 'bg-cost',
-            'pricing': 'bg-pricing',
-            'data': 'bg-data',
-            'docs': 'bg-docs',
-            'reports': 'bg-reports',
-            'other': 'bg-other'
-        };
-        btn.classList.remove('bg-gray-200', 'text-gray-600');
-        btn.classList.add(colorMap[categoryId], 'text-white');
+        btn.classList.remove('bg-ink-100', 'text-ink-600');
+        btn.classList.add('bg-ink-700', 'text-white');
     }
 
     function markActive(btn) {
         document.querySelectorAll('.file-btn').forEach(b => {
-            b.classList.remove('bg-blue-50', 'text-blue-700', 'font-medium');
+            b.classList.remove('bg-ink-100', 'text-ink-900', 'font-medium');
         });
-        btn.classList.add('bg-blue-50', 'text-blue-700', 'font-medium');
+        btn.classList.add('bg-ink-100', 'text-ink-900', 'font-medium');
     }
 
     function loadFile(path, fileType, displayName) {

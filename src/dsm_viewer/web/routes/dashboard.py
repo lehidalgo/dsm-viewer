@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
+from .dashboard_data import prepare_overview_data
 from .utils import (
     find_html_visualizations,
-    find_simulation_files,
     find_tasks_csv,
     load_discount_viability,
     load_json_file,
@@ -76,92 +76,11 @@ async def dashboard_overview(
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
-
-    # Load cost analysis data
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _output_dir)
-
-    # Load pricing data for selected slot or first available
-    pricing_data = None
-    if slot:
-        pricing_data = load_json_file(
-            execution_path / f"pricing_{slot}",
-            "pricing_analysis.json",
-            _output_dir,
-        )
-    if not pricing_data:
-        for slot_dir in ["pricing_1", "pricing_0", ""]:
-            pricing_data = load_json_file(
-                execution_path / slot_dir if slot_dir else execution_path,
-                "pricing_analysis.json",
-                _output_dir,
-            )
-            if pricing_data:
-                break
-
-    # Load discount viability data
-    discount_data = load_discount_viability(execution_path, _output_dir, slot)
-    selected_discount = int(discount) if discount else 0
-    selected_discount_data = next(
-        (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),
-        None,
-    )
-
-    # Extract summary metrics
-    summary: dict[str, Any] = {
-        "has_cost_data": cost_data is not None,
-        "has_pricing_data": pricing_data is not None,
-        "cost_p85": None,
-        "duration_p85": None,
-        "hours_p85": None,
-        "market_rate": None,
-        "max_safe_discount": None,
-        "slot_configs": [],
-        "total_tasks": 0,
-        "selected_slot": slot,
-        "selected_discount": selected_discount,
-        "discount_data": selected_discount_data,
-    }
-
-    if cost_data:
-        # Get slot-specific or first slot config data
-        if slot and slot in cost_data:
-            slot_data: dict[str, Any] = cost_data[slot]
-        else:
-            slot_data = next(iter(cost_data.values()), {})
-
-        if isinstance(slot_data, dict):
-            summary["cost_p85"] = slot_data.get("cost", {}).get("p85")
-            summary["duration_p85"] = slot_data.get("duration", {}).get("p85")
-            summary["max_safe_discount"] = slot_data.get("max_safe_discount")
-            summary["slot_configs"] = list(cost_data.keys())
-            summary["market_rate"] = slot_data.get("pricing", {}).get("market_rate")
-            # Calculate hours from duration (8 hours/workday)
-            if summary["duration_p85"]:
-                summary["hours_p85"] = summary["duration_p85"] * 8
-
-    # Find simulation files (filtered by slot if specified)
-    simulation_data = find_simulation_files(execution_path, _output_dir, slot)
-
-    # Also check for DSM analysis
-    dsm_relations = load_json_file(execution_path, "dsm_relations_clusters.json", _output_dir)
-    if dsm_relations:
-        stories = dsm_relations.get("stories", [])
-        summary["total_tasks"] = len(stories) if isinstance(stories, list) else 0
+    data = prepare_overview_data(execution_path, _output_dir, slot, discount)
 
     return _templates.TemplateResponse(
         "partials/overview.html",
-        {
-            "request": request,
-            "execution": execution,
-            "summary": summary,
-            "cost_data": cost_data,
-            "pricing_data": pricing_data,
-            "simulation_plots": simulation_data.get("plots", []),
-            "has_simulation": bool(simulation_data.get("plots")),
-            "selected_slot": slot,
-            "selected_discount": selected_discount,
-            "selected_discount_data": selected_discount_data,
-        },
+        {"request": request, "execution": execution, **data},
     )
 
 

@@ -1,257 +1,412 @@
-<!-- Overview Dashboard - Hero KPIs with Progressive Disclosure -->
+<!-- Overview Dashboard - Complete Project Storytelling -->
 <div class="p-6 space-y-6">
-    <!-- Header -->
-    <div class="flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-gray-800">Project Overview</h2>
-        <div class="flex items-center gap-2 text-sm">
-            {% if summary.selected_discount %}
-                <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full font-medium">
-                    {{ summary.selected_discount }}% Discount
-                </span>
-            {% endif %}
-            {% if selected_slot %}
-                <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full font-medium">Slot {{ selected_slot }}</span>
-            {% endif %}
+    <!-- Project Identity Header -->
+    {% if project_info and project_info.name %}
+        <div class="border-b border-ink-200 pb-4">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h1 class="text-2xl font-light text-ink-900">{{ project_info.name }}</h1>
+                    <div class="flex items-center gap-3 mt-2 text-sm text-ink-500">
+                        {% if project_info.code %}<span class="font-mono bg-ink-100 px-2 py-0.5">{{ project_info.code }}</span>{% endif %}
+                        {% if project_info.run_id %}<span class="text-ink-400">Run: {{ project_info.run_id[:12] }}...</span>{% endif %}
+                    </div>
+                </div>
+                <div class="text-right text-sm text-ink-400">
+                    {% if summary.selected_discount %}
+                        <span class="font-medium text-ink-600">{{ summary.selected_discount }}% discount</span>
+                    {% endif %}
+                    {% if selected_slot %}<span class="block mt-1">Slot {{ selected_slot }}</span>{% endif %}
+                </div>
+            </div>
         </div>
-    </div>
-    {% if summary.has_cost_data or summary.total_tasks %}
-        <!-- Hero KPIs - The 4 most important metrics at a glance -->
+    {% else %}
+        <!-- Fallback header without project info -->
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-medium text-ink-900">Project Overview</h2>
+            <div class="flex items-center gap-3 text-sm text-ink-500">
+                {% if summary.selected_discount %}
+                    <span class="font-medium">{{ summary.selected_discount }}% discount</span>
+                {% endif %}
+                {% if selected_slot %}<span class="text-ink-400">Slot {{ selected_slot }}</span>{% endif %}
+            </div>
+        </div>
+    {% endif %}
+    {% if summary.has_cost_data or csv_counts or dsm_stats %}
+        <!-- Executive KPIs Row -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- Duration -->
-            <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Duration</p>
-                <p class="text-2xl font-bold text-gray-900 mt-1"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Duration</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    data-field="duration-p85">
                     {% if summary.duration_p85 %}
-                        {{ "%.0f"|format(summary.duration_p85) }} <span class="text-base font-normal text-gray-500">days</span>
+                        {{ "%.0f"|format(summary.duration_p85) }} <span class="text-sm text-ink-400">days</span>
+                    {% elif pert_totals and pert_totals.pert_expected %}
+                        {{ "%.0f"|format(pert_totals.pert_expected) }} <span class="text-sm text-ink-400">days</span>
                     {% else %}
-                        --
+                        —
                     {% endif %}
                 </p>
-                <p class="text-xs text-gray-400 mt-1">P85 estimate</p>
+                <p class="text-xs text-ink-400 mt-2">P85 estimate</p>
             </div>
             <!-- Internal Cost -->
-            <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Cost</p>
-                <p class="text-2xl font-bold text-gray-900 mt-1"
+            <div class="bg-white border border-ink-200 p-4">
+                <p class="text-xs text-ink-400 uppercase tracking-wider">Cost</p>
+                <p class="text-2xl font-light text-ink-900 mt-2"
                    data-field="internal-cost">
                     {% if summary.cost_p85 %}
-                        {{ "{:,.0f}".format(summary.cost_p85) }} <span class="text-base font-normal text-gray-500">EUR</span>
+                        {{ "{:,.0f}".format(summary.cost_p85) }} <span class="text-sm text-ink-400">EUR</span>
                     {% else %}
-                        --
+                        —
                     {% endif %}
                 </p>
-                <p class="text-xs text-gray-400 mt-1">Internal delivery cost</p>
+                <p class="text-xs text-ink-400 mt-2">Internal delivery</p>
             </div>
             <!-- Margin or Max Safe Discount -->
             {% if summary.discount_data %}
                 {% set margin = summary.discount_data.margin_p85 or 0 %}
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Margin</p>
-                    <p class="text-2xl font-bold {% if margin < 0 %}text-red-600{% elif margin < 10000 %}text-amber-600{% else %}text-green-600{% endif %} mt-1"
+                <div class="bg-white border border-ink-200 p-4">
+                    <p class="text-xs text-ink-400 uppercase tracking-wider">Margin</p>
+                    <p class="text-2xl font-light mt-2 {% if margin < 0 %}text-negative{% else %}text-ink-900{% endif %}"
                        data-field="margin">
-                        {{ "{:,.0f}".format(margin) }} <span class="text-base font-normal text-gray-500">EUR</span>
+                        {{ "{:,.0f}".format(margin) }} <span class="text-sm text-ink-400">EUR</span>
                     </p>
-                    <p class="text-xs text-gray-400 mt-1">At {{ summary.selected_discount }}% discount</p>
+                    <p class="text-xs text-ink-400 mt-2">At {{ summary.selected_discount }}% discount</p>
                 </div>
             {% else %}
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Max Safe Discount</p>
-                    <p class="text-2xl font-bold text-gray-900 mt-1">
+                <div class="bg-white border border-ink-200 p-4">
+                    <p class="text-xs text-ink-400 uppercase tracking-wider">Max Safe Discount</p>
+                    <p class="text-2xl font-light text-ink-900 mt-2">
                         {% if summary.max_safe_discount is not none %}
                             {{ summary.max_safe_discount }}%
                         {% else %}
-                            --
+                            —
                         {% endif %}
                     </p>
-                    <p class="text-xs text-gray-400 mt-1">Keeps P(profit) >= 85%</p>
+                    <p class="text-xs text-ink-400 mt-2">P(profit) ≥ 85%</p>
                 </div>
             {% endif %}
             <!-- Profit Probability -->
             {% if summary.discount_data %}
                 {% set prob = (summary.discount_data.profit_probability or 0) * 100 %}
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Profit Probability</p>
-                    <p class="text-2xl font-bold {% if prob < 50 %}text-red-600{% elif prob < 85 %}text-amber-600{% else %}text-green-600{% endif %} mt-1">
+                <div class="bg-white border border-ink-200 p-4">
+                    <p class="text-xs text-ink-400 uppercase tracking-wider">Profit Probability</p>
+                    <p class="text-2xl font-light mt-2 {% if prob < 50 %}text-negative{% elif prob < 85 %}text-caution{% else %}text-positive{% endif %}">
                         {{ "%.0f"|format(prob) }}%
-                        {% if summary.discount_data.is_safe %}
-                            <span class="text-green-500">&#10003;</span>
-                        {% else %}
-                            <span class="text-amber-500">&#9888;</span>
-                        {% endif %}
                     </p>
-                    <p class="text-xs text-gray-400 mt-1">Monte Carlo simulation</p>
+                    <p class="text-xs text-ink-400 mt-2">Monte Carlo</p>
                 </div>
             {% else %}
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Tasks</p>
-                    <p class="text-2xl font-bold text-gray-900 mt-1">
-                        {% if summary.total_tasks %}
-                            {{ summary.total_tasks }}
+                <div class="bg-white border border-ink-200 p-4">
+                    <p class="text-xs text-ink-400 uppercase tracking-wider">Tasks</p>
+                    <p class="text-2xl font-light text-ink-900 mt-2">
+                        {% if dsm_stats and dsm_stats.total_tasks %}
+                            {{ dsm_stats.total_tasks }}
+                        {% elif csv_counts and csv_counts.tasks %}
+                            {{ csv_counts.tasks }}
                         {% else %}
-                            --
+                            —
                         {% endif %}
                     </p>
-                    <p class="text-xs text-gray-400 mt-1">From DSM analysis</p>
+                    <p class="text-xs text-ink-400 mt-2">Total tasks</p>
                 </div>
             {% endif %}
         </div>
-        <!-- Risk Alert Banner (only when above max safe discount) -->
+        <!-- Risk Alert Banner -->
         {% if summary.discount_data and summary.selected_discount is not none and summary.max_safe_discount is not none %}
             {% if summary.selected_discount > summary.max_safe_discount %}
-                <div class="bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-3">
-                    <span class="text-red-500 text-xl">&#9888;</span>
-                    <span class="text-sm text-red-700">
-                        Current discount ({{ summary.selected_discount }}%) exceeds max safe threshold ({{ summary.max_safe_discount }}%).
-                        Consider reducing discount to maintain profitability.
-                    </span>
+                <div class="border-l-2 border-negative bg-ink-50 p-4">
+                    <p class="text-sm text-ink-700">
+                        Discount ({{ summary.selected_discount }}%) exceeds safe threshold ({{ summary.max_safe_discount }}%).
+                    </p>
                 </div>
             {% endif %}
         {% endif %}
-        <!-- Progressive Disclosure Sections -->
-        <!-- Hourly Billing Details -->
-        {% if summary.discount_data %}
-            {% set dd = summary.discount_data %}
-            <details class="bg-white rounded-lg shadow-sm border border-gray-100">
-                <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center justify-between">
-                    <span>Hourly Billing Breakdown</span>
-                    <span class="text-xs text-gray-500">{{ "%.2f"|format(dd.effective_rate or 0) }} EUR/h effective rate</span>
-                </summary>
-                <div class="px-4 pb-4 pt-2 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm border-t border-gray-100">
-                    <div>
-                        <p class="text-gray-500">Market Rate</p>
-                        <p class="font-semibold">{{ "%.0f"|format(summary.market_rate or 67) }} EUR/h</p>
+        <!-- Two Column Layout: Scope + Sub-Projects -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Scope Breakdown - Visual Flow -->
+            {% if csv_counts %}
+                <div class="bg-white border border-ink-200 p-5">
+                    <h3 class="text-sm font-medium text-ink-700 mb-4">Scope Breakdown</h3>
+                    <div class="flex items-center justify-between">
+                        <!-- Personas -->
+                        <div class="text-center flex-1">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
+                                <span class="text-lg font-light text-ink-700">{{ csv_counts.personas or 0 }}</span>
+                            </div>
+                            <p class="text-xs text-ink-500">Personas</p>
+                        </div>
+                        <div class="text-ink-300 text-lg">→</div>
+                        <!-- Features -->
+                        <div class="text-center flex-1">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
+                                <span class="text-lg font-light text-ink-700">{{ csv_counts.features or 0 }}</span>
+                            </div>
+                            <p class="text-xs text-ink-500">Features</p>
+                        </div>
+                        <div class="text-ink-300 text-lg">→</div>
+                        <!-- Stories -->
+                        <div class="text-center flex-1">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
+                                <span class="text-lg font-light text-ink-700">{{ csv_counts.stories or 0 }}</span>
+                            </div>
+                            <p class="text-xs text-ink-500">Stories</p>
+                        </div>
+                        <div class="text-ink-300 text-lg">→</div>
+                        <!-- Tasks -->
+                        <div class="text-center flex-1">
+                            <div class="inline-flex items-center justify-center w-12 h-12 bg-accent-100 rounded-full mb-2">
+                                <span class="text-lg font-medium text-accent-700">{{ csv_counts.tasks or 0 }}</span>
+                            </div>
+                            <p class="text-xs text-ink-500">Tasks</p>
+                        </div>
                     </div>
-                    <div>
-                        <p class="text-gray-500">Effective Rate</p>
-                        <p class="font-semibold text-blue-600" data-field="effective-rate">
-                            {{ "%.2f"|format(dd.effective_rate or 0) }} EUR/h
-                        </p>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Revenue (P85)</p>
-                        <p class="font-semibold text-emerald-600" data-field="revenue">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Hours (P85)</p>
-                        <p class="font-semibold" data-field="total-hours">{{ "{:,.0f}".format(summary.hours_p85 or 0) }} h</p>
-                    </div>
-                </div>
-            </details>
-        {% endif %}
-        <!-- Phase Timeline -->
-        <details class="bg-white rounded-lg shadow-sm border border-gray-100">
-            <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50">
-                Phase Breakdown & Timeline
-            </summary>
-            <div class="border-t border-gray-100">{% include "partials/phase_timeline.html" %}</div>
-        </details>
-        <!-- Monte Carlo Simulation -->
-        {% if has_simulation %}
-            <details class="bg-white rounded-lg shadow-sm border border-gray-100">
-                <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    Monte Carlo Simulation Plots
-                </summary>
-                <div class="px-4 pb-4 pt-2 border-t border-gray-100">
-                    {% if simulation_plots|length > 1 %}
-                        <div class="mb-3 flex items-center gap-3">
-                            <select id="sim-plot-select"
-                                    class="text-sm border border-gray-300 rounded px-3 py-1.5"
-                                    onchange="updateSimPlot()">
-                                {% for plot in simulation_plots %}<option value="{{ plot.url }}">{{ plot.label }}</option>{% endfor %}
-                            </select>
-                            <a id="sim-plot-link"
-                               href="{{ simulation_plots[0].url }}"
-                               target="_blank"
-                               class="text-sm text-blue-600 hover:underline">Open in new tab</a>
+                    {% if pert_totals and pert_totals.pert_expected %}
+                        <div class="mt-4 pt-4 border-t border-ink-100 flex items-center justify-between text-sm">
+                            <span class="text-ink-500">PERT Expected</span>
+                            <span class="font-medium text-ink-700">
+                                {{ "%.1f"|format(pert_totals.pert_expected) }} days
+                                <span class="text-ink-400 font-normal">(±{{ "%.1f"|format(pert_totals.pert_std or 0) }})</span>
+                            </span>
                         </div>
                     {% endif %}
-                    <div class="bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center"
-                         style="min-height: 350px">
-                        <img id="sim-plot-img"
-                             src="{{ simulation_plots[0].url if simulation_plots else '' }}"
-                             alt="Monte Carlo Simulation"
-                             class="max-w-full max-h-[450px] object-contain">
-                    </div>
                 </div>
-            </details>
-            <script>
-                function updateSimPlot() {
-                    const select = document.getElementById('sim-plot-select');
-                    const img = document.getElementById('sim-plot-img');
-                    const link = document.getElementById('sim-plot-link');
-                    if (select && img) {
-                        img.src = select.value;
-                        if (link) link.href = select.value;
-                    }
-                }
-            </script>
-        {% endif %}
-        <!-- Slot Configurations (if viewing all) -->
-        {% if summary.slot_configs and not selected_slot %}
-            <details class="bg-white rounded-lg shadow-sm border border-gray-100">
-                <summary class="px-4 py-3 cursor-pointer text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    Available Slot Configurations ({{ summary.slot_configs|length }})
-                </summary>
-                <div class="px-4 pb-4 pt-2 border-t border-gray-100">
-                    <div class="flex flex-wrap gap-2">
-                        {% for slot in summary.slot_configs %}
-                            <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">Slot {{ slot }}</span>
+            {% endif %}
+            <!-- Sub-Projects -->
+            {% if projects_summary and projects_summary|length > 0 %}
+                <div class="bg-white border border-ink-200 p-5">
+                    <h3 class="text-sm font-medium text-ink-700 mb-4">Sub-Projects ({{ projects_summary|length }})</h3>
+                    <div class="space-y-2">
+                        {% for project in projects_summary %}
+                            <div class="flex items-center justify-between p-2 bg-ink-50 border border-ink-100">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs bg-ink-200 px-2 py-0.5 text-ink-700">{{ project.code or project.Code or '?' }}</span>
+                                    <span class="text-sm text-ink-700">{{ project.name or project.Name or 'Unknown' }}</span>
+                                </div>
+                                {% set feat_count = project.features or project.feature_count or features_by_project.get(project.name or project.Name, [])|length %}
+                                <span class="text-xs text-ink-500">{{ feat_count }} features</span>
+                            </div>
                         {% endfor %}
                     </div>
-                    <p class="text-xs text-gray-500 mt-2">Use sidebar to filter by slot.</p>
                 </div>
-            </details>
+            {% elif csv_counts %}
+                <!-- Placeholder if no sub-projects but scope exists -->
+                <div class="bg-white border border-ink-200 p-5">
+                    <h3 class="text-sm font-medium text-ink-700 mb-4">Project Structure</h3>
+                    <p class="text-sm text-ink-500">Single project with {{ csv_counts.features or 0 }} features.</p>
+                </div>
+            {% endif %}
+        </div>
+        <!-- DSM Analysis + Validation Status Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- DSM Analysis Summary -->
+            {% if dsm_stats and dsm_stats.total_tasks %}
+                <div class="bg-white border border-ink-200 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-medium text-ink-700">DSM Analysis</h3>
+                        <button onclick="loadDashboardTab('dsm')"
+                                class="text-xs text-accent-600 hover:text-accent-800">View matrix →</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-4">
+                        <div>
+                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.total_tasks }}</p>
+                            <p class="text-xs text-ink-400">Tasks</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.total_dependencies }}</p>
+                            <p class="text-xs text-ink-400">Dependencies</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.clusters or 0 }}</p>
+                            <p class="text-xs text-ink-400">Clusters</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-light {% if dsm_stats.feedback_loops > 5 %}text-caution{% else %}text-ink-800{% endif %}">
+                                {{ dsm_stats.feedback_loops or 0 }}
+                            </p>
+                            <p class="text-xs text-ink-400">Feedback</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            <!-- Validation Status -->
+            {% if validation_status and validation_status.total %}
+                <div class="bg-white border border-ink-200 p-5">
+                    <h3 class="text-sm font-medium text-ink-700 mb-4">Validation Status</h3>
+                    <div class="flex items-center gap-6">
+                        {% if validation_status.passed %}
+                            <div class="text-center">
+                                <p class="text-2xl font-light text-positive">{{ validation_status.passed }}</p>
+                                <p class="text-xs text-ink-400">Passed</p>
+                            </div>
+                        {% endif %}
+                        {% if validation_status.warned %}
+                            <div class="text-center">
+                                <p class="text-2xl font-light text-caution">{{ validation_status.warned }}</p>
+                                <p class="text-xs text-ink-400">Warned</p>
+                            </div>
+                        {% endif %}
+                        {% if validation_status.failed %}
+                            <div class="text-center">
+                                <p class="text-2xl font-light text-negative">{{ validation_status.failed }}</p>
+                                <p class="text-xs text-ink-400">Failed</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% elif dsm_stats and dsm_stats.total_tasks %}
+                <!-- Hourly Billing if no validation but DSM exists -->
+                {% if summary.discount_data %}
+                    {% set dd = summary.discount_data %}
+                    <div class="bg-white border border-ink-200 p-5">
+                        <h3 class="text-sm font-medium text-ink-700 mb-4">Billing Summary</h3>
+                        <div class="grid grid-cols-4 gap-4">
+                            <div>
+                                <p class="text-2xl font-light text-ink-800">{{ "%.0f"|format(summary.market_rate or 67) }}</p>
+                                <p class="text-xs text-ink-400">Market EUR/h</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-light text-ink-800">{{ "%.0f"|format(dd.effective_rate or 0) }}</p>
+                                <p class="text-xs text-ink-400">Effective EUR/h</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-light text-ink-800">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }}</p>
+                                <p class="text-xs text-ink-400">Revenue P85</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-light text-ink-800">{{ "{:,.0f}".format(summary.hours_p85 or 0) }}</p>
+                                <p class="text-xs text-ink-400">Hours P85</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+        <!-- Billing Summary (if we have validation and discount data) -->
+        {% if validation_status and validation_status.total and summary.discount_data %}
+            {% set dd = summary.discount_data %}
+            <div class="bg-white border border-ink-200 p-5">
+                <h3 class="text-sm font-medium text-ink-700 mb-4">Billing Summary</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                        <p class="text-xs text-ink-400">Market Rate</p>
+                        <p class="text-lg font-light text-ink-800">{{ "%.0f"|format(summary.market_rate or 67) }} EUR/h</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-ink-400">Effective Rate</p>
+                        <p class="text-lg font-light text-ink-800">{{ "%.2f"|format(dd.effective_rate or 0) }} EUR/h</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-ink-400">Revenue (P85)</p>
+                        <p class="text-lg font-light text-ink-800">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-ink-400">Hours (P85)</p>
+                        <p class="text-lg font-light text-ink-800">{{ "{:,.0f}".format(summary.hours_p85 or 0) }} h</p>
+                    </div>
+                </div>
+            </div>
         {% endif %}
+        <!-- Slot Configurations (visible cards, not collapsed) -->
+        {% if summary.slot_configs and summary.slot_configs|length > 1 and not selected_slot %}
+            <div class="bg-white border border-ink-200 p-5">
+                <h3 class="text-sm font-medium text-ink-700 mb-4">Slot Configurations ({{ summary.slot_configs|length }})</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for slot in summary.slot_configs %}
+                        <span class="px-3 py-1.5 bg-ink-100 text-ink-600 text-sm border border-ink-200">Slot {{ slot }}</span>
+                    {% endfor %}
+                </div>
+                <p class="text-xs text-ink-400 mt-3">Use sidebar to filter by slot configuration.</p>
+            </div>
+        {% endif %}
+        <!-- Progressive Disclosure - Only for Heavy Visual Content -->
+        <div class="space-y-3">
+            <!-- Phase Timeline (collapsible - contains timeline visualization) -->
+            <details class="bg-white border border-ink-200">
+                <summary class="px-4 py-3 cursor-pointer text-sm text-ink-600 hover:bg-ink-50 flex items-center justify-between">
+                    <span>Phase Breakdown & Timeline</span>
+                    <svg class="w-4 h-4 text-ink-400"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </summary>
+                <div class="border-t border-ink-100">{% include "partials/phase_timeline.html" %}</div>
+            </details>
+            <!-- Monte Carlo Simulation (collapsible - contains images) -->
+            {% if has_simulation %}
+                <details class="bg-white border border-ink-200">
+                    <summary class="px-4 py-3 cursor-pointer text-sm text-ink-600 hover:bg-ink-50 flex items-center justify-between">
+                        <span>Monte Carlo Simulation Plots</span>
+                        <svg class="w-4 h-4 text-ink-400"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </summary>
+                    <div class="px-4 pb-4 pt-3 border-t border-ink-100">
+                        {% if simulation_plots|length > 1 %}
+                            <div class="mb-4 flex items-center gap-4">
+                                <select id="sim-plot-select"
+                                        class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
+                                        onchange="updateSimPlot()">
+                                    {% for plot in simulation_plots %}<option value="{{ plot.url }}">{{ plot.label }}</option>{% endfor %}
+                                </select>
+                                <a id="sim-plot-link"
+                                   href="{{ simulation_plots[0].url }}"
+                                   target="_blank"
+                                   class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
+                            </div>
+                        {% endif %}
+                        <div class="bg-ink-50 flex items-center justify-center"
+                             style="min-height: 350px">
+                            <img id="sim-plot-img"
+                                 src="{{ simulation_plots[0].url if simulation_plots else '' }}"
+                                 alt="Monte Carlo Simulation"
+                                 class="max-w-full max-h-[450px] object-contain">
+                        </div>
+                    </div>
+                </details>
+                <script>
+                    function updateSimPlot() {
+                        const select = document.getElementById('sim-plot-select');
+                        const img = document.getElementById('sim-plot-img');
+                        const link = document.getElementById('sim-plot-link');
+                        if (select && img) {
+                            img.src = select.value;
+                            if (link) link.href = select.value;
+                        }
+                    }
+                </script>
+            {% endif %}
+        </div>
         <!-- Quick Navigation -->
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2 pt-2">
             <button onclick="loadDashboardTab('dsm')"
-                    class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                <svg class="w-4 h-4 text-indigo-500"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6z">
-                    </path>
-                </svg>
+                    class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
                 DSM Matrix
             </button>
-            <button onclick="loadDashboardTab('pricing')"
-                    class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                <svg class="w-4 h-4 text-purple-500"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
-                    </path>
-                </svg>
-                Fixed-Price Quotes
+            <button onclick="loadDashboardTab('gantt')"
+                    class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
+                Gantt Chart
             </button>
             <button onclick="loadDashboardTab('cost')"
-                    class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                <svg class="w-4 h-4 text-green-500"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-                    </path>
-                </svg>
+                    class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
                 Cost Analysis
+            </button>
+            <button onclick="loadDashboardTab('pricing')"
+                    class="px-4 py-2 text-sm text-ink-600 bg-white border border-ink-200 hover:border-ink-400 transition-colors">
+                Fixed-Price Quotes
             </button>
         </div>
     {% else %}
         <!-- No Data State -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-8 text-center">
-            <svg class="w-12 h-12 mx-auto text-gray-400 mb-4"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-                </path>
-            </svg>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">No Analysis Data</h3>
-            <p class="text-gray-500 text-sm">
-                Run <code class="bg-gray-100 px-2 py-0.5 rounded text-xs">dsm-run analyze</code> with costing config to generate data.
+        <div class="bg-white border border-ink-200 p-12 text-center">
+            <p class="text-ink-400 mb-4">No analysis data available</p>
+            <p class="text-sm text-ink-500">
+                Run <code class="bg-ink-100 px-2 py-1 text-xs text-ink-600">dsm-run analyze</code> to generate data.
             </p>
         </div>
     {% endif %}

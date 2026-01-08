@@ -3,25 +3,17 @@
 {% block content %}
     <div class="flex flex-col h-screen">
         <!-- Header with dropdowns -->
-        <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-3">
+        <header class="bg-white border-b border-ink-200 px-6 py-3">
             <div class="flex items-center justify-between">
                 <!-- Logo and title -->
-                <div class="flex items-center gap-3">
-                    <svg class="w-8 h-8 text-blue-600"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <h1 class="text-xl font-semibold text-gray-900">DSM Planning Viewer</h1>
-                </div>
+                <h1 class="text-lg font-medium text-ink-900">DSM Planning Viewer</h1>
                 <!-- Selectors -->
                 <div class="flex items-center gap-4">
                     <!-- Project dropdown -->
                     <div class="flex items-center gap-2">
-                        <label for="project-select" class="text-sm font-medium text-gray-600">Project:</label>
+                        <label for="project-select" class="text-sm text-ink-500">Project:</label>
                         <select id="project-select"
-                                class="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[180px]"
+                                class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700 min-w-[180px]"
                                 onchange="onProjectChange(this.value)">
                             <option value="">Select project...</option>
                             {% for project in projects %}
@@ -31,9 +23,9 @@
                     </div>
                     <!-- Execution dropdown -->
                     <div class="flex items-center gap-2">
-                        <label for="execution-select" class="text-sm font-medium text-gray-600">Execution:</label>
+                        <label for="execution-select" class="text-sm text-ink-500">Execution:</label>
                         <select id="execution-select"
-                                class="text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 min-w-[220px]"
+                                class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700 min-w-[220px]"
                                 onchange="onExecutionChange(this.value)"
                                 disabled>
                             <option value="">Select execution...</option>
@@ -41,7 +33,7 @@
                     </div>
                     <!-- Open in new tab -->
                     <button id="open-new-tab"
-                            class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 ml-4"
+                            class="text-sm text-ink-400 hover:text-ink-600 flex items-center gap-1 ml-4"
                             onclick="openInNewTab()">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -52,37 +44,34 @@
             </div>
         </header>
         <!-- Main content area with sidebar -->
-        <main class="flex-1 flex overflow-hidden bg-gray-50 relative">
+        <main class="flex-1 flex overflow-hidden bg-ink-50 relative">
             <!-- Sidebar expand strip (only visible when sidebar is collapsed) -->
             <div id="sidebar-expand-btn"
-                 class="hidden flex-shrink-0 w-6 bg-gradient-to-b from-blue-50 via-indigo-50 to-blue-50 border-r border-gray-200 cursor-pointer hover:w-8 hover:bg-gradient-to-b hover:from-blue-100 hover:via-indigo-100 hover:to-blue-100 transition-all duration-200 flex items-center justify-center group"
+                 class="hidden flex-shrink-0 w-6 bg-ink-100 border-r border-ink-200 cursor-pointer hover:w-8 hover:bg-ink-200 transition-all duration-200 flex items-center justify-center group"
                  onclick="toggleSidebar()"
                  title="Expand parameters panel">
                 <div class="flex flex-col items-center gap-1">
-                    <svg class="w-4 h-4 text-blue-500 group-hover:text-blue-600 transition-colors"
+                    <svg class="w-4 h-4 text-ink-400 group-hover:text-ink-600 transition-colors"
                          fill="none"
                          stroke="currentColor"
                          viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7" />
                     </svg>
-                    <span class="text-[9px] font-medium text-blue-500 group-hover:text-blue-600 writing-mode-vertical hidden group-hover:block transition-all"
-                          style="writing-mode: vertical-rl;
-                                 text-orientation: mixed">Parameters</span>
                 </div>
             </div>
             <!-- Left Sidebar (hidden until execution selected) -->
             <aside id="dashboard-sidebar"
-                   class="w-72 bg-white border-r border-gray-200 flex-shrink-0 hidden overflow-hidden transition-all duration-300">
+                   class="w-72 bg-white border-r border-ink-200 flex-shrink-0 hidden overflow-hidden transition-all duration-300">
                 <!-- Sidebar content loaded via HTMX -->
             </aside>
             <!-- Content area -->
             <div class="flex-1 flex flex-col overflow-hidden">
                 <!-- Dashboard tabs -->
                 <nav id="dashboard-tabs"
-                     class="bg-white border-b border-gray-200 px-6 hidden">
+                     class="bg-white border-b border-ink-200 px-6 hidden">
                     <div class="flex gap-1">
                         <button onclick="loadDashboardTab('overview')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="overview">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
@@ -91,7 +80,7 @@
                             Overview
                         </button>
                         <button onclick="loadDashboardTab('dsm')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="dsm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z">
@@ -100,7 +89,7 @@
                             DSM
                         </button>
                         <button onclick="loadDashboardTab('gantt')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="gantt">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
@@ -109,7 +98,7 @@
                             Gantt
                         </button>
                         <button onclick="loadDashboardTab('cost')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="cost">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
@@ -118,7 +107,7 @@
                             Cost
                         </button>
                         <button onclick="loadDashboardTab('pricing')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="pricing">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z">
@@ -127,7 +116,7 @@
                             Pricing
                         </button>
                         <button onclick="loadDashboardTab('data')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="data">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
@@ -136,7 +125,7 @@
                             Data
                         </button>
                         <button onclick="loadDashboardTab('guide')"
-                                class="tab-btn px-4 py-3 text-sm font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors flex items-center gap-2"
+                                class="tab-btn px-4 py-3 text-sm text-ink-500 hover:text-ink-700 border-b-2 border-transparent hover:border-ink-300 transition-colors flex items-center gap-2"
                                 data-tab="guide">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
@@ -150,14 +139,14 @@
                 <div id="dashboard-content" class="flex-1 overflow-auto">
                     <!-- Welcome state -->
                     <div id="welcome-state" class="h-full flex items-center justify-center">
-                        <div class="text-center text-gray-400">
+                        <div class="text-center text-ink-400">
                             <svg class="w-20 h-20 mx-auto mb-4"
                                  fill="none"
                                  stroke="currentColor"
                                  viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
                             </svg>
-                            <p class="text-xl font-medium">Welcome to DSM Planning Viewer</p>
+                            <p class="text-xl font-light text-ink-600">Welcome to DSM Planning Viewer</p>
                             <p class="text-sm mt-2">Select a project and execution to view analysis</p>
                         </div>
                     </div>
@@ -403,14 +392,14 @@
 
     function showCustomParamsIndicator() {
         const sidebar = document.getElementById('dashboard-sidebar');
-        sidebar.classList.add('border-l-4', 'border-l-blue-500');
+        sidebar.classList.add('border-l-4', 'border-l-ink-500');
         const badge = document.getElementById('custom-params-badge');
         if (badge) badge.classList.remove('hidden');
     }
 
     function hideCustomParamsIndicator() {
         const sidebar = document.getElementById('dashboard-sidebar');
-        sidebar.classList.remove('border-l-4', 'border-l-blue-500');
+        sidebar.classList.remove('border-l-4', 'border-l-ink-500');
         const badge = document.getElementById('custom-params-badge');
         if (badge) badge.classList.add('hidden');
     }
@@ -440,9 +429,9 @@
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
             const isActive = btn.dataset.tab === tab;
-            btn.classList.toggle('text-blue-600', isActive);
-            btn.classList.toggle('border-blue-600', isActive);
-            btn.classList.toggle('text-gray-600', !isActive);
+            btn.classList.toggle('text-ink-800', isActive);
+            btn.classList.toggle('border-ink-800', isActive);
+            btn.classList.toggle('text-ink-500', !isActive);
             btn.classList.toggle('border-transparent', !isActive);
         });
 
@@ -510,16 +499,16 @@
 
         const simulations = appState.getSimulationsForCurrentExecution();
         if (simulations.length === 0) {
-            container.innerHTML = '<p class="text-gray-400 text-sm">No saved simulations</p>';
+            container.innerHTML = '<p class="text-ink-400 text-sm">No saved simulations</p>';
             return;
         }
 
         container.innerHTML = simulations.map(sim => `
-            <div class="flex items-center justify-between p-2 bg-gray-50 rounded text-sm">
-                <button onclick="loadSimulation('${sim.id}')" class="text-blue-600 hover:underline truncate">
+            <div class="flex items-center justify-between p-2 bg-ink-50 text-sm">
+                <button onclick="loadSimulation('${sim.id}')" class="text-ink-700 hover:underline truncate">
                     ${sim.label}
                 </button>
-                <button onclick="deleteSimulation('${sim.id}')" class="text-red-400 hover:text-red-600">
+                <button onclick="deleteSimulation('${sim.id}')" class="text-ink-400 hover:text-negative">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -543,8 +532,8 @@
 
         // Clear active tab styling
         document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.classList.remove('text-blue-600', 'border-blue-600');
-            btn.classList.add('text-gray-600', 'border-transparent');
+            btn.classList.remove('text-ink-800', 'border-ink-800');
+            btn.classList.add('text-ink-500', 'border-transparent');
         });
 
         // Load compare view

@@ -1,63 +1,64 @@
 <!-- Simulation Comparison View -->
 <div class="p-6">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">Compare Simulations</h2>
+        <h2 class="text-lg font-medium text-ink-900">Compare Simulations</h2>
         <div class="flex items-center gap-2">
             <button onclick="closeCompareView()"
-                    class="px-3 py-1.5 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+                    class="px-3 py-1.5 text-sm text-ink-600 bg-white border border-ink-200 hover:bg-ink-50 transition-colors">
                 Close
             </button>
             <button onclick="exportComparison()"
-                    class="px-3 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors">
+                    class="px-3 py-1.5 text-sm text-white bg-ink-800 hover:bg-ink-900 transition-colors">
                 Export
             </button>
         </div>
     </div>
     <!-- Simulation Selection -->
-    <div class="bg-white rounded-lg shadow p-4 mb-6">
-        <h3 class="text-sm font-medium text-gray-700 mb-3">Select Simulations to Compare</h3>
+    <div class="bg-white border border-ink-200 p-4 mb-6">
+        <h3 class="text-sm font-medium text-ink-600 mb-3">Select Simulations to Compare</h3>
         <div id="compare-selection" class="flex flex-wrap gap-2">
             <!-- Populated by JavaScript -->
-            <p class="text-gray-400 text-sm">No simulations available</p>
+            <p class="text-ink-400 text-sm">No simulations available</p>
         </div>
     </div>
     <!-- Comparison Table -->
     <div id="compare-content" class="hidden">
-        <div class="bg-white rounded-lg shadow overflow-hidden mb-6">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+        <div class="bg-white border border-ink-200 overflow-hidden mb-6">
+            <table class="min-w-full divide-y divide-ink-200">
+                <thead class="bg-ink-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Metric</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
                         <th id="compare-header-1"
-                            class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Simulation 1</th>
+                            class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase">Simulation 1</th>
                         <th id="compare-header-2"
-                            class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Simulation 2</th>
-                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Delta</th>
+                            class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase">Simulation 2</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase">Delta</th>
                     </tr>
                 </thead>
-                <tbody id="compare-table-body" class="bg-white divide-y divide-gray-200">
+                <tbody id="compare-table-body" class="bg-white divide-y divide-ink-100">
                     <!-- Populated by JavaScript -->
                 </tbody>
             </table>
         </div>
         <!-- Parameter Differences -->
-        <div class="bg-white rounded-lg shadow p-4">
-            <h3 class="text-sm font-medium text-gray-700 mb-3">Parameter Differences</h3>
+        <div class="bg-white border border-ink-200 p-4">
+            <h3 class="text-sm font-medium text-ink-600 mb-3">Parameter Differences</h3>
             <div id="param-diff" class="space-y-2">
                 <!-- Populated by JavaScript -->
             </div>
         </div>
     </div>
     <!-- Empty State -->
-    <div id="compare-empty" class="bg-white rounded-lg shadow p-8 text-center">
-        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4"
+    <div id="compare-empty"
+         class="bg-white border border-ink-200 p-8 text-center">
+        <svg class="w-16 h-16 mx-auto text-ink-300 mb-4"
              fill="none"
              stroke="currentColor"
              viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <h3 class="text-lg font-medium text-gray-900 mb-2">Select Simulations to Compare</h3>
-        <p class="text-gray-500">Choose at least 2 simulations from the list above to see comparison.</p>
+        <h3 class="text-lg font-light text-ink-700 mb-2">Select Simulations to Compare</h3>
+        <p class="text-ink-500">Choose at least 2 simulations from the list above to see comparison.</p>
     </div>
 </div>
 <script>
@@ -71,15 +72,15 @@
         const container = document.getElementById('compare-selection');
 
         if (simulations.length === 0) {
-            container.innerHTML = '<p class="text-gray-400 text-sm">No saved simulations. Save some simulations first.</p>';
+            container.innerHTML = '<p class="text-ink-400 text-sm">No saved simulations. Save some simulations first.</p>';
             return;
         }
 
         container.innerHTML = simulations.map(sim => `
-            <label class="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-md cursor-pointer hover:bg-gray-100 transition-colors">
-                <input type="checkbox" value="${sim.id}" onchange="toggleSimulationSelect('${sim.id}')" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                <span class="text-sm text-gray-700">${sim.label}</span>
-                <span class="text-xs text-gray-400">${new Date(sim.createdAt).toLocaleDateString()}</span>
+            <label class="flex items-center gap-2 px-3 py-2 bg-ink-50 cursor-pointer hover:bg-ink-100 transition-colors">
+                <input type="checkbox" value="${sim.id}" onchange="toggleSimulationSelect('${sim.id}')" class="w-4 h-4 text-ink-600 border-ink-300 focus:ring-ink-500">
+                <span class="text-sm text-ink-700">${sim.label}</span>
+                <span class="text-xs text-ink-400">${new Date(sim.createdAt).toLocaleDateString()}</span>
             </label>
         `).join('');
     }
@@ -144,16 +145,16 @@
             const delta = val2 - val1;
             const deltaPct = val1 !== 0 ? ((delta / val1) * 100) : 0;
 
-            const deltaColor = delta > 0 ? 'text-red-600' : (delta < 0 ? 'text-green-600' : 'text-gray-500');
+            const deltaColor = delta > 0 ? 'text-negative' : (delta < 0 ? 'text-positive' : 'text-ink-500');
             const deltaSign = delta > 0 ? '+' : '';
 
             return `
-                <tr class="hover:bg-gray-50">
-                    <td class="px-4 py-3 text-sm font-medium text-gray-900">${metric.label}</td>
-                    <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                <tr class="hover:bg-ink-50">
+                    <td class="px-4 py-3 text-sm font-medium text-ink-900">${metric.label}</td>
+                    <td class="px-4 py-3 text-sm text-ink-600 text-right">
                         ${formatNumber(val1, metric.decimals)} ${metric.unit}
                     </td>
-                    <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                    <td class="px-4 py-3 text-sm text-ink-600 text-right">
                         ${values[1] !== undefined ? `${formatNumber(val2, metric.decimals)} ${metric.unit}` : '-'}
                     </td>
                     <td class="px-4 py-3 text-sm text-right ${deltaColor}">
@@ -172,7 +173,7 @@
                 { key: 'optimal_price', label: 'Optimal Price', unit: 'EUR' },
             ];
 
-            tbody.innerHTML += '<tr class="bg-gray-50"><td colspan="4" class="px-4 py-2 text-xs font-medium text-gray-500 uppercase">Pricing</td></tr>';
+            tbody.innerHTML += '<tr class="bg-ink-50"><td colspan="4" class="px-4 py-2 text-xs font-medium text-ink-500 uppercase">Pricing</td></tr>';
 
             tbody.innerHTML += pricingMetrics.map(metric => {
                 const val1 = simulations[0].results.pricing?.[metric.key] || 0;
@@ -180,14 +181,14 @@
                 const delta = val2 - val1;
                 const deltaPct = val1 !== 0 ? ((delta / val1) * 100) : 0;
 
-                const deltaColor = delta > 0 ? 'text-green-600' : (delta < 0 ? 'text-red-600' : 'text-gray-500');
+                const deltaColor = delta > 0 ? 'text-positive' : (delta < 0 ? 'text-negative' : 'text-ink-500');
                 const deltaSign = delta > 0 ? '+' : '';
 
                 return `
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3 text-sm font-medium text-gray-900">${metric.label}</td>
-                        <td class="px-4 py-3 text-sm text-gray-700 text-right">${formatNumber(val1)} ${metric.unit}</td>
-                        <td class="px-4 py-3 text-sm text-gray-700 text-right">
+                    <tr class="hover:bg-ink-50">
+                        <td class="px-4 py-3 text-sm font-medium text-ink-900">${metric.label}</td>
+                        <td class="px-4 py-3 text-sm text-ink-600 text-right">${formatNumber(val1)} ${metric.unit}</td>
+                        <td class="px-4 py-3 text-sm text-ink-600 text-right">
                             ${simulations[1] ? `${formatNumber(val2)} ${metric.unit}` : '-'}
                         </td>
                         <td class="px-4 py-3 text-sm text-right ${deltaColor}">
@@ -206,7 +207,7 @@
     function updateParamDiff(simulations) {
         const container = document.getElementById('param-diff');
         if (simulations.length < 2) {
-            container.innerHTML = '<p class="text-gray-400 text-sm">Select 2 simulations to see differences</p>';
+            container.innerHTML = '<p class="text-ink-400 text-sm">Select 2 simulations to see differences</p>';
             return;
         }
 
@@ -225,17 +226,17 @@
         const diffs = Object.keys(paramLabels).filter(key => params1[key] !== params2[key]);
 
         if (diffs.length === 0) {
-            container.innerHTML = '<p class="text-green-600 text-sm">All parameters are identical</p>';
+            container.innerHTML = '<p class="text-positive text-sm">All parameters are identical</p>';
             return;
         }
 
         container.innerHTML = diffs.map(key => `
-            <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                <span class="text-sm text-gray-600">${paramLabels[key]}</span>
+            <div class="flex items-center justify-between py-2 border-b border-ink-100 last:border-0">
+                <span class="text-sm text-ink-600">${paramLabels[key]}</span>
                 <span class="text-sm">
-                    <span class="text-gray-500">${params1[key]}</span>
-                    <span class="text-gray-400 mx-2">→</span>
-                    <span class="font-medium text-blue-600">${params2[key]}</span>
+                    <span class="text-ink-500">${params1[key]}</span>
+                    <span class="text-ink-400 mx-2">→</span>
+                    <span class="font-medium text-ink-800">${params2[key]}</span>
                 </span>
             </div>
         `).join('');
