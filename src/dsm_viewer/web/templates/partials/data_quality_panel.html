@@ -1,0 +1,101 @@
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-semibold text-gray-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-gray-500"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Data Quality
+        </h3>
+        {% if summary.completeness_score >= 80 %}
+            <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                {{ "%.0f"|format(summary.completeness_score) }}%
+            </span>
+        {% elif summary.completeness_score >= 50 %}
+            <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">
+                {{ "%.0f"|format(summary.completeness_score) }}%
+            </span>
+        {% else %}
+            <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">
+                {{ "%.0f"|format(summary.completeness_score) }}%
+            </span>
+        {% endif %}
+    </div>
+    <div class="space-y-3">
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-gray-50 rounded p-2">
+                <div class="text-lg font-semibold text-gray-900">{{ summary.files_checked }}</div>
+                <div class="text-xs text-gray-500">Files</div>
+            </div>
+            <div class="bg-gray-50 rounded p-2">
+                <div class="text-lg font-semibold {% if summary.total_errors > 0 %}text-red-600{% else %}text-gray-900{% endif %}">
+                    {{ summary.total_errors }}
+                </div>
+                <div class="text-xs text-gray-500">Errors</div>
+            </div>
+            <div class="bg-gray-50 rounded p-2">
+                <div class="text-lg font-semibold {% if summary.total_warnings > 0 %}text-yellow-600{% else %}text-gray-900{% endif %}">
+                    {{ summary.total_warnings }}
+                </div>
+                <div class="text-xs text-gray-500">Warnings</div>
+            </div>
+        </div>
+        {% if has_issues %}
+            <!-- Issues List (Collapsible) -->
+            <details class="group">
+                <summary class="cursor-pointer text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
+                    <svg class="w-4 h-4 transition-transform group-open:rotate-90"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                    View Issues
+                </summary>
+                <div class="mt-2 space-y-2 max-h-48 overflow-y-auto">
+                    {% for file_result in summary.file_results %}
+                        {% for issue in file_result.issues %}
+                            {% if issue.severity == 'error' %}
+                                <div class="flex items-start gap-2 p-2 bg-red-50 rounded text-xs">
+                                    <svg class="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div>
+                                        <span class="font-medium text-red-800">{{ issue.code }}</span>
+                                        <span class="text-red-700">{{ issue.message }}</span>
+                                    </div>
+                                </div>
+                            {% elif issue.severity == 'warning' %}
+                                <div class="flex items-start gap-2 p-2 bg-yellow-50 rounded text-xs">
+                                    <svg class="w-4 h-4 text-yellow-500 flex-shrink-0 mt-0.5"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    <div>
+                                        <span class="font-medium text-yellow-800">{{ issue.code }}</span>
+                                        <span class="text-yellow-700">{{ issue.message }}</span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </details>
+        {% else %}
+            <div class="flex items-center gap-2 text-sm text-green-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                All data quality checks passed
+            </div>
+        {% endif %}
+    </div>
+</div>

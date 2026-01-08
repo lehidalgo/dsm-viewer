@@ -13,7 +13,7 @@ import yaml
 if TYPE_CHECKING:
     import pandas as pd
 
-from dsm_viewer.schemas.models import ViewerConfig
+from dsm_viewer.schemas.models import CostingConfig, ViewerConfig
 
 logger = logging.getLogger(__name__)
 
@@ -106,8 +106,21 @@ def auth() -> None:
         sys.exit(1)
 
 
-def run_analysis(config: ViewerConfig) -> None:
-    """Run cost and pricing analysis on simulation results."""
+def execute_cost_analysis(
+    costing_config: CostingConfig,
+    output_dir: Path,
+) -> dict[str, dict] | None:
+    """Execute cost analysis on simulation results.
+
+    This is the core analysis function that can be called from both CLI and web app.
+
+    Args:
+        costing_config: CostingConfig with team/cost/pricing settings.
+        output_dir: Directory containing simulation_results_*.csv files.
+
+    Returns:
+        Dictionary of summaries by slot config, or None if no simulation data found.
+    """
     import pandas as pd
 
     from dsm_viewer.costing import (
@@ -123,42 +136,22 @@ def run_analysis(config: ViewerConfig) -> None:
     )
     from dsm_viewer.visualization.cost_plots import save_all_cost_visualizations
 
-    # Validate data source
-    if config.data_source.type != "local":
-        click.echo("Analysis only supports local data source", err=True)
-        sys.exit(1)
-
-    if not config.data_source.local_path:
-        click.echo("data_source.local_path is required", err=True)
-        sys.exit(1)
-
-    output_dir = Path(config.data_source.local_path)
-    if not output_dir.exists():
-        click.echo(f"Output directory not found: {output_dir}", err=True)
-        sys.exit(1)
-
-    click.echo(f"Loading simulation results from {output_dir}")
-
     # Find simulation results
     results = find_simulation_results(output_dir)
     if not results:
-        click.echo("No simulation results found!", err=True)
-        sys.exit(1)
+        logger.warning("No simulation results found in %s", output_dir)
+        return None
 
-    click.echo(f"Found {len(results)} slot configurations")
-    costing = config.costing
-    click.echo(f"Using: {costing.team.devs} devs, {costing.costs.labor_rate_per_hour} EUR/hour")
+    logger.info("Found %d slot configurations in %s", len(results), output_dir)
 
     # Run cost analysis
-    click.echo("\nRunning cost analysis...")
     summaries = run_cost_analysis(
         simulation_results=results,
-        config=costing,
+        config=costing_config,
         output_dir=output_dir,
     )
 
     # Generate visualizations
-    click.echo("Generating visualizations...")
     costs_by_slot: dict[str, pd.DataFrame] = {}
     all_discount_analyses: list[pd.DataFrame] = []
 
@@ -172,19 +165,19 @@ def run_analysis(config: ViewerConfig) -> None:
         durations = valid_df["duration"].values
         costs_df = calculate_costs(
             durations=durations,
-            devs=costing.team.devs,
-            hours_per_week_per_dev=costing.team.hours_per_week_per_dev,
-            focus_factor=costing.team.focus_factor,
-            labor_rate=costing.costs.labor_rate_per_hour,
-            fixed_monthly=costing.costs.fixed_monthly,
+            devs=costing_config.team.devs,
+            hours_per_week_per_dev=costing_config.team.hours_per_week_per_dev,
+            focus_factor=costing_config.team.focus_factor,
+            labor_rate=costing_config.costs.labor_rate_per_hour,
+            fixed_monthly=costing_config.costs.fixed_monthly,
         )
         costs_by_slot[slot_config] = costs_df
 
         discount_df = analyze_discount_tiers(
             costs_df=costs_df,
-            market_rate=costing.pricing.market_rate,
-            discount_tiers=costing.pricing.discount_tiers,
-            safe_probability=costing.thresholds.safe_probability,
+            market_rate=costing_config.pricing.market_rate,
+            discount_tiers=costing_config.pricing.discount_tiers,
+            safe_probability=costing_config.thresholds.safe_probability,
         )
         discount_df["slot_config"] = slot_config
         all_discount_analyses.append(discount_df)
@@ -195,15 +188,14 @@ def run_analysis(config: ViewerConfig) -> None:
             costs_by_slot=costs_by_slot,
             discount_analyses=discount_analyses,
             summaries=summaries,
-            market_rate=costing.pricing.market_rate,
+            market_rate=costing_config.pricing.market_rate,
             output_dir=output_dir,
         )
 
     # Run pricing analysis
-    click.echo("Running pricing analysis...")
     pricing_constraints = PricingConstraints(
-        target_margin=costing.pricing.target_margin,
-        max_loss_risk=costing.pricing.max_loss_risk,
+        target_margin=costing_config.pricing.target_margin,
+        max_loss_risk=costing_config.pricing.max_loss_risk,
     )
 
     for slot_config, costs_df in costs_by_slot.items():
@@ -224,7 +216,40 @@ def run_analysis(config: ViewerConfig) -> None:
             slot_output / "pricing_analysis.html",
             title=f"Pricing Analysis - {slot_config} slots",
         )
-        click.echo(f"  Saved pricing for slot {slot_config}")
+        logger.info("Saved pricing for slot %s", slot_config)
+
+    return summaries
+
+
+def run_analysis(config: ViewerConfig) -> None:
+    """Run cost and pricing analysis on simulation results (CLI wrapper)."""
+    # Validate data source
+    if config.data_source.type != "local":
+        click.echo("Analysis only supports local data source", err=True)
+        sys.exit(1)
+
+    if not config.data_source.local_path:
+        click.echo("data_source.local_path is required", err=True)
+        sys.exit(1)
+
+    output_dir = Path(config.data_source.local_path)
+    if not output_dir.exists():
+        click.echo(f"Output directory not found: {output_dir}", err=True)
+        sys.exit(1)
+
+    click.echo(f"Loading simulation results from {output_dir}")
+    click.echo(
+        f"Using: {config.costing.team.devs} devs, "
+        f"{config.costing.costs.labor_rate_per_hour} EUR/hour"
+    )
+    click.echo("\nRunning cost analysis...")
+
+    # Execute core analysis
+    summaries = execute_cost_analysis(config.costing, output_dir)
+
+    if not summaries:
+        click.echo("No simulation results found!", err=True)
+        sys.exit(1)
 
     # Print summary
     click.echo("\n" + "=" * 50)

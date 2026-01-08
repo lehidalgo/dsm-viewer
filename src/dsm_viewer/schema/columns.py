@@ -33,8 +33,12 @@ class TasksColumnSchema:
     id: str = "ID"
     project: str = "Proyecto"
     feature_id: str = "Feature_ID"
+    story_id: str = "Story_ID"
     team: str = "Team"
     name: str = "Nombre"
+
+    # === PHASE/GROUPING ===
+    phase: str = "Phase"
 
     # === DEPENDENCIES (DSM Structure) ===
     feedforwards: str = "FeedForwards"
@@ -77,6 +81,8 @@ DACU_TASKS_OPTIONAL_COLUMNS = [
     DACU_TASKS_SCHEMA.rework_probs,
     DACU_TASKS_SCHEMA.priority,
     DACU_TASKS_SCHEMA.status,
+    DACU_TASKS_SCHEMA.phase,
+    DACU_TASKS_SCHEMA.story_id,
 ]
 
 
@@ -163,6 +169,10 @@ def build_column_mapping(config: dict[str, Any]) -> dict[str, str]:
         mapping[sim_cols["pessimistic"]] = schema.pessimistic
     if sim_cols.get("team"):
         mapping[sim_cols["team"]] = schema.team
+    if sim_cols.get("phase"):
+        mapping[sim_cols["phase"]] = schema.phase
+    if sim_cols.get("story_id"):
+        mapping[sim_cols["story_id"]] = schema.story_id
 
     return mapping
 

@@ -4,7 +4,7 @@
         <h2 class="text-xl font-semibold text-gray-800">Gantt Chart</h2>
         {% if has_tasks %}
             <!-- View Controls -->
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4 flex-wrap">
                 <div class="flex items-center gap-2">
                     <label class="text-sm text-gray-600">View:</label>
                     <select id="gantt-view"
@@ -23,6 +23,17 @@
                         <option value="priority">Priority</option>
                         <option value="team">Team</option>
                     </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox"
+                               id="gantt-cost-overlay"
+                               class="sr-only peer"
+                               onchange="updateGanttChart()">
+                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600">
+                        </div>
+                        <span class="ml-2 text-sm text-gray-600">Cost Overlay</span>
+                    </label>
                 </div>
             </div>
         {% endif %}
@@ -56,6 +67,12 @@
                 <div class="flex items-center gap-2">
                     <div class="w-4 h-4 bg-blue-500 rounded"></div>
                     <span class="text-gray-600">Task Duration (PERT)</span>
+                </div>
+                <div class="flex items-center gap-2"
+                     id="cost-overlay-legend"
+                     style="display: none">
+                    <div class="w-4 h-4 bg-blue-400/60 border border-blue-500 rounded"></div>
+                    <span class="text-gray-600">Cost (relative)</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-gray-600"
@@ -92,9 +109,26 @@
         function loadGanttChart() {
             const view = document.getElementById('gantt-view')?.value || 'dependency';
             const color = document.getElementById('gantt-color')?.value || 'cluster';
+            const showCostOverlay = document.getElementById('gantt-cost-overlay')?.checked || false;
             const chartContainer = document.getElementById('gantt-chart');
+            const costLegend = document.getElementById('cost-overlay-legend');
 
-            fetch(`/api/chart/gantt/{{ execution }}?view=${view}&color_by=${color}`)
+            // Get hourly rate from sidebar if available
+            const hourlyRate = parseFloat(document.getElementById('param-labor')?.value) || 50;
+
+            // Toggle cost legend visibility
+            if (costLegend) {
+                costLegend.style.display = showCostOverlay ? 'flex' : 'none';
+            }
+
+            const params = new URLSearchParams({
+                view: view,
+                color_by: color,
+                hourly_rate: hourlyRate,
+                show_cost_overlay: showCostOverlay
+            });
+
+            fetch(`/api/chart/gantt/{{ execution }}?${params}`)
                 .then(response => response.json())
                 .then(data => {
                     // Properly clean up any existing Plotly chart
@@ -124,6 +158,12 @@
         function updateGanttChart() {
             loadGanttChart();
         }
+
+        // Refresh chart when sidebar params change
+        if (typeof window.onSidebarParamsChange === 'undefined') {
+            window.onSidebarParamsChange = [];
+        }
+        window.onSidebarParamsChange.push(loadGanttChart);
         </script>
     {% else %}
         <!-- No Tasks State -->

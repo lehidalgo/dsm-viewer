@@ -97,7 +97,11 @@ def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
 
 @router.get("/gantt/{execution:path}")
 async def chart_gantt(
-    execution: str, view: str = "dependency", color_by: str = "cluster"
+    execution: str,
+    view: str = "dependency",
+    color_by: str = "cluster",
+    hourly_rate: float = 50.0,
+    show_cost_overlay: bool = False,
 ) -> dict[str, Any]:
     """Generate Gantt chart JSON data.
 
@@ -105,6 +109,8 @@ async def chart_gantt(
         execution: Execution path.
         view: View mode - "dependency" or "cluster".
         color_by: Color scheme - "cluster", "priority", or "team".
+        hourly_rate: Hourly rate for cost calculations.
+        show_cost_overlay: Whether to show cost overlay bars.
 
     Returns:
         Plotly chart data and layout.
@@ -124,7 +130,12 @@ async def chart_gantt(
     column_mapping = build_column_mapping(config) if config else None
 
     return generate_gantt_json(
-        tasks_csv, view=view, color_by=color_by, column_mapping=column_mapping
+        tasks_csv,
+        view=view,
+        color_by=color_by,
+        column_mapping=column_mapping,
+        hourly_rate=hourly_rate,
+        show_cost_overlay=show_cost_overlay,
     )
 
 

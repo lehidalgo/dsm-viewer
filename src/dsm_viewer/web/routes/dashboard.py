@@ -506,6 +506,22 @@ async def dashboard_sidebar(
     discounts = sorted({int(d["discount_pct"]) for d in discount_data if "discount_pct" in d})
     current_discount = int(discount) if discount else (discounts[0] if discounts else 0)
 
+    # Developer weighting defaults
+    developer_config = {
+        "enabled": False,
+        "seniority_rates": {
+            "junior": {"hourly_rate": 25.0},
+            "mid": {"hourly_rate": 50.0},
+            "senior": {"hourly_rate": 85.0},
+        },
+        "composition": {
+            "junior": 0,
+            "mid": 2,
+            "senior": 1,
+        },
+        "blended_rate": 55.0,
+    }
+
     return _templates.TemplateResponse(
         "partials/sidebar.html",
         {
@@ -516,6 +532,7 @@ async def dashboard_sidebar(
             "discounts": discounts,
             "current_discount": current_discount,
             "config": config,
+            "developer_config": developer_config,
         },
     )
 

@@ -27,11 +27,21 @@ class Task:
     pessimistic: float
     feedforwards: list[str]
     feedbacks: list[str]
+    phase: str = ""
 
     @property
     def pert_expected(self) -> float:
         """Calculate PERT expected duration."""
         return (self.optimistic + 4 * self.most_likely + self.pessimistic) / 6
+
+    @property
+    def pert_hours(self) -> float:
+        """Calculate PERT expected hours (8 hours per day)."""
+        return self.pert_expected * 8
+
+    def cost(self, hourly_rate: float) -> float:
+        """Calculate cost for this task."""
+        return self.pert_hours * hourly_rate
 
 
 def _apply_column_mapping(row: dict[str, str], mapping: dict[str, str]) -> dict[str, str]:
@@ -88,6 +98,7 @@ def load_tasks_from_csv(
 
             # Use project as cluster if no explicit cluster column
             cluster = row.get(schema.project, "Default")
+            phase = row.get(schema.phase, "") if hasattr(schema, "phase") else ""
 
             task = Task(
                 id=row.get(schema.id, ""),
@@ -100,6 +111,7 @@ def load_tasks_from_csv(
                 pessimistic=float(row.get(schema.pessimistic, 4) or 4),
                 feedforwards=feedforwards,
                 feedbacks=feedbacks,
+                phase=phase,
             )
             tasks.append(task)
 
@@ -133,7 +145,9 @@ def _topological_sort(tasks: list[Task]) -> list[Task]:
     return result
 
 
-def _compute_schedule(tasks: list[Task], view: str = "dependency") -> list[dict[str, Any]]:
+def _compute_schedule(
+    tasks: list[Task], view: str = "dependency", hourly_rate: float = 50.0
+) -> list[dict[str, Any]]:
     """Compute task positions for the Gantt chart.
 
     Args:
@@ -177,9 +191,12 @@ def _compute_schedule(tasks: list[Task], view: str = "dependency") -> list[dict[
                 "cluster": task.cluster,
                 "priority": task.priority,
                 "team": task.team,
+                "phase": task.phase,
                 "start": start,
                 "end": end,
                 "duration": task.pert_expected,
+                "hours": task.pert_hours,
+                "cost": task.cost(hourly_rate),
                 "feedforwards": task.feedforwards,
                 "feedbacks": task.feedbacks,
             }
@@ -221,6 +238,8 @@ def generate_gantt_json(
     view: str = "dependency",
     color_by: str = "cluster",
     column_mapping: dict[str, str] | None = None,
+    hourly_rate: float = 50.0,
+    show_cost_overlay: bool = False,
 ) -> dict[str, Any]:
     """Generate Plotly.js-compatible JSON for Gantt chart.
 
@@ -229,6 +248,8 @@ def generate_gantt_json(
         view: View mode - "dependency" or "cluster".
         color_by: Coloring scheme - "cluster", "priority", or "team".
         column_mapping: Optional dict mapping user columns → schema columns.
+        hourly_rate: Hourly rate for cost calculations.
+        show_cost_overlay: Whether to add cost overlay bars.
 
     Returns:
         Plotly chart data and layout as dict.
@@ -241,7 +262,7 @@ def generate_gantt_json(
     if not tasks:
         return {"error": "No tasks found in CSV file"}
 
-    schedule = _compute_schedule(tasks, view)
+    schedule = _compute_schedule(tasks, view, hourly_rate)
     color_map: dict[str, str] = {}
 
     # Create horizontal bar chart data
@@ -260,28 +281,58 @@ def generate_gantt_json(
         hover_text = (
             f"<b>{item['name']}</b><br>"
             f"Cluster: {item['cluster']}<br>"
-            f"Duration: {item['duration']:.1f} days<br>"
+            f"Duration: {item['duration']:.1f} days ({item['hours']:.1f} hrs)<br>"
             f"Start: Day {item['start']:.0f}<br>"
-            f"End: Day {item['end']:.0f}"
+            f"End: Day {item['end']:.0f}<br>"
+            f"Cost: €{item['cost']:,.2f}"
         )
+        if item["phase"]:
+            hover_text += f"<br>Phase: {item['phase']}"
         if item["feedforwards"]:
             hover_text += f"<br>Depends on: {', '.join(item['feedforwards'])}"
         if item["feedbacks"]:
             hover_text += f"<br>Feedbacks: {', '.join(item['feedbacks'])}"
         hover_texts.append(hover_text)
 
-    data = [
-        {
+    # Main duration trace
+    duration_trace = {
+        "type": "bar",
+        "orientation": "h",
+        "y": y_labels,
+        "x": x_durations,
+        "base": x_starts,
+        "marker": {"color": colors},
+        "hovertemplate": hover_texts,
+        "name": "Duration",
+        "showlegend": show_cost_overlay,
+    }
+
+    data = [duration_trace]
+
+    # Add cost overlay trace if requested
+    if show_cost_overlay:
+        costs = [item["cost"] for item in reversed(schedule)]
+        max_cost = max(costs) if costs else 1
+
+        # Normalize costs to fit in the chart scale
+        max_duration = max(x_durations) + max(x_starts) if x_durations else 1
+        cost_scale = max_duration / max_cost if max_cost > 0 else 1
+
+        cost_overlay = {
             "type": "bar",
             "orientation": "h",
             "y": y_labels,
-            "x": x_durations,
-            "base": x_starts,
-            "marker": {"color": colors},
-            "hovertemplate": hover_texts,
-            "name": "",
+            "x": [c * cost_scale * 0.3 for c in costs],  # Scale costs to 30% of duration
+            "base": [item["end"] + 0.5 for item in reversed(schedule)],  # Offset from task end
+            "marker": {
+                "color": "rgba(59, 130, 246, 0.6)",  # Blue with transparency
+                "line": {"width": 1, "color": "rgba(59, 130, 246, 1)"},
+            },
+            "hovertemplate": [f"<b>Cost:</b> €{c:,.2f}<extra></extra>" for c in costs],
+            "name": "Cost",
+            "showlegend": True,
         }
-    ]
+        data.append(cost_overlay)
 
     layout = {
         "title": {"text": "Project Gantt Chart", "x": 0.5},
@@ -289,8 +340,9 @@ def generate_gantt_json(
         "yaxis": {"automargin": True, "tickfont": {"size": 10}},
         "bargap": 0.3,
         "height": max(400, len(schedule) * 30),
-        "margin": {"l": 200, "r": 50, "t": 50, "b": 50},
-        "showlegend": False,
+        "margin": {"l": 200, "r": 80 if show_cost_overlay else 50, "t": 50, "b": 50},
+        "showlegend": show_cost_overlay,
+        "legend": {"orientation": "h", "y": 1.1, "x": 0.5, "xanchor": "center"},
         "hovermode": "closest",
     }
 

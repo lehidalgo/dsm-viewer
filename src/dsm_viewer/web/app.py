@@ -14,16 +14,82 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from .routes import chart_router, dashboard_router, whatif_router
+from .routes import (
+    aggregation_router,
+    chart_router,
+    dashboard_router,
+    developer_router,
+    whatif_router,
+)
+from .routes.aggregation_api import configure as configure_aggregation
 from .routes.chart_api import configure as configure_chart_api
 from .routes.dashboard import configure as configure_dashboard
+from .routes.data_quality import configure as configure_data_quality
+from .routes.data_quality import htmx_router as quality_htmx_router
+from .routes.data_quality import router as quality_router
+from .routes.developer_api import configure as configure_developer
 from .routes.whatif import configure as configure_whatif
 from .services import OutputScanner
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from dsm_viewer.schemas.models import CostingConfig
+
 logger = logging.getLogger(__name__)
+
+
+def _load_costing_config() -> CostingConfig:
+    """Load costing config from environment or use defaults.
+
+    The DSM_VIEWER_CONFIG environment variable is set by the CLI when starting
+    the server. If not present, default CostingConfig values are used.
+    """
+    from dsm_viewer.schemas.models import CostingConfig, ViewerConfig
+
+    config_json = os.environ.get("DSM_VIEWER_CONFIG")
+    if config_json:
+        try:
+            viewer_config = ViewerConfig.model_validate_json(config_json)
+            return viewer_config.costing
+        except Exception as e:
+            logger.warning("Failed to parse DSM_VIEWER_CONFIG: %s", e)
+
+    return CostingConfig()
+
+
+def _run_analysis_if_needed(output_dir: Path, costing_config: CostingConfig) -> int:
+    """Run cost analysis for executions with simulation data but no cost analysis.
+
+    This runs synchronously at startup to ensure data is ready when the dashboard loads.
+
+    Args:
+        output_dir: Root output directory to scan.
+        costing_config: Configuration for cost analysis.
+
+    Returns:
+        Number of executions that were analyzed.
+    """
+    from dsm_viewer.cli import execute_cost_analysis
+
+    scanner = OutputScanner(output_dir)
+    analyzed = 0
+
+    for project in scanner.list_projects():
+        for execution in scanner.list_executions(project.name):
+            exec_path = output_dir / execution.path
+            cost_file = exec_path / "cost_analysis.json"
+            sim_files = list(exec_path.glob("simulation_results*.csv"))
+
+            if sim_files and not cost_file.exists():
+                logger.info("Running cost analysis for %s", execution.path)
+                try:
+                    execute_cost_analysis(costing_config, exec_path)
+                    analyzed += 1
+                except Exception as e:
+                    logger.warning("Failed to run cost analysis for %s: %s", execution.path, e)
+
+    return analyzed
 
 
 def create_app(output_dir: Path | None = None) -> FastAPI:
@@ -42,6 +108,13 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
         output_dir = Path(env_path) if env_path else Path("output")
 
     output_dir = Path(output_dir).resolve()
+
+    # Run cost analysis for any execution with simulation data but no cost analysis
+    if output_dir.exists():
+        costing_config = _load_costing_config()
+        analyzed = _run_analysis_if_needed(output_dir, costing_config)
+        if analyzed:
+            logger.info("Completed cost analysis for %d execution(s) at startup", analyzed)
 
     app = FastAPI(
         title="DSM Planning Viewer",
@@ -69,9 +142,16 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     configure_dashboard(templates, scanner, output_dir)
     configure_chart_api(output_dir)
     configure_whatif(output_dir)
+    configure_data_quality(output_dir, templates)
+    configure_developer(output_dir)
+    configure_aggregation(output_dir)
     app.include_router(dashboard_router)
     app.include_router(chart_router)
     app.include_router(whatif_router)
+    app.include_router(quality_router)
+    app.include_router(quality_htmx_router)
+    app.include_router(developer_router)
+    app.include_router(aggregation_router)
 
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request) -> HTMLResponse:
