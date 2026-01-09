@@ -21,6 +21,12 @@ from dsm_viewer.schema.columns import (
 
 logger = logging.getLogger(__name__)
 
+# Validation scoring configuration
+SCORE_PENALTY_PER_ERROR = 5  # Points deducted per error
+SCORE_PENALTY_MAX_ERROR = 30  # Maximum error penalty
+SCORE_PENALTY_PER_WARNING = 1  # Points deducted per warning
+SCORE_PENALTY_MAX_WARNING = 20  # Maximum warning penalty
+
 
 class ValidationSeverity(str, Enum):
     """Severity level for validation issues."""
@@ -478,8 +484,12 @@ class DataQualitySummary:
             # Base score on files valid
             valid_ratio = self.files_valid / self.files_checked
             # Penalize for errors and warnings
-            error_penalty = min(self.total_errors * 5, 30)
-            warning_penalty = min(self.total_warnings * 1, 20)
+            error_penalty = min(
+                self.total_errors * SCORE_PENALTY_PER_ERROR, SCORE_PENALTY_MAX_ERROR
+            )
+            warning_penalty = min(
+                self.total_warnings * SCORE_PENALTY_PER_WARNING, SCORE_PENALTY_MAX_WARNING
+            )
             self.completeness_score = max(0, valid_ratio * 100 - error_penalty - warning_penalty)
 
     def to_dict(self) -> dict[str, Any]:
