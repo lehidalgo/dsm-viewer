@@ -31,7 +31,7 @@ class CostingCostsConfig(BaseModel):
     """Cost structure configuration."""
 
     labor_rate_per_hour: float = Field(
-        10.36,
+        10.5,
         description="Minimum internal labor rate (EUR/hour) - cost floor",
     )
     fixed_monthly: float = Field(

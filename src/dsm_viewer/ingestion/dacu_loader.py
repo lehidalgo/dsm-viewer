@@ -169,7 +169,7 @@ class DACULoader:
         # Parse costs config
         costs_data = data.get("costs", {})
         costs = CostConfig(
-            labor_rate_per_hour=costs_data.get("labor_rate_per_hour", 10.36),
+            labor_rate_per_hour=costs_data.get("labor_rate_per_hour", 10.5),
             fixed_monthly=costs_data.get("fixed_monthly", 700.0),
         )
 

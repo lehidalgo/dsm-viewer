@@ -57,7 +57,7 @@ costing:
 
   # Cost structure
   costs:
-    labor_rate_per_hour: 10.36  # EUR/hour (internal cost)
+    labor_rate_per_hour: 10.5  # EUR/hour (internal cost)
     fixed_monthly: 700.0        # EUR (cloud, tools, infra)
 
   # Pricing strategy

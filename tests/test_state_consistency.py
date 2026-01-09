@@ -20,7 +20,7 @@ def mock_output_dir(tmp_path: Path) -> Path:
     cost_data = {
         "1": {
             "team": {"devs": 1, "hours_per_week_per_dev": 20, "focus_factor": 0.65},
-            "costs": {"labor_rate_per_hour": 10.36, "fixed_monthly": 700},
+            "costs": {"labor_rate_per_hour": 10.5, "fixed_monthly": 700},
             "pricing": {"market_rate": 67},
             "cost": {"p50": 5000, "p85": 7500, "p95": 10000},
             "duration": {"p50": 30, "p85": 45, "p95": 60},
@@ -28,7 +28,7 @@ def mock_output_dir(tmp_path: Path) -> Path:
         },
         "2": {
             "team": {"devs": 2, "hours_per_week_per_dev": 20, "focus_factor": 0.65},
-            "costs": {"labor_rate_per_hour": 10.36, "fixed_monthly": 700},
+            "costs": {"labor_rate_per_hour": 10.5, "fixed_monthly": 700},
             "pricing": {"market_rate": 67},
             "cost": {"p50": 6000, "p85": 9000, "p95": 12000},
             "duration": {"p50": 20, "p85": 30, "p95": 40},

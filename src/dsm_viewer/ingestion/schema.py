@@ -237,7 +237,7 @@ class TeamConfig(BaseModel):
 class CostConfig(BaseModel):
     """Cost configuration."""
 
-    labor_rate_per_hour: float = Field(default=10.36)
+    labor_rate_per_hour: float = Field(default=10.5)
     fixed_monthly: float = Field(default=700.0)
 
 

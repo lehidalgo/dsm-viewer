@@ -534,7 +534,7 @@ class DriveDataLoader:
                     ),
                     costs=CostConfig(
                         labor_rate_per_hour=slot_data.get("costs", {}).get(
-                            "labor_rate_per_hour", 10.36
+                            "labor_rate_per_hour", 10.5
                         ),
                         fixed_monthly=slot_data.get("costs", {}).get("fixed_monthly", 700),
                     ),

@@ -141,9 +141,11 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
             "Create the directory and add project data, or update data_source.local_path in config."
         )
 
+    # Load costing config from environment or use defaults
+    costing_config = _load_costing_config()
+
     # Run cost analysis for any execution with simulation data but no cost analysis
     if input_dir.exists():
-        costing_config = _load_costing_config()
         analyzed = _run_analysis_if_needed(input_dir, costing_config)
         if analyzed:
             logger.info("Completed cost analysis for %d execution(s) at startup", analyzed)
@@ -171,7 +173,7 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
         app.mount("/input", StaticFiles(directory=str(input_dir)), name="input")
 
     # Configure all dependencies once (centralized injection)
-    configure_dependencies(input_dir, templates, scanner)
+    configure_dependencies(input_dir, templates, scanner, costing_config)
 
     # Include all routers
     app.include_router(dashboard_router)

@@ -51,7 +51,7 @@ costing:
     focus_factor: 0.65
 
   costs:
-    labor_rate_per_hour: 10.36
+    labor_rate_per_hour: 10.5
     fixed_monthly: 700.0
 
   pricing:

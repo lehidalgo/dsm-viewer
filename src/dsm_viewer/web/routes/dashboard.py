@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from ..dependencies import get_input_dir, get_templates
+from ..dependencies import get_costing_config, get_input_dir, get_templates
 from .dashboard_data import prepare_overview_data
 from .utils import (
     find_html_visualizations,
@@ -339,40 +339,35 @@ async def dashboard_sidebar(
     discount: str | None = None,
     input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
+    costing_config: Any = Depends(get_costing_config),
 ) -> HTMLResponse:
     """Render sidebar with current config values and parameter controls."""
     execution_path = Path(execution)
 
-    # Load cost analysis data
+    # Load cost analysis data for slot list only
     cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
     # Get slot list
     slots = list(cost_data.keys()) if cost_data else []
     current_slot = slot or (slots[0] if slots else "1")
 
-    # Get config from the selected slot with defaults
-    default_config = {
+    # Use app config as the source of truth (not pre-generated data)
+    config = {
         "team": {
-            "devs": 3,
-            "hours_per_week_per_dev": 20.0,
-            "focus_factor": 0.65,
+            "devs": costing_config.team.devs,
+            "hours_per_week_per_dev": costing_config.team.hours_per_week_per_dev,
+            "focus_factor": costing_config.team.focus_factor,
         },
         "costs": {
-            "labor_rate_per_hour": 10.36,
-            "fixed_monthly": 700.0,
+            "labor_rate_per_hour": costing_config.costs.labor_rate_per_hour,
+            "fixed_monthly": costing_config.costs.fixed_monthly,
         },
         "pricing": {
-            "market_rate": 67.0,
+            "market_rate": costing_config.pricing.market_rate,
+            "target_margin": costing_config.pricing.target_margin,
+            "max_loss_risk": costing_config.pricing.max_loss_risk,
         },
     }
-    config = default_config.copy()
-    if cost_data and current_slot in cost_data:
-        slot_data = cost_data[current_slot]
-        if isinstance(slot_data, dict):
-            # Merge with defaults (slot data takes precedence)
-            for key in ("team", "costs", "pricing"):
-                if key in slot_data and isinstance(slot_data[key], dict):
-                    config[key] = {**default_config[key], **slot_data[key]}
 
     # Load discount viability data
     discount_data = load_discount_viability(execution_path, input_dir, slot)

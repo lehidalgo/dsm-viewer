@@ -29,6 +29,7 @@ if TYPE_CHECKING:
         ProjectLoader,
         UnifiedProject,
     )
+    from dsm_viewer.schemas.models import CostingConfig
     from dsm_viewer.web.services import InputScanner
 
 logger = logging.getLogger(__name__)
@@ -44,6 +45,7 @@ class AppDependencies:
     input_dir: Path = field(default_factory=lambda: Path("input"))
     templates: Jinja2Templates | None = None
     scanner: InputScanner | None = None
+    costing_config: CostingConfig | None = None
     _loader: ProjectLoader | None = field(default=None, repr=False)
 
     @property
@@ -73,6 +75,7 @@ def configure(
     input_dir: Path,
     templates: Jinja2Templates,
     scanner: InputScanner,
+    costing_config: CostingConfig | None = None,
 ) -> None:
     """Configure all dependencies at application startup.
 
@@ -82,10 +85,12 @@ def configure(
         input_dir: Base directory containing project data.
         templates: Jinja2 templates instance for HTML rendering.
         scanner: InputScanner for discovering projects and files.
+        costing_config: App-wide costing configuration.
     """
     _deps.input_dir = input_dir
     _deps.templates = templates
     _deps.scanner = scanner
+    _deps.costing_config = costing_config
     _deps.reset_loader()  # Clear any stale loader
     logger.info("Dependencies configured: input_dir=%s", input_dir)
 
@@ -133,6 +138,18 @@ def get_scanner() -> InputScanner:
             detail="Scanner not configured",
         )
     return _deps.scanner
+
+
+def get_costing_config() -> CostingConfig:
+    """Get the app-wide costing configuration.
+
+    Returns default CostingConfig if not explicitly configured.
+    """
+    if _deps.costing_config is None:
+        from dsm_viewer.schemas.models import CostingConfig
+
+        return CostingConfig()
+    return _deps.costing_config
 
 
 def get_loader() -> ProjectLoader:

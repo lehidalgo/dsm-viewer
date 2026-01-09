@@ -49,7 +49,7 @@ class TestCostingCostsConfig:
     def test_default_values(self) -> None:
         """Test default configuration values."""
         config = CostingCostsConfig()
-        assert config.labor_rate_per_hour == 10.36
+        assert config.labor_rate_per_hour == 10.5
         assert config.fixed_monthly == 700.0
 
     def test_invalid_negative_labor_rate(self) -> None:

@@ -410,7 +410,7 @@ Monte Carlo simulation results for each slot configuration.
       "focus_factor": 0.65
     },
     "costs": {
-      "labor_rate_per_hour": 10.36,
+      "labor_rate_per_hour": 10.5,
       "fixed_monthly": 700
     },
     "pricing": {
@@ -532,7 +532,7 @@ costing:
     focus_factor: 0.65           # Productive work ratio (0-1)
 
   costs:
-    labor_rate_per_hour: 10.36   # Internal cost (EUR/hour)
+    labor_rate_per_hour: 10.5   # Internal cost (EUR/hour)
     fixed_monthly: 700.0         # Fixed costs (EUR/month)
 
   pricing:
