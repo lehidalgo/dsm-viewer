@@ -285,10 +285,11 @@ async def dashboard_pricing(
     if _input_dir and not base_path.exists():
         base_path = _input_dir / execution_path
 
-    if base_path.exists():
+    def _load_pricing_from_dir(search_path: Path) -> None:
+        """Helper to load pricing data from a directory."""
         if slot:
             # Load only the specified slot's pricing data
-            pricing_dir = base_path / f"pricing_{slot}"
+            pricing_dir = search_path / f"pricing_{slot}"
             pricing_file = pricing_dir / "pricing_analysis.json"
             if pricing_file.exists():
                 try:
@@ -298,7 +299,7 @@ async def dashboard_pricing(
                     pass
         else:
             # Load all pricing subdirectories
-            for pricing_dir in sorted(base_path.glob("pricing_*")):
+            for pricing_dir in sorted(search_path.glob("pricing_*")):
                 pricing_file = pricing_dir / "pricing_analysis.json"
                 if pricing_file.exists():
                     try:
@@ -307,10 +308,22 @@ async def dashboard_pricing(
                     except (json.JSONDecodeError, OSError):
                         continue
 
+    if base_path.exists():
+        # First try direct path
+        _load_pricing_from_dir(base_path)
+
+        # Then search in methodology subfolders (DSM and DACU folders)
+        if not pricing_slots:
+            for subdir in base_path.iterdir():
+                if subdir.is_dir():
+                    _load_pricing_from_dir(subdir)
+                    if pricing_slots:
+                        break
+
         # Also check for pricing_analysis.json in root (only if no slot filter)
-        if not slot:
+        if not slot and not pricing_slots:
             root_pricing = base_path / "pricing_analysis.json"
-            if root_pricing.exists() and not pricing_slots:
+            if root_pricing.exists():
                 try:
                     data = json.loads(root_pricing.read_text(encoding="utf-8"))
                     pricing_slots["default"] = data

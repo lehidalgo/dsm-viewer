@@ -85,25 +85,53 @@
     const execParts = execution.split('/');
     const projectName = execParts.length >= 2 ? execParts[execParts.length - 2] : execParts[0];
 
-    // Initialize charts
-    const workloadChart = echarts.init(document.getElementById('workload-chart'));
-    const taskDistChart = echarts.init(document.getElementById('task-distribution-chart'));
-    const capacityGauge = echarts.init(document.getElementById('capacity-gauge'));
-    const priorityChart = echarts.init(document.getElementById('priority-chart'));
+    // Chart instances (initialized when echarts is ready)
+    let workloadChart = null;
+    let taskDistChart = null;
+    let capacityGauge = null;
+    let priorityChart = null;
 
-    // Fetch all data
-    Promise.all([
-        fetch(`/api/team/${projectName}/workload`).then(r => r.json()).catch(() => null),
-        fetch(`/api/team/${projectName}/capacity`).then(r => r.json()).catch(() => null),
-        fetch(`/api/team/${projectName}/task-distribution`).then(r => r.json()).catch(() => null),
-    ]).then(([workload, capacity, taskDist]) => {
-        renderCapacityCards(capacity, workload);
-        renderWorkloadChart(workload);
-        renderCapacityGauge(capacity);
-        renderTaskDistribution(taskDist);
-        renderPriorityChart(taskDist);
-        renderTeamTable(workload);
-    });
+    // Deferred initialization - wait for echarts AND layout to be ready
+    function initTeamTab() {
+        if (typeof echarts === 'undefined') {
+            setTimeout(initTeamTab, 50);
+            return;
+        }
+
+        // Wait for next animation frame to ensure layout is computed
+        requestAnimationFrame(() => {
+            // Initialize charts only when echarts is ready and layout is done
+            workloadChart = echarts.init(document.getElementById('workload-chart'));
+            taskDistChart = echarts.init(document.getElementById('task-distribution-chart'));
+            capacityGauge = echarts.init(document.getElementById('capacity-gauge'));
+            priorityChart = echarts.init(document.getElementById('priority-chart'));
+
+            // Fetch all data
+            Promise.all([
+                fetch(`/api/team/${projectName}/workload`).then(r => r.json()).catch(() => null),
+                fetch(`/api/team/${projectName}/capacity`).then(r => r.json()).catch(() => null),
+                fetch(`/api/team/${projectName}/task-distribution`).then(r => r.json()).catch(() => null),
+            ]).then(([workload, capacity, taskDist]) => {
+                renderCapacityCards(capacity, workload);
+                renderWorkloadChart(workload);
+                renderCapacityGauge(capacity);
+                renderTaskDistribution(taskDist);
+                renderPriorityChart(taskDist);
+                renderTeamTable(workload);
+
+                // Force resize after rendering to ensure proper dimensions
+                requestAnimationFrame(() => {
+                    workloadChart.resize();
+                    taskDistChart.resize();
+                    capacityGauge.resize();
+                    priorityChart.resize();
+                });
+            });
+        });
+    }
+
+    // Start initialization
+    initTeamTab();
 
     function renderCapacityCards(capacity, workload) {
         if (workload) {
@@ -295,12 +323,12 @@
         `).join('');
     }
 
-    // Resize charts on window resize
+    // Resize charts on window resize (uses deferred check)
     window.addEventListener('resize', () => {
-        workloadChart.resize();
-        taskDistChart.resize();
-        capacityGauge.resize();
-        priorityChart.resize();
+        if (workloadChart) workloadChart.resize();
+        if (taskDistChart) taskDistChart.resize();
+        if (capacityGauge) capacityGauge.resize();
+        if (priorityChart) priorityChart.resize();
     });
 })();
 </script>
