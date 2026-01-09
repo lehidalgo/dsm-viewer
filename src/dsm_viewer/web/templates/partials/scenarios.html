@@ -1,4 +1,4 @@
-<!-- What-If Analysis Form -->
+<!-- What-If Analysis - Uses sidebar parameters as single source of truth -->
 <div class="p-6">
     <div class="flex items-center justify-between mb-2">
         <h2 class="text-lg font-medium text-ink-900">What-If Analysis</h2>
@@ -10,185 +10,63 @@
                   class="px-3 py-1 bg-blue-100 text-blue-700 text-sm hidden">Discount: 0%</span>
         </div>
     </div>
-    <script>
-    // Show discount badge synced with sidebar
-    (function() {
-        function updateDiscountBadge() {
-            const badge = document.getElementById('scenarios-discount-badge');
-            if (!badge || typeof appState === 'undefined') return;
-            const discount = appState.state.discount || '0';
-            if (discount !== '0' && discount !== '') {
-                badge.textContent = `Discount: ${discount}%`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-        // Update on load
-        setTimeout(updateDiscountBadge, 100);
-        // Subscribe to changes if appState available
-        if (typeof appState !== 'undefined') {
-            appState.subscribe(updateDiscountBadge);
-        }
-    })();
-    </script>
     <p class="text-ink-500 mb-6">
-        Adjust parameters to see how changes affect cost and pricing. Original data is preserved.
+        Adjust parameters in the sidebar, then click Calculate to compare against original values.
     </p>
     {% if has_cost_data %}
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Parameter Form -->
-            <div class="lg:col-span-1">
-                <form id="whatif-form" class="space-y-6">
-                    <input type="hidden" name="execution_path" value="{{ execution }}">
-                    <input type="hidden"
-                           name="slot_config"
-                           value="{{ selected_slot or slot_configs[0] if slot_configs else '1' }}">
-                    <!-- Team Parameters -->
-                    <div class="bg-white border border-ink-200 p-5">
-                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Team</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">
-                                    Developers: <span id="devs-value" class="font-medium text-ink-900">{{ current_params.team.devs }}</span>
-                                </label>
-                                <input type="range"
-                                       name="team_devs"
-                                       min="1"
-                                       max="20"
-                                       value="{{ current_params.team.devs }}"
-                                       class="w-full accent-ink-700"
-                                       oninput="document.getElementById('devs-value').textContent=this.value">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">
-                                    Hours/Week/Dev: <span id="hours-value" class="font-medium text-ink-900">{{ current_params.team.hours_per_week_per_dev }}</span>
-                                </label>
-                                <input type="range"
-                                       name="team_hours_per_week"
-                                       min="10"
-                                       max="60"
-                                       step="5"
-                                       value="{{ current_params.team.hours_per_week_per_dev }}"
-                                       class="w-full accent-ink-700"
-                                       oninput="document.getElementById('hours-value').textContent=this.value">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">
-                                    Focus Factor: <span id="focus-value" class="font-medium text-ink-900">{{ current_params.team.focus_factor }}</span>
-                                </label>
-                                <input type="range"
-                                       name="team_focus_factor"
-                                       min="0.3"
-                                       max="1.0"
-                                       step="0.05"
-                                       value="{{ current_params.team.focus_factor }}"
-                                       class="w-full accent-ink-700"
-                                       oninput="document.getElementById('focus-value').textContent=parseFloat(this.value).toFixed(2)">
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Cost Parameters -->
-                    <div class="bg-white border border-ink-200 p-5">
-                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Costs</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">Labor Rate (EUR/hour)</label>
-                                <input type="number"
-                                       name="costs_labor_rate"
-                                       min="5"
-                                       max="200"
-                                       step="0.5"
-                                       value="{{ current_params.costs.labor_rate_per_hour }}"
-                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">Fixed Monthly (EUR)</label>
-                                <input type="number"
-                                       name="costs_fixed_monthly"
-                                       min="0"
-                                       max="10000"
-                                       step="50"
-                                       value="{{ current_params.costs.fixed_monthly }}"
-                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Pricing Parameters -->
-                    <div class="bg-white border border-ink-200 p-5">
-                        <h3 class="text-sm font-medium text-ink-700 uppercase tracking-wider mb-4">Pricing</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">Market Rate (EUR/hour)</label>
-                                <input type="number"
-                                       name="pricing_market_rate"
-                                       min="10"
-                                       max="500"
-                                       step="1"
-                                       value="{{ current_params.pricing.market_rate }}"
-                                       class="w-full border border-ink-200 px-3 py-2 text-sm focus:outline-none focus:border-ink-400">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">
-                                    Target Margin: <span id="margin-value" class="font-medium text-ink-900">{{ (current_params.pricing.target_margin * 100)|int }}%</span>
-                                </label>
-                                <input type="range"
-                                       name="pricing_target_margin"
-                                       min="0.1"
-                                       max="0.6"
-                                       step="0.05"
-                                       value="{{ current_params.pricing.target_margin }}"
-                                       class="w-full accent-ink-700"
-                                       oninput="document.getElementById('margin-value').textContent=(parseFloat(this.value)*100).toFixed(0)+'%'">
-                            </div>
-                            <div>
-                                <label class="block text-sm text-ink-600 mb-1">
-                                    Max Loss Risk: <span id="risk-value" class="font-medium text-ink-900">{{ (current_params.pricing.max_loss_risk * 100)|int }}%</span>
-                                </label>
-                                <input type="range"
-                                       name="pricing_max_loss_risk"
-                                       min="0.01"
-                                       max="0.20"
-                                       step="0.01"
-                                       value="{{ current_params.pricing.max_loss_risk }}"
-                                       class="w-full accent-ink-700"
-                                       oninput="document.getElementById('risk-value').textContent=(parseFloat(this.value)*100).toFixed(0)+'%'">
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Submit Button -->
-                    <button type="submit"
-                            id="calculate-btn"
-                            class="w-full bg-ink-800 text-white py-3 px-4 font-medium hover:bg-ink-900 transition-colors flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
-                            </path>
-                        </svg>
-                        Calculate What-If
-                    </button>
-                </form>
-            </div>
-            <!-- Results Area -->
-            <div class="lg:col-span-2">
-                <div id="whatif-results" class="bg-white border border-ink-200 p-6">
-                    <div class="text-center py-12 text-ink-400">
-                        <svg class="w-16 h-16 mx-auto mb-4"
-                             fill="none"
-                             stroke="currentColor"
-                             viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
-                            </path>
-                        </svg>
-                        <h3 class="text-lg font-light text-ink-600 mb-2">Ready for What-If Analysis</h3>
-                        <p class="text-sm text-ink-500">Adjust the parameters and click "Calculate" to see results.</p>
-                    </div>
-                </div>
+        <!-- Hidden form data -->
+        <input type="hidden" id="whatif-execution" value="{{ execution }}">
+        <input type="hidden"
+               id="whatif-slot"
+               value="{{ selected_slot or slot_configs[0] if slot_configs else '1' }}">
+        <!-- Calculate Button -->
+        <div class="mb-6">
+            <button type="button"
+                    id="calculate-btn"
+                    onclick="runWhatIfCalculation()"
+                    class="bg-ink-800 text-white py-3 px-6 font-medium hover:bg-ink-900 transition-colors flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+                    </path>
+                </svg>
+                Calculate What-If
+            </button>
+        </div>
+        <!-- Results Area -->
+        <div id="whatif-results" class="bg-white border border-ink-200 p-6">
+            <div class="text-center py-12 text-ink-400">
+                <svg class="w-16 h-16 mx-auto mb-4"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                    </path>
+                </svg>
+                <h3 class="text-lg font-light text-ink-600 mb-2">Ready for What-If Analysis</h3>
+                <p class="text-sm text-ink-500">Adjust parameters in the sidebar and click "Calculate" to see results.</p>
             </div>
         </div>
         <script>
-        document.getElementById('whatif-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        // Update discount badge synced with sidebar
+        (function() {
+            function updateDiscountBadge() {
+                const badge = document.getElementById('scenarios-discount-badge');
+                if (!badge || typeof appState === 'undefined') return;
+                const discount = appState.state.discount || '0';
+                if (discount !== '0' && discount !== '') {
+                    badge.textContent = `Discount: ${discount}%`;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            setTimeout(updateDiscountBadge, 100);
+            if (typeof appState !== 'undefined') {
+                appState.subscribe(updateDiscountBadge);
+            }
+        })();
 
+        async function runWhatIfCalculation() {
             const btn = document.getElementById('calculate-btn');
             const resultsDiv = document.getElementById('whatif-results');
 
@@ -198,27 +76,36 @@
 
             resultsDiv.innerHTML = '<div class="text-center py-12"><svg class="w-12 h-12 mx-auto mb-4 animate-spin text-ink-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><p class="text-ink-500">Running what-if calculation...</p></div>';
 
-            // Collect form data
-            const formData = new FormData(this);
-            // Get discount from AppState (sidebar selection)
+            // Read all values from sidebar
+            const getVal = (id, fallback) => {
+                const el = document.getElementById(id);
+                return el ? parseFloat(el.value) || fallback : fallback;
+            };
+
+            // Get slot from sidebar or use current
+            const slotSelect = document.getElementById('sidebar-slot');
+            const slot = slotSelect && slotSelect.value ? slotSelect.value : document.getElementById('whatif-slot').value;
+
+            // Get discount from AppState
             const discountPct = typeof appState !== 'undefined' ? parseFloat(appState.state.discount) || 0 : 0;
+
             const requestData = {
-                execution_path: formData.get('execution_path'),
-                slot_config: formData.get('slot_config'),
+                execution_path: document.getElementById('whatif-execution').value,
+                slot_config: slot,
                 discount_pct: discountPct,
                 team: {
-                    devs: parseInt(formData.get('team_devs')),
-                    hours_per_week_per_dev: parseFloat(formData.get('team_hours_per_week')),
-                    focus_factor: parseFloat(formData.get('team_focus_factor'))
+                    devs: parseInt(slot) || 8,
+                    hours_per_week_per_dev: getVal('param-hours', 20),
+                    focus_factor: getVal('param-focus', 0.65)
                 },
                 costs: {
-                    labor_rate_per_hour: parseFloat(formData.get('costs_labor_rate')),
-                    fixed_monthly: parseFloat(formData.get('costs_fixed_monthly'))
+                    labor_rate_per_hour: getVal('param-labor', 10.36),
+                    fixed_monthly: getVal('param-fixed', 700)
                 },
                 pricing: {
-                    market_rate: parseFloat(formData.get('pricing_market_rate')),
-                    target_margin: parseFloat(formData.get('pricing_target_margin')),
-                    max_loss_risk: parseFloat(formData.get('pricing_max_loss_risk'))
+                    market_rate: getVal('param-market', 67),
+                    target_margin: getVal('param-margin', 0.30),
+                    max_loss_risk: getVal('param-risk', 0.05)
                 }
             };
 
@@ -235,12 +122,15 @@
 
                 const result = await response.json();
 
-                // Fetch and display results partial
-                const resultsResponse = await fetch(`/htmx/whatif/results?data=${encodeURIComponent(JSON.stringify(result))}`);
-                if (resultsResponse.ok) {
-                    resultsDiv.innerHTML = await resultsResponse.text();
-                } else {
-                    // Display inline results
+                // Try to fetch results partial, fallback to inline display
+                try {
+                    const resultsResponse = await fetch(`/htmx/whatif/results?data=${encodeURIComponent(JSON.stringify(result))}`);
+                    if (resultsResponse.ok) {
+                        resultsDiv.innerHTML = await resultsResponse.text();
+                    } else {
+                        displayWhatIfResults(result, resultsDiv);
+                    }
+                } catch {
                     displayWhatIfResults(result, resultsDiv);
                 }
             } catch (error) {
@@ -249,7 +139,7 @@
                 btn.disabled = false;
                 btn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Calculate What-If';
             }
-        });
+        }
 
         function displayWhatIfResults(result, container) {
             const orig = result.original || {};
