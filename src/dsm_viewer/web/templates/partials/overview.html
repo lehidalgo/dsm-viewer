@@ -307,34 +307,68 @@
                 </div>
             </div>
         </div>
-        <!-- Monte Carlo Simulation -->
+        <!-- Monte Carlo Simulation - Dynamic Visualization -->
         {% if has_simulation %}
             <div class="bg-white border border-ink-200">
                 <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-medium text-ink-700">Resource Planning Analysis</h3>
-                        <p class="text-xs text-ink-500 mt-0.5">How team size affects delivery time</p>
+                        <p class="text-xs text-ink-500 mt-0.5">How team size affects delivery time (Monte Carlo simulation)</p>
                     </div>
-                    {% if simulation_plots|length > 1 %}
-                        <div class="flex items-center gap-4">
-                            <select id="sim-plot-select"
-                                    class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
-                                    onchange="updateSimPlot()">
-                                {% for plot in simulation_plots %}<option value="{{ plot.url }}">{{ plot.label }}</option>{% endfor %}
-                            </select>
-                            <a id="sim-plot-link"
-                               href="{{ simulation_plots[0].url }}"
-                               target="_blank"
-                               class="text-sm text-accent-600 hover:text-accent-800">Open full size</a>
+                    <div class="flex items-center gap-3">
+                        <!-- Annotation Toggle -->
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs text-ink-400">Show deltas:</span>
+                            <div id="annotation-toggle" class="flex gap-0.5">
+                                <!-- Toggle buttons populated by JavaScript -->
+                            </div>
                         </div>
-                    {% endif %}
+                        <button onclick="refreshSimulationChart('{{ execution }}')"
+                                class="p-1.5 text-ink-400 hover:text-ink-600 transition-colors"
+                                title="Refresh">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-                <div class="p-4 bg-ink-50 flex items-center justify-center"
-                     style="min-height: 350px">
-                    <img id="sim-plot-img"
-                         src="{{ simulation_plots[0].url if simulation_plots else '' }}"
-                         alt="Resource Planning Analysis"
-                         class="max-w-full max-h-[450px] object-contain">
+                <!-- Interactive Chart -->
+                <div id="simulation-chart-container" class="p-4" style="height: 380px;">
+                    <div class="flex items-center justify-center h-full text-ink-400">
+                        <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <!-- Delta Table - Improvement Summary -->
+                <div id="delta-table-panel" class="border-t border-ink-100 p-4 bg-white">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h4 class="text-sm font-medium text-ink-700">Team Scaling Impact</h4>
+                            <p class="text-xs text-ink-400 mt-0.5">Time reduction when adding each developer</p>
+                        </div>
+                    </div>
+                    <div id="delta-table">
+                        <!-- Table populated by JavaScript -->
+                    </div>
+                </div>
+                <!-- Statistics Report Panel -->
+                <div id="simulation-stats-panel"
+                     class="border-t border-ink-100 p-4 bg-ink-50">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-medium text-ink-700">Statistical Analysis Report</h4>
+                        <span class="text-xs text-ink-400" id="simulation-run-count">Loading...</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+                         id="stats-summary-cards">
+                        <!-- Cards populated by JavaScript -->
+                    </div>
+                    <!-- Business Interpretation -->
+                    <div id="stats-interpretation"
+                         class="mt-4 p-4 bg-white border border-ink-200 rounded-lg">
+                        <p class="text-sm text-ink-600">Loading analysis...</p>
+                    </div>
                 </div>
             </div>
         {% endif %}
@@ -457,18 +491,13 @@ function renderPhaseTimeline(phases, container) {
 
 function refreshPhaseTimeline() { loadPhaseTimeline(); }
 
-function updateSimPlot() {
-    const select = document.getElementById('sim-plot-select');
-    const img = document.getElementById('sim-plot-img');
-    const link = document.getElementById('sim-plot-link');
-    if (select && img) {
-        img.src = select.value;
-        if (link) link.href = select.value;
-    }
-}
-
 // Load immediately (for HTMX loads)
 loadPhaseTimeline();
+
+// Load simulation chart (uses modularized script from simulation-chart.js)
+if (typeof loadSimulationChart === 'function') {
+    loadSimulationChart('{{ execution }}');
+}
 
 // Also subscribe to sidebar param changes
 if (typeof window.onSidebarParamsChange === 'undefined') {
