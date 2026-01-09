@@ -10,11 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="#quick-start">Quick Start</a> •
   <a href="#features">Features</a> •
   <a href="#how-it-works">How It Works</a> •
   <a href="#input-data">Input Data</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#usage">Usage</a> •
   <a href="#dashboard">Dashboard</a> •
   <a href="#api-reference">API Reference</a> •
   <a href="#development">Development</a>
@@ -32,6 +31,65 @@ DSM Viewer is a comprehensive dashboard that integrates two complementary projec
 | **DACU** | Cost simulation and pricing analysis | Monte Carlo distributions, Discount viability, Risk metrics |
 
 The dashboard provides a unified view to analyze project scope, team workload, dependency risks, and cost projections in one place.
+
+## Quick Start
+
+Get up and running in 5 minutes:
+
+### 1. Install
+
+```bash
+git clone https://github.com/your-org/dsm-viewer.git
+cd dsm-viewer
+uv sync
+```
+
+### 2. Prepare Your Data
+
+Create a project folder with your planning data:
+
+```
+output/
+└── my-project/
+    ├── E5_Tasks.csv           # Tasks with PERT estimates (required)
+    ├── E3_Features.csv        # Features/epics (optional)
+    ├── E4_Stories.csv         # User stories (optional)
+    └── cost_analysis.json     # Monte Carlo results (optional)
+```
+
+**Minimum requirement:** Just `E5_Tasks.csv` with these columns:
+- `id`, `name`, `feature_id`
+- `optimistic`, `most_likely`, `pessimistic` (estimates in days)
+
+### 3. Create Config
+
+Create `config/my-config.yaml`:
+
+```yaml
+data_source:
+  type: local
+  local_path: ./output
+
+server:
+  host: 127.0.0.1
+  port: 8000
+```
+
+### 4. Run
+
+```bash
+uv run dsm-viewer serve config/my-config.yaml
+```
+
+### 5. Open Browser
+
+Go to **http://localhost:8000** and select your project.
+
+---
+
+**Using Google Drive?** See [Data Sources](#data-sources) for setup instructions.
+
+**Need sample data?** Check `config/sample.yaml` for an example configuration.
 
 ## Features
 
