@@ -27,6 +27,9 @@ from ..schemas.whatif import (
     WhatIfResponse,
 )
 
+# Configuration constants
+DEFAULT_LABOR_RATE = 50.0  # EUR/hour fallback for cost scaling calculations
+
 router = APIRouter(prefix="/api/whatif", tags=["whatif"])
 
 
@@ -200,7 +203,7 @@ async def calculate_whatif(
 
         # Calculate cost scaling based on labor rate and duration
         labor_scale = request.costs.labor_rate_per_hour / orig_costs_cfg.get(
-            "labor_rate_per_hour", 10
+            "labor_rate_per_hour", DEFAULT_LABOR_RATE
         )
         cost_scale = labor_scale * duration_scale
 
