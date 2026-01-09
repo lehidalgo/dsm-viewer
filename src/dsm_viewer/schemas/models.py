@@ -103,6 +103,55 @@ class CostingConfig(BaseModel):
     thresholds: CostingThresholdsConfig = Field(default_factory=CostingThresholdsConfig)
 
 
+class DSMFilesConfig(BaseModel):
+    """DSM Planning file names configuration."""
+
+    personas: str = Field("E2_1_personas.csv", description="Personas CSV file")
+    projects: str = Field("E2_2_projects.csv", description="Projects CSV file")
+    features: str = Field("E2_3_features.csv", description="Features CSV file")
+    questions: str = Field("E2_4_questions.csv", description="Questions CSV file")
+    stories: str = Field("E3_1_stories.csv", description="Stories CSV file")
+    tasks: str = Field("E3_4_tasks.csv", description="Tasks CSV file")
+    tests: str = Field("E3_5_tests.csv", description="Test cases CSV file")
+    metrics: str = Field("E4_3_metrics.csv", description="Metrics CSV file")
+    execution_report: str = Field(
+        "E8_1_execution_report.json", description="Execution report JSON file"
+    )
+
+
+class DACUFilesConfig(BaseModel):
+    """DACU analysis file names configuration."""
+
+    torn_matrix_scc: str = Field(
+        "dsm_torn_matrix_clusters_scc_tearing.csv",
+        description="Torn matrix with SCC tearing algorithm",
+    )
+    torn_matrix_tarjan: str = Field(
+        "dsm_torn_matrix_clusters_tarjans_dfs.csv",
+        description="Torn matrix with Tarjan's DFS algorithm",
+    )
+    cost_summary: str = Field("cost_summary.html", description="Cost summary HTML")
+    discount_heatmap: str = Field("discount_heatmap.html", description="Discount heatmap HTML")
+    discount_viability: str = Field(
+        "discount_viability.csv", description="Discount viability analysis CSV"
+    )
+
+
+class SlotPatternsConfig(BaseModel):
+    """Slot-based file patterns configuration (use {slot} placeholder)."""
+
+    simulation_plot: str = Field(
+        "simulation_plot_{slot}.png", description="Monte Carlo simulation plot"
+    )
+    simulation_results: str = Field(
+        "simulation_results_{slot}.csv", description="Simulation results CSV"
+    )
+    cost_distribution: str = Field(
+        "cost_distribution_{slot}.html", description="Cost distribution chart HTML"
+    )
+    break_even: str = Field("break_even_{slot}.html", description="Break-even analysis HTML")
+
+
 class DataSourceConfig(BaseModel):
     """Data source configuration for the viewer."""
 
@@ -111,6 +160,15 @@ class DataSourceConfig(BaseModel):
     gdrive_folder_id: str | None = Field(
         None,
         description="Google Drive folder ID (requires ADC: gcloud auth application-default login)",
+    )
+    dsm_files: DSMFilesConfig = Field(
+        default_factory=DSMFilesConfig, description="DSM Planning file names"
+    )
+    dacu_files: DACUFilesConfig = Field(
+        default_factory=DACUFilesConfig, description="DACU analysis file names"
+    )
+    slot_patterns: SlotPatternsConfig = Field(
+        default_factory=SlotPatternsConfig, description="Slot-based file patterns"
     )
 
 

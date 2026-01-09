@@ -18,6 +18,7 @@ from dsm_viewer.aggregation import (
     get_phase_summary,
     get_story_summary,
 )
+from dsm_viewer.web.routes.utils import find_tasks_csv
 
 router = APIRouter(prefix="/api/aggregation", tags=["aggregation"])
 
@@ -35,33 +36,10 @@ def configure(input_dir: Path) -> None:
     _input_dir = input_dir
 
 
-def _find_tasks_csv(execution_path: Path) -> Path | None:
-    """Find the tasks CSV file in an execution directory."""
-    if _input_dir is None:
-        return None
-
-    # Try different path resolutions
-    paths_to_try = [
-        _input_dir.parent / execution_path,
-        _input_dir / execution_path,
-    ]
-
-    patterns = ["*tasks*.csv", "03_tasks*.csv"]
-
-    for base_path in paths_to_try:
-        if base_path.exists():
-            for pattern in patterns:
-                matches = list(base_path.glob(pattern))
-                if matches:
-                    return matches[0]
-
-    return None
-
-
 def _load_tasks_dataframe(execution: str) -> pd.DataFrame:
     """Load and normalize tasks CSV as DataFrame."""
     execution_path = Path(execution)
-    csv_path = _find_tasks_csv(execution_path)
+    csv_path = find_tasks_csv(execution_path, _input_dir)
 
     if csv_path is None:
         raise HTTPException(status_code=404, detail="Tasks CSV not found")

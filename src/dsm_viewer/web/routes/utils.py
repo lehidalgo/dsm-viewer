@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from dsm_viewer.schemas.models import DataSourceConfig
+
 
 def load_json_file(
     execution_path: Path, filename: str, input_dir: Path | None
@@ -35,8 +37,13 @@ def load_json_file(
     return None
 
 
-def find_tasks_csv(execution_path: Path, input_dir: Path | None) -> Path | None:
-    """Find the tasks CSV file in the execution directory."""
+def find_tasks_csv(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> Path | None:
+    """Find the tasks CSV file in the execution directory.
+
+    Uses config.dsm_files.tasks if config provided, otherwise defaults.
+    """
     if input_dir is None:
         return None
 
@@ -47,18 +54,28 @@ def find_tasks_csv(execution_path: Path, input_dir: Path | None) -> Path | None:
     if not base_path.exists():
         return None
 
-    # Look for tasks CSV files
-    patterns = ["*_tasks*.csv", "03_tasks*.csv", "*tasks_input*.csv"]
-    for pattern in patterns:
-        matches = list(base_path.glob(pattern))
-        if matches:
-            return matches[0]
+    # Use configured filename or default
+    tasks_filename = config.dsm_files.tasks if config else "E3_4_tasks.csv"
+
+    # Search in base_path and methodology subfolders
+    if (base_path / tasks_filename).exists():
+        return base_path / tasks_filename
+
+    # Also search in subdirectories (for methodology folders)
+    for subdir in base_path.iterdir():
+        if subdir.is_dir() and (subdir / tasks_filename).exists():
+            return subdir / tasks_filename
 
     return None
 
 
-def load_task_sequence(execution_path: Path, input_dir: Path | None) -> list[str]:
-    """Load task execution sequence from torn matrix CSV."""
+def load_task_sequence(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> list[str]:
+    """Load task execution sequence from torn matrix CSV.
+
+    Uses config.dacu_files.torn_matrix_scc and torn_matrix_tarjan if provided.
+    """
     if input_dir is None:
         return []
 
@@ -69,11 +86,17 @@ def load_task_sequence(execution_path: Path, input_dir: Path | None) -> list[str
     if not base_path.exists():
         return []
 
-    # Try SCC tearing first, then Tarjan's DFS
-    csv_files = [
-        "dsm_torn_matrix_clusters_scc_tearing.csv",
-        "dsm_torn_matrix_clusters_tarjans_dfs.csv",
-    ]
+    # Use configured filenames or defaults
+    if config:
+        csv_files = [
+            config.dacu_files.torn_matrix_scc,
+            config.dacu_files.torn_matrix_tarjan,
+        ]
+    else:
+        csv_files = [
+            "dsm_torn_matrix_clusters_scc_tearing.csv",
+            "dsm_torn_matrix_clusters_tarjans_dfs.csv",
+        ]
 
     for csv_file in csv_files:
         csv_path = base_path / csv_file
@@ -89,9 +112,15 @@ def load_task_sequence(execution_path: Path, input_dir: Path | None) -> list[str
 
 
 def find_simulation_files(
-    execution_path: Path, input_dir: Path | None, slot: str | None = None
+    execution_path: Path,
+    input_dir: Path | None,
+    slot: str | None = None,
+    config: DataSourceConfig | None = None,
 ) -> dict[str, Any]:
-    """Find simulation result files and plots, optionally filtered by slot."""
+    """Find simulation result files and plots, optionally filtered by slot.
+
+    Uses config.slot_patterns.simulation_plot and simulation_results if provided.
+    """
     if input_dir is None:
         return {}
 
@@ -107,9 +136,27 @@ def find_simulation_files(
         "result_files": [],
     }
 
+    # Get patterns from config or use defaults
+    plot_pattern = config.slot_patterns.simulation_plot if config else "simulation_plot_{slot}.png"
+    results_pattern = (
+        config.slot_patterns.simulation_results if config else "simulation_results_{slot}.csv"
+    )
+
+    # Convert pattern to glob pattern (replace {slot} with *)
+    plot_glob = plot_pattern.replace("{slot}", "*")
+    results_glob = results_pattern.replace("{slot}", "*")
+
+    # Extract prefix for slot number extraction
+    plot_prefix = plot_pattern.split("{slot}")[0]
+    plot_suffix = plot_pattern.split("{slot}")[1] if "{slot}" in plot_pattern else ""
+    results_prefix = results_pattern.split("{slot}")[0]
+
     # Find simulation plot PNGs (filter by slot if specified)
-    for match in sorted(base_path.glob("simulation_plot_*.png")):
-        plot_num = match.stem.replace("simulation_plot_", "")
+    for match in sorted(base_path.glob(plot_glob)):
+        # Extract slot number from filename
+        plot_num = match.stem.replace(plot_prefix.rstrip("."), "")
+        if plot_suffix:
+            plot_num = plot_num.replace(plot_suffix.lstrip(".").replace(".png", ""), "")
         # If slot is specified, only include matching plots
         if slot and plot_num != slot and plot_num != "0":
             continue
@@ -122,8 +169,8 @@ def find_simulation_files(
         )
 
     # Find simulation result CSVs (filter by slot if specified)
-    for match in sorted(base_path.glob("simulation_results_*.csv")):
-        slot_num = match.stem.replace("simulation_results_", "")
+    for match in sorted(base_path.glob(results_glob)):
+        slot_num = match.stem.replace(results_prefix.rstrip("."), "")
         # If slot is specified, only include matching results
         if slot and slot_num != slot:
             continue
@@ -139,9 +186,15 @@ def find_simulation_files(
 
 
 def find_html_visualizations(
-    execution_path: Path, input_dir: Path | None, slot: str | None = None
+    execution_path: Path,
+    input_dir: Path | None,
+    slot: str | None = None,
+    config: DataSourceConfig | None = None,
 ) -> dict[str, list[dict[str, str]]]:
-    """Find pre-generated HTML visualization files, optionally filtered by slot."""
+    """Find pre-generated HTML visualization files, optionally filtered by slot.
+
+    Uses config.slot_patterns and config.dacu_files if provided.
+    """
     if input_dir is None:
         return {}
 
@@ -158,9 +211,23 @@ def find_html_visualizations(
         "other": [],
     }
 
+    # Get patterns from config or use defaults
+    cost_dist_pattern = (
+        config.slot_patterns.cost_distribution if config else "cost_distribution_{slot}.html"
+    )
+    break_even_pattern = config.slot_patterns.break_even if config else "break_even_{slot}.html"
+
+    # Convert patterns to glob
+    cost_dist_glob = cost_dist_pattern.replace("{slot}", "*")
+    break_even_glob = break_even_pattern.replace("{slot}", "*")
+
+    # Extract prefixes for slot extraction
+    cost_dist_prefix = cost_dist_pattern.split("{slot}")[0]
+    break_even_prefix = break_even_pattern.split("{slot}")[0]
+
     # Find cost distribution files (filter by slot if specified)
-    for match in sorted(base_path.glob("cost_distribution_*.html")):
-        slot_num = match.stem.replace("cost_distribution_", "")
+    for match in sorted(base_path.glob(cost_dist_glob)):
+        slot_num = match.stem.replace(cost_dist_prefix.rstrip("."), "")
         # If slot is specified, only include matching files
         if slot and slot_num != slot:
             continue
@@ -173,8 +240,8 @@ def find_html_visualizations(
         )
 
     # Find break-even files (filter by slot if specified)
-    for match in sorted(base_path.glob("break_even_*.html")):
-        slot_num = match.stem.replace("break_even_", "")
+    for match in sorted(base_path.glob(break_even_glob)):
+        slot_num = match.stem.replace(break_even_prefix.rstrip("."), "")
         # If slot is specified, only include matching files
         if slot and slot_num != slot:
             continue
@@ -186,10 +253,13 @@ def find_html_visualizations(
             }
         )
 
-    # Find other HTML visualizations (always show these)
+    # Get other filenames from config or use defaults
+    cost_summary = config.dacu_files.cost_summary if config else "cost_summary.html"
+    discount_heatmap = config.dacu_files.discount_heatmap if config else "discount_heatmap.html"
+
     other_files = [
-        ("cost_summary.html", "Cost Summary"),
-        ("discount_heatmap.html", "Discount Heatmap"),
+        (cost_summary, "Cost Summary"),
+        (discount_heatmap, "Discount Heatmap"),
     ]
     for filename, label in other_files:
         if (base_path / filename).exists():
@@ -204,13 +274,24 @@ def find_html_visualizations(
     return visualizations
 
 
-def load_execution_report(execution_path: Path, input_dir: Path | None) -> dict[str, Any] | None:
-    """Load DACU execution report if available."""
-    return load_json_file(execution_path, "E8_1_execution_report.json", input_dir)
+def load_execution_report(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> dict[str, Any] | None:
+    """Load DACU execution report if available.
+
+    Uses config.dsm_files.execution_report if provided.
+    """
+    filename = config.dsm_files.execution_report if config else "E8_1_execution_report.json"
+    return load_json_file(execution_path, filename, input_dir)
 
 
-def load_csv_counts(execution_path: Path, input_dir: Path | None) -> dict[str, int]:
-    """Load counts from DACU CSV files."""
+def load_csv_counts(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> dict[str, int]:
+    """Load counts from DACU CSV files.
+
+    Uses config.dsm_files for filenames if provided.
+    """
     if input_dir is None:
         return {}
 
@@ -222,16 +303,30 @@ def load_csv_counts(execution_path: Path, input_dir: Path | None) -> dict[str, i
         return {}
 
     counts: dict[str, int] = {}
-    csv_mappings = {
-        "personas": "E2_1_personas.csv",
-        "projects": "E2_2_projects.csv",
-        "features": "E2_3_features.csv",
-        "questions": "E2_4_questions.csv",
-        "stories": "E3_1_stories.csv",
-        "tasks": "E3_4_tasks.csv",
-        "tests": "E3_5_tests.csv",
-        "metrics": "E4_3_metrics.csv",
-    }
+
+    # Build mappings from config or use defaults
+    if config:
+        csv_mappings = {
+            "personas": config.dsm_files.personas,
+            "projects": config.dsm_files.projects,
+            "features": config.dsm_files.features,
+            "questions": config.dsm_files.questions,
+            "stories": config.dsm_files.stories,
+            "tasks": config.dsm_files.tasks,
+            "tests": config.dsm_files.tests,
+            "metrics": config.dsm_files.metrics,
+        }
+    else:
+        csv_mappings = {
+            "personas": "E2_1_personas.csv",
+            "projects": "E2_2_projects.csv",
+            "features": "E2_3_features.csv",
+            "questions": "E2_4_questions.csv",
+            "stories": "E3_1_stories.csv",
+            "tasks": "E3_4_tasks.csv",
+            "tests": "E3_5_tests.csv",
+            "metrics": "E4_3_metrics.csv",
+        }
 
     for key, filename in csv_mappings.items():
         csv_path = base_path / filename
@@ -246,8 +341,13 @@ def load_csv_counts(execution_path: Path, input_dir: Path | None) -> dict[str, i
     return counts
 
 
-def load_projects_summary(execution_path: Path, input_dir: Path | None) -> list[dict[str, Any]]:
-    """Load project summary from E2_2_projects.csv."""
+def load_projects_summary(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> list[dict[str, Any]]:
+    """Load project summary from projects CSV.
+
+    Uses config.dsm_files.projects if provided.
+    """
     if input_dir is None:
         return []
 
@@ -255,7 +355,8 @@ def load_projects_summary(execution_path: Path, input_dir: Path | None) -> list[
     if not base_path.exists():
         base_path = input_dir / execution_path
 
-    csv_path = base_path / "E2_2_projects.csv"
+    filename = config.dsm_files.projects if config else "E2_2_projects.csv"
+    csv_path = base_path / filename
     if not csv_path.exists():
         return []
 
@@ -268,9 +369,12 @@ def load_projects_summary(execution_path: Path, input_dir: Path | None) -> list[
 
 
 def load_features_by_project(
-    execution_path: Path, input_dir: Path | None
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
 ) -> dict[str, list[dict[str, Any]]]:
-    """Load features grouped by project from E2_3_features.csv."""
+    """Load features grouped by project from features CSV.
+
+    Uses config.dsm_files.features if provided.
+    """
     if input_dir is None:
         return {}
 
@@ -278,7 +382,8 @@ def load_features_by_project(
     if not base_path.exists():
         base_path = input_dir / execution_path
 
-    csv_path = base_path / "E2_3_features.csv"
+    filename = config.dsm_files.features if config else "E2_3_features.csv"
+    csv_path = base_path / filename
     if not csv_path.exists():
         return {}
 
@@ -296,8 +401,13 @@ def load_features_by_project(
         return {}
 
 
-def calculate_pert_totals(execution_path: Path, input_dir: Path | None) -> dict[str, float]:
-    """Calculate PERT totals from tasks CSV."""
+def calculate_pert_totals(
+    execution_path: Path, input_dir: Path | None, config: DataSourceConfig | None = None
+) -> dict[str, float]:
+    """Calculate PERT totals from tasks CSV.
+
+    Uses config.dsm_files.tasks if provided.
+    """
     if input_dir is None:
         return {}
 
@@ -305,7 +415,8 @@ def calculate_pert_totals(execution_path: Path, input_dir: Path | None) -> dict[
     if not base_path.exists():
         base_path = input_dir / execution_path
 
-    csv_path = base_path / "E3_4_tasks.csv"
+    filename = config.dsm_files.tasks if config else "E3_4_tasks.csv"
+    csv_path = base_path / filename
     if not csv_path.exists():
         return {}
 
@@ -349,9 +460,15 @@ def calculate_pert_totals(execution_path: Path, input_dir: Path | None) -> dict[
 
 
 def load_discount_viability(
-    execution_path: Path, input_dir: Path | None, slot: str | None = None
+    execution_path: Path,
+    input_dir: Path | None,
+    slot: str | None = None,
+    config: DataSourceConfig | None = None,
 ) -> list[dict]:
-    """Load discount viability data from CSV."""
+    """Load discount viability data from CSV.
+
+    Uses config.dacu_files.discount_viability if provided.
+    """
     if input_dir is None:
         return []
 
@@ -359,7 +476,8 @@ def load_discount_viability(
     if not base_path.exists():
         base_path = input_dir / execution_path
 
-    csv_path = base_path / "discount_viability.csv"
+    filename = config.dacu_files.discount_viability if config else "discount_viability.csv"
+    csv_path = base_path / filename
     if not csv_path.exists():
         return []
 

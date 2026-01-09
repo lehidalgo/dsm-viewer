@@ -11,6 +11,8 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from dsm_viewer.web.routes.utils import find_tasks_csv
+
 router = APIRouter(prefix="/api/chart", tags=["charts"])
 
 # These will be set by the app factory
@@ -25,32 +27,6 @@ def configure(input_dir: Path) -> None:
     """
     global _input_dir
     _input_dir = input_dir
-
-
-def _find_tasks_csv(execution_path: Path) -> Path | None:
-    """Find the tasks CSV file for an execution."""
-    if _input_dir is None:
-        return None
-
-    base_path = _input_dir.parent / execution_path
-    if not base_path.exists():
-        base_path = _input_dir / execution_path
-
-    if not base_path.exists():
-        return None
-
-    # Look for the 03_tasks_input.csv file
-    tasks_csv = base_path / "03_tasks_input.csv"
-    if tasks_csv.exists():
-        return tasks_csv
-
-    # Try other naming conventions
-    for pattern in ["*tasks*.csv", "*input*.csv"]:
-        matches = list(base_path.glob(pattern))
-        if matches:
-            return matches[0]
-
-    return None
 
 
 def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
@@ -120,7 +96,7 @@ async def chart_gantt(
     from ..charts.gantt import generate_gantt_json
 
     execution_path = Path(execution)
-    tasks_csv = _find_tasks_csv(execution_path)
+    tasks_csv = find_tasks_csv(execution_path, _input_dir)
 
     if not tasks_csv:
         return {"error": "No tasks CSV file found for this execution"}
