@@ -20,7 +20,7 @@ let costSlotComparisonChart = null;
 /**
  * Load cost analysis data from API and render all charts
  * @param {string} execution - The execution path identifier
- * @param {string|null} slot - Optional slot filter
+ * @param {string|null} slot - Optional slot filter for KPIs (not for comparison chart)
  * @param {number|null} discount - Optional discount percentage
  */
 function loadCostCharts(execution, slot = null, discount = null) {
@@ -28,9 +28,8 @@ function loadCostCharts(execution, slot = null, discount = null) {
     costCurrentSlot = slot;
     costCurrentDiscount = discount;
 
-    const url = slot
-        ? `/api/chart/cost-analysis/${execution}?slot=${slot}`
-        : `/api/chart/cost-analysis/${execution}`;
+    // Always fetch all slots for comparison chart
+    const url = `/api/chart/cost-analysis/${execution}`;
 
     console.log('Fetching cost data from:', url);
 
@@ -46,8 +45,8 @@ function loadCostCharts(execution, slot = null, discount = null) {
                 return;
             }
             costChartData = data;
-            renderAllCostCharts(data, discount);
-            renderCostKPICards(data, discount);
+            renderAllCostCharts(data, slot, discount);
+            renderCostKPICards(data, slot, discount);
         })
         .catch(error => {
             console.error('Cost chart error:', error);
@@ -79,10 +78,13 @@ function showCostError(message) {
 /**
  * Render all cost charts
  * @param {Object} data - Cost analysis data from API
+ * @param {string|null} selectedSlot - Selected slot key for detail charts
  * @param {number|null} discount - Selected discount percentage
  */
-function renderAllCostCharts(data, discount) {
-    const slotKey = Object.keys(data.slots)[0];
+function renderAllCostCharts(data, selectedSlot, discount) {
+    // Use selected slot or first available for detail charts
+    const slotKeys = Object.keys(data.slots);
+    const slotKey = selectedSlot && data.slots[selectedSlot] ? selectedSlot : slotKeys[0];
     const slotData = data.slots[slotKey];
 
     if (slotData) {
@@ -94,8 +96,9 @@ function renderAllCostCharts(data, discount) {
         renderMarginAnalysis(data.margin_curve, discount);
     }
 
-    if (Object.keys(data.slots).length > 1) {
-        renderSlotComparison(data.slots);
+    // Always render slot comparison when we have 2+ slots
+    if (slotKeys.length >= 2) {
+        renderSlotComparison(data.slots, slotKey);
     }
 }
 
@@ -429,8 +432,9 @@ function renderCostWaterfall(slotData) {
 /**
  * Render slot comparison chart
  * @param {Object} slots - All slots data
+ * @param {string|null} selectedSlot - Currently selected slot to highlight
  */
-function renderSlotComparison(slots) {
+function renderSlotComparison(slots, selectedSlot = null) {
     const container = document.getElementById('slot-comparison-chart');
     if (!container || typeof echarts === 'undefined') return;
 
@@ -439,15 +443,50 @@ function renderSlotComparison(slots) {
 
     const slotKeys = Object.keys(slots).sort((a, b) => parseInt(a) - parseInt(b));
     const categories = slotKeys.map(k => `Slot ${k}`);
-    const p50Data = slotKeys.map(k => slots[k].cost.p50);
-    const p85Data = slotKeys.map(k => slots[k].cost.p85);
+
+    // Create data with highlighting for selected slot
+    const p50Data = slotKeys.map(k => ({
+        value: slots[k].cost.p50,
+        itemStyle: {
+            color: k === selectedSlot ? '#16a34a' : '#22c55e',
+            borderColor: k === selectedSlot ? '#14532d' : 'transparent',
+            borderWidth: k === selectedSlot ? 2 : 0
+        }
+    }));
+    const p85Data = slotKeys.map(k => ({
+        value: slots[k].cost.p85,
+        itemStyle: {
+            color: k === selectedSlot ? '#d97706' : '#f59e0b',
+            borderColor: k === selectedSlot ? '#78350f' : 'transparent',
+            borderWidth: k === selectedSlot ? 2 : 0
+        }
+    }));
 
     const option = {
         tooltip: {
             trigger: 'axis',
             backgroundColor: 'rgba(255, 255, 255, 0.98)',
             borderColor: '#e5e7eb',
-            textStyle: { color: '#374151' }
+            textStyle: { color: '#374151' },
+            formatter: function(params) {
+                const slotNum = params[0].axisValue.replace('Slot ', '');
+                const isSelected = slotNum === selectedSlot;
+                const p50 = params[0]?.value || 0;
+                const p85 = params[1]?.value || 0;
+                return `<div class="p-1">
+                    <div class="font-medium text-ink-800">${params[0].axisValue}${isSelected ? ' (Selected)' : ''}</div>
+                    <div class="space-y-1 text-sm mt-1">
+                        <div class="flex justify-between gap-4">
+                            <span style="color:#22c55e">●</span> P50 Cost:
+                            <span class="font-mono">$${(p50/1000).toFixed(1)}k</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span style="color:#f59e0b">●</span> P85 Cost:
+                            <span class="font-mono">$${(p85/1000).toFixed(1)}k</span>
+                        </div>
+                    </div>
+                </div>`;
+            }
         },
         legend: {
             data: ['P50 Cost', 'P85 Cost'],
@@ -465,7 +504,19 @@ function renderSlotComparison(slots) {
             type: 'category',
             data: categories,
             axisLine: { lineStyle: { color: '#e5e7eb' } },
-            axisLabel: { color: '#374151' }
+            axisLabel: {
+                color: '#374151',
+                formatter: function(value) {
+                    const slotNum = value.replace('Slot ', '');
+                    return slotNum === selectedSlot ? `{selected|${value}}` : value;
+                },
+                rich: {
+                    selected: {
+                        fontWeight: 'bold',
+                        color: '#1f2937'
+                    }
+                }
+            }
         },
         yAxis: {
             type: 'value',
@@ -481,14 +532,12 @@ function renderSlotComparison(slots) {
             {
                 name: 'P50 Cost',
                 type: 'bar',
-                data: p50Data,
-                itemStyle: { color: '#22c55e' }
+                data: p50Data
             },
             {
                 name: 'P85 Cost',
                 type: 'bar',
-                data: p85Data,
-                itemStyle: { color: '#f59e0b' }
+                data: p85Data
             }
         ]
     };
@@ -500,13 +549,16 @@ function renderSlotComparison(slots) {
 /**
  * Render KPI cards with business explanations
  * @param {Object} data - Cost analysis data
+ * @param {string|null} selectedSlot - Selected slot for KPIs
  * @param {number|null} discount - Selected discount
  */
-function renderCostKPICards(data, discount) {
+function renderCostKPICards(data, selectedSlot, discount) {
     const container = document.getElementById('cost-kpi-cards');
     if (!container) return;
 
-    const slotKey = Object.keys(data.slots)[0];
+    // Use selected slot or first available
+    const slotKeys = Object.keys(data.slots);
+    const slotKey = selectedSlot && data.slots[selectedSlot] ? selectedSlot : slotKeys[0];
     const slotData = data.slots[slotKey];
 
     if (!slotData) {
