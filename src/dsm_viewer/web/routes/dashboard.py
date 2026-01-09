@@ -24,32 +24,32 @@ from .utils import (
 if TYPE_CHECKING:
     from fastapi.templating import Jinja2Templates
 
-    from ..services import OutputScanner
+    from ..services import InputScanner
 
 router = APIRouter(prefix="/htmx/dashboard", tags=["dashboard"])
 
 # These will be set by the app factory
 _templates: Jinja2Templates | None = None
-_scanner: OutputScanner | None = None
-_output_dir: Path | None = None
+_scanner: InputScanner | None = None
+_input_dir: Path | None = None
 
 
 def configure(
     templates: Jinja2Templates,
-    scanner: OutputScanner,
-    output_dir: Path,
+    scanner: InputScanner,
+    input_dir: Path,
 ) -> None:
     """Configure the dashboard router with dependencies.
 
     Args:
         templates: Jinja2 templates instance.
         scanner: Output scanner service.
-        output_dir: Base output directory.
+        input_dir: Base input directory.
     """
-    global _templates, _scanner, _output_dir
+    global _templates, _scanner, _input_dir
     _templates = templates
     _scanner = scanner
-    _output_dir = output_dir
+    _input_dir = input_dir
 
 
 @router.get("/{execution:path}/nav", response_class=HTMLResponse)
@@ -72,11 +72,11 @@ async def dashboard_overview(
     request: Request, execution: str, slot: str | None = None, discount: str | None = None
 ) -> HTMLResponse:
     """Render the overview dashboard with summary cards."""
-    if _templates is None or _output_dir is None:
+    if _templates is None or _input_dir is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
-    data = prepare_overview_data(execution_path, _output_dir, slot, discount)
+    data = prepare_overview_data(execution_path, _input_dir, slot, discount)
 
     return _templates.TemplateResponse(
         "partials/overview.html",
@@ -87,19 +87,19 @@ async def dashboard_overview(
 @router.get("/{execution:path}/timeline", response_class=HTMLResponse)
 async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
     """Render the Timeline tab - Combined DSM matrix and Gantt chart views."""
-    if _templates is None or _output_dir is None:
+    if _templates is None or _input_dir is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
 
     # === Gantt Data ===
-    tasks_csv = find_tasks_csv(execution_path, _output_dir)
+    tasks_csv = find_tasks_csv(execution_path, _input_dir)
 
     # === DSM Data ===
     # Find the base path for this execution
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     # Find all DSM HTML files
     dsm_views: list[dict[str, str]] = []
@@ -160,7 +160,7 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
                 pass
 
     # Load task execution sequence
-    task_sequence = load_task_sequence(execution_path, _output_dir)
+    task_sequence = load_task_sequence(execution_path, _input_dir)
 
     return _templates.TemplateResponse(
         "partials/timeline.html",
@@ -183,7 +183,7 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
 async def get_discount_tiers(execution: str, slot: str | None = None) -> dict[str, list[int]]:
     """Return available discount tiers for an execution."""
     execution_path = Path(execution)
-    discount_data = load_discount_viability(execution_path, _output_dir, slot)
+    discount_data = load_discount_viability(execution_path, _input_dir, slot)
     tiers = sorted({int(d["discount_pct"]) for d in discount_data if "discount_pct" in d})
     return {"discounts": tiers}
 
@@ -197,7 +197,7 @@ async def dashboard_costs(
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _output_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
 
     # Filter cost data by slot if specified
     filtered_cost_data = None
@@ -205,7 +205,7 @@ async def dashboard_costs(
         filtered_cost_data = {slot: cost_data[slot]} if slot and slot in cost_data else cost_data
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, _output_dir, slot)
+    discount_data = load_discount_viability(execution_path, _input_dir, slot)
 
     # Get selected discount data (default to 0% if not specified)
     selected_discount = int(discount) if discount else 0
@@ -215,7 +215,7 @@ async def dashboard_costs(
     )
 
     # Find pre-generated HTML visualizations (filtered by slot)
-    html_viz = find_html_visualizations(execution_path, _output_dir, slot)
+    html_viz = find_html_visualizations(execution_path, _input_dir, slot)
 
     return _templates.TemplateResponse(
         "partials/costs.html",
@@ -246,7 +246,7 @@ async def dashboard_pricing(
     execution_path = Path(execution)
 
     # Load discount viability data for discount context
-    discount_data = load_discount_viability(execution_path, _output_dir, slot)
+    discount_data = load_discount_viability(execution_path, _input_dir, slot)
     selected_discount = int(discount) if discount else 0
     selected_discount_data = next(
         (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),
@@ -255,10 +255,10 @@ async def dashboard_pricing(
 
     # Collect pricing data from all slots or specific slot
     pricing_slots: dict[str, Any] = {}
-    base_path = _output_dir.parent / execution_path if _output_dir else execution_path
+    base_path = _input_dir.parent / execution_path if _input_dir else execution_path
 
-    if _output_dir and not base_path.exists():
-        base_path = _output_dir / execution_path
+    if _input_dir and not base_path.exists():
+        base_path = _input_dir / execution_path
 
     if base_path.exists():
         if slot:
@@ -314,13 +314,13 @@ async def dashboard_sidebar(
     discount: str | None = None,
 ) -> HTMLResponse:
     """Render sidebar with current config values and parameter controls."""
-    if _templates is None or _output_dir is None:
+    if _templates is None or _input_dir is None:
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
 
     # Load cost analysis data
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _output_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
 
     # Get slot list
     slots = list(cost_data.keys()) if cost_data else []
@@ -351,7 +351,7 @@ async def dashboard_sidebar(
                     config[key] = {**default_config[key], **slot_data[key]}
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, _output_dir, slot)
+    discount_data = load_discount_viability(execution_path, _input_dir, slot)
     discounts = sorted({int(d["discount_pct"]) for d in discount_data if "discount_pct" in d})
     current_discount = int(discount) if discount else (discounts[0] if discounts else 0)
 
@@ -410,7 +410,7 @@ async def dashboard_scenarios(
         raise HTTPException(status_code=500, detail="Dashboard not configured")
 
     execution_path = Path(execution)
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _output_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
 
     # Extract current parameters from cost data
     current_params = {

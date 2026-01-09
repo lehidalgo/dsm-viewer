@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 def prepare_overview_data(
     execution_path: Path,
-    output_dir: Path,
+    input_dir: Path,
     slot: str | None = None,
     discount: str | None = None,
 ) -> dict[str, Any]:
@@ -33,7 +33,7 @@ def prepare_overview_data(
 
     Args:
         execution_path: Path to execution directory.
-        output_dir: Base output directory.
+        input_dir: Base input directory.
         slot: Optional slot filter.
         discount: Optional discount percentage.
 
@@ -41,16 +41,16 @@ def prepare_overview_data(
         Dictionary with all overview template data.
     """
     # Load execution report for project metadata
-    execution_report = load_execution_report(execution_path, output_dir)
+    execution_report = load_execution_report(execution_path, input_dir)
 
     # Load cost analysis data
-    cost_data = load_json_file(execution_path, "cost_analysis.json", output_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
     # Load pricing data for selected slot or first available
-    pricing_data = _load_pricing_data(execution_path, output_dir, slot)
+    pricing_data = _load_pricing_data(execution_path, input_dir, slot)
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, output_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
     selected_discount = int(discount) if discount else 0
     selected_discount_data = next(
         (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),
@@ -58,25 +58,25 @@ def prepare_overview_data(
     )
 
     # Load scope counts from CSV files
-    csv_counts = load_csv_counts(execution_path, output_dir)
+    csv_counts = load_csv_counts(execution_path, input_dir)
 
     # Load sub-projects summary
-    projects_summary = load_projects_summary(execution_path, output_dir)
+    projects_summary = load_projects_summary(execution_path, input_dir)
 
     # Load features grouped by project
-    features_by_project = load_features_by_project(execution_path, output_dir)
+    features_by_project = load_features_by_project(execution_path, input_dir)
 
     # Calculate PERT totals from tasks
-    pert_totals = calculate_pert_totals(execution_path, output_dir)
+    pert_totals = calculate_pert_totals(execution_path, input_dir)
 
     # Build summary metrics
     summary = _build_summary_metrics(cost_data, slot, selected_discount, selected_discount_data)
 
     # Find simulation files (filtered by slot if specified)
-    simulation_data = find_simulation_files(execution_path, output_dir, slot)
+    simulation_data = find_simulation_files(execution_path, input_dir, slot)
 
     # Load DSM analysis stats
-    dsm_stats = _load_dsm_stats(execution_path, output_dir, summary)
+    dsm_stats = _load_dsm_stats(execution_path, input_dir, summary)
 
     # Extract project info from execution report
     project_info, validation_status = _extract_report_data(
@@ -86,7 +86,7 @@ def prepare_overview_data(
     # Try to load cross-methodology data from unified ingestion module
     # Use execution path name as the project identifier
     project_name = execution_path.name if execution_path.name else None
-    cross_data = prepare_cross_methodology_data(output_dir, project_name)
+    cross_data = prepare_cross_methodology_data(input_dir, project_name)
 
     return {
         "summary": summary,
@@ -109,7 +109,7 @@ def prepare_overview_data(
 
 
 def _load_pricing_data(
-    execution_path: Path, output_dir: Path, slot: str | None
+    execution_path: Path, input_dir: Path, slot: str | None
 ) -> dict[str, Any] | None:
     """Load pricing data for selected slot or first available."""
     pricing_data = None
@@ -117,14 +117,14 @@ def _load_pricing_data(
         pricing_data = load_json_file(
             execution_path / f"pricing_{slot}",
             "pricing_analysis.json",
-            output_dir,
+            input_dir,
         )
     if not pricing_data:
         for slot_dir in ["pricing_1", "pricing_0", ""]:
             pricing_data = load_json_file(
                 execution_path / slot_dir if slot_dir else execution_path,
                 "pricing_analysis.json",
-                output_dir,
+                input_dir,
             )
             if pricing_data:
                 break
@@ -174,10 +174,10 @@ def _build_summary_metrics(
 
 
 def _load_dsm_stats(
-    execution_path: Path, output_dir: Path, summary: dict[str, Any]
+    execution_path: Path, input_dir: Path, summary: dict[str, Any]
 ) -> dict[str, Any]:
     """Load DSM analysis statistics."""
-    dsm_relations = load_json_file(execution_path, "dsm_relations_clusters.json", output_dir)
+    dsm_relations = load_json_file(execution_path, "dsm_relations_clusters.json", input_dir)
     dsm_stats: dict[str, Any] = {}
 
     if dsm_relations:
@@ -281,13 +281,13 @@ def _extract_report_data(
 
 
 def prepare_cross_methodology_data(
-    output_dir: Path,
+    input_dir: Path,
     project_name: str | None = None,
 ) -> dict[str, Any]:
     """Prepare cross-methodology metrics using the unified ingestion module.
 
     Args:
-        output_dir: Base output directory containing projects.
+        input_dir: Base input directory containing projects.
         project_name: Optional project name to load. If None, tries to auto-detect.
 
     Returns:
@@ -300,7 +300,7 @@ def prepare_cross_methodology_data(
         return {"available": False, "error": "Ingestion module not available"}
 
     try:
-        loader = ProjectLoader(output_dir)
+        loader = ProjectLoader(input_dir)
         projects = loader.list_projects()
 
         if not projects:
@@ -397,11 +397,11 @@ def prepare_cross_methodology_data(
         return {"available": False, "error": str(e)}
 
 
-def get_available_projects(output_dir: Path) -> list[dict[str, Any]]:
+def get_available_projects(input_dir: Path) -> list[dict[str, Any]]:
     """Get list of available projects with their data availability status.
 
     Args:
-        output_dir: Base output directory containing projects.
+        input_dir: Base input directory containing projects.
 
     Returns:
         List of project summaries with data availability flags.
@@ -412,7 +412,7 @@ def get_available_projects(output_dir: Path) -> list[dict[str, Any]]:
         return []
 
     try:
-        loader = ProjectLoader(output_dir)
+        loader = ProjectLoader(input_dir)
         projects = loader.list_projects()
         return [
             {

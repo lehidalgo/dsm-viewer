@@ -209,14 +209,14 @@
             executions.forEach(exec => {
                 const timestamp = exec.timestamp ? new Date(exec.timestamp).toLocaleString() : exec.name;
                 const option = document.createElement('option');
-                option.value = `output/${projectName}/${exec.name}`;
+                option.value = `input/${projectName}/${exec.name}`;
                 option.textContent = `${timestamp} (${exec.file_count} files)`;
                 executionSelect.appendChild(option);
             });
             executionSelect.disabled = false;
 
             if (executions.length > 0) {
-                executionSelect.value = `output/${projectName}/${executions[0].name}`;
+                executionSelect.value = `input/${projectName}/${executions[0].name}`;
                 onExecutionChange(executionSelect.value);
             }
         } catch (error) {

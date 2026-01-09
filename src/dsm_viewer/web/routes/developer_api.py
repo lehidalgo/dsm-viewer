@@ -26,17 +26,17 @@ from dsm_viewer.schemas.developer import (
 router = APIRouter(prefix="/api/developer", tags=["developer"])
 
 # Module-level storage for session config
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 
 
-def configure(output_dir: Path) -> None:
+def configure(input_dir: Path) -> None:
     """Configure the developer API router.
 
     Args:
-        output_dir: Base output directory.
+        input_dir: Base input directory.
     """
-    global _output_dir
-    _output_dir = output_dir
+    global _input_dir
+    _input_dir = input_dir
 
 
 class TeamCompositionRequest(BaseModel):

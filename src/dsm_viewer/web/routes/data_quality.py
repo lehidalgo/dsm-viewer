@@ -20,32 +20,32 @@ from dsm_viewer.validation import (
 router = APIRouter(prefix="/api/quality", tags=["data-quality"])
 
 # Will be set by app factory
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 _templates: Any = None
 
 
-def configure(output_dir: Path, templates: Any | None = None) -> None:
+def configure(input_dir: Path, templates: Any | None = None) -> None:
     """Configure the data quality router with dependencies.
 
     Args:
-        output_dir: Base output directory.
+        input_dir: Base input directory.
         templates: Jinja2 templates instance (optional).
     """
-    global _output_dir, _templates
-    _output_dir = output_dir
+    global _input_dir, _templates
+    _input_dir = input_dir
     _templates = templates
 
 
 def _resolve_execution_path(execution_path: Path) -> Path | None:
     """Resolve execution path to actual directory."""
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if base_path.exists():
         return base_path
 
-    base_path = _output_dir / execution_path
+    base_path = _input_dir / execution_path
     if base_path.exists():
         return base_path
 
@@ -64,7 +64,7 @@ async def validate_execution(
     Returns:
         DataQualitySummary as JSON.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Data quality API not configured")
 
     execution_path = Path(execution)
@@ -91,7 +91,7 @@ async def validate_tasks(
     Returns:
         ValidationResult as JSON.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Data quality API not configured")
 
     execution_path = Path(execution)
@@ -132,7 +132,7 @@ async def quality_summary(
     Returns:
         Brief summary with score and counts.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Data quality API not configured")
 
     execution_path = Path(execution)
@@ -177,7 +177,7 @@ async def quality_panel(
     Returns:
         HTML content for the quality panel.
     """
-    if _templates is None or _output_dir is None:
+    if _templates is None or _input_dir is None:
         raise HTTPException(status_code=500, detail="Data quality panel not configured")
 
     execution_path = Path(execution)

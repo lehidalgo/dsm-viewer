@@ -14,6 +14,8 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from dsm_viewer.ingestion.structure_validator import validate_structure
+
 from .routes import (
     aggregation_router,
     chart_router,
@@ -38,7 +40,7 @@ from .routes.risk_api import configure as configure_risk
 from .routes.scope_api import configure as configure_scope
 from .routes.team_api import configure as configure_team
 from .routes.whatif import configure as configure_whatif
-from .services import OutputScanner
+from .services import InputScanner
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -67,13 +69,13 @@ def _load_costing_config() -> CostingConfig:
     return CostingConfig()
 
 
-def _run_analysis_if_needed(output_dir: Path, costing_config: CostingConfig) -> int:
+def _run_analysis_if_needed(input_dir: Path, costing_config: CostingConfig) -> int:
     """Run cost analysis for executions with simulation data but no cost analysis.
 
     This runs synchronously at startup to ensure data is ready when the dashboard loads.
 
     Args:
-        output_dir: Root output directory to scan.
+        input_dir: Root input directory to scan.
         costing_config: Configuration for cost analysis.
 
     Returns:
@@ -81,12 +83,12 @@ def _run_analysis_if_needed(output_dir: Path, costing_config: CostingConfig) -> 
     """
     from dsm_viewer.cli import execute_cost_analysis
 
-    scanner = OutputScanner(output_dir)
+    scanner = InputScanner(input_dir)
     analyzed = 0
 
     for project in scanner.list_projects():
         for execution in scanner.list_executions(project.name):
-            exec_path = output_dir / execution.path
+            exec_path = input_dir / execution.path
             cost_file = exec_path / "cost_analysis.json"
             sim_files = list(exec_path.glob("simulation_results*.csv"))
 
@@ -101,27 +103,57 @@ def _run_analysis_if_needed(output_dir: Path, costing_config: CostingConfig) -> 
     return analyzed
 
 
-def create_app(output_dir: Path | None = None) -> FastAPI:
+def create_app(input_dir: Path | None = None) -> FastAPI:
     """Create and configure the FastAPI application.
 
     Args:
-        output_dir: Path to the output directory. Reads from DSM_OUTPUT_DIR
-                   environment variable if not provided. Defaults to ./output.
+        input_dir: Path to the input directory. Reads from DSM_INPUT_DIR
+                   environment variable if not provided. Defaults to ./input.
 
     Returns:
         Configured FastAPI application.
     """
-    if output_dir is None:
+    if input_dir is None:
         # Read from environment variable (set by CLI)
-        env_path = os.environ.get("DSM_OUTPUT_DIR")
-        output_dir = Path(env_path) if env_path else Path("output")
+        env_path = os.environ.get("DSM_INPUT_DIR")
+        input_dir = Path(env_path) if env_path else Path("input")
 
-    output_dir = Path(output_dir).resolve()
+    input_dir = Path(input_dir).resolve()
+
+    # Validate input directory structure at startup (fail-fast)
+    if input_dir.exists():
+        validation_result = validate_structure(input_dir)
+        logger.info("\n%s", validation_result.format_report())
+
+        if validation_result.errors:
+            for error in validation_result.errors:
+                logger.error("Validation error: %s - %s", error.path.name, error.message)
+            raise SystemExit(
+                "\n[ERROR] Input data validation failed. Fix the errors above and restart.\n"
+                "See README.md for the expected directory structure."
+            )
+
+        if validation_result.warnings:
+            for warning in validation_result.warnings:
+                logger.warning("Validation warning: %s - %s", warning.path.name, warning.message)
+
+        if not validation_result.projects:
+            raise SystemExit(
+                "\n[ERROR] No valid projects found in input directory.\n"
+                f"Path: {input_dir}\n"
+                "Each project must contain timestamped folders with '_dsm_' or '_dacu_' in the name.\n"
+                "Example: input/my-project/20260106_181207_dsm_description/"
+            )
+    else:
+        raise SystemExit(
+            f"\n[ERROR] Input directory does not exist: {input_dir}\n"
+            "Create the directory and add project data, or update data_source.local_path in config."
+        )
 
     # Run cost analysis for any execution with simulation data but no cost analysis
-    if output_dir.exists():
+    if input_dir.exists():
         costing_config = _load_costing_config()
-        analyzed = _run_analysis_if_needed(output_dir, costing_config)
+        analyzed = _run_analysis_if_needed(input_dir, costing_config)
         if analyzed:
             logger.info("Completed cost analysis for %d execution(s) at startup", analyzed)
 
@@ -132,7 +164,7 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     )
 
     # Initialize services
-    scanner = OutputScanner(output_dir)
+    scanner = InputScanner(input_dir)
 
     # Setup templates
     templates_dir = Path(__file__).parent / "templates"
@@ -143,21 +175,21 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     if static_dir.exists():
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
-    # Mount output directory for serving visualization files
-    if output_dir.exists():
-        app.mount("/output", StaticFiles(directory=str(output_dir)), name="output")
+    # Mount input directory for serving visualization files
+    if input_dir.exists():
+        app.mount("/input", StaticFiles(directory=str(input_dir)), name="input")
 
     # Configure and include routes
-    configure_dashboard(templates, scanner, output_dir)
-    configure_chart_api(output_dir)
-    configure_whatif(output_dir)
-    configure_data_quality(output_dir, templates)
-    configure_developer(output_dir)
-    configure_aggregation(output_dir)
-    configure_project_api(output_dir, templates)
-    configure_scope(output_dir)
-    configure_risk(output_dir)
-    configure_team(output_dir)
+    configure_dashboard(templates, scanner, input_dir)
+    configure_chart_api(input_dir)
+    configure_whatif(input_dir)
+    configure_data_quality(input_dir, templates)
+    configure_developer(input_dir)
+    configure_aggregation(input_dir)
+    configure_project_api(input_dir, templates)
+    configure_scope(input_dir)
+    configure_risk(input_dir)
+    configure_team(input_dir)
     app.include_router(dashboard_router)
     app.include_router(chart_router)
     app.include_router(whatif_router)
@@ -180,7 +212,7 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
             {
                 "request": request,
                 "projects": projects,
-                "output_dir": output_dir,
+                "input_dir": input_dir,
             },
         )
 
@@ -236,22 +268,22 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     @app.get("/view/{path:path}")
     async def view_file(path: str) -> FileResponse:
         """Serve a visualization file."""
-        # Resolve relative to output_dir parent (project root)
-        file_path = output_dir.parent / path
+        # Resolve relative to input_dir parent (project root)
+        file_path = input_dir.parent / path
 
         if not file_path.exists():
-            # Try relative to output_dir directly
-            file_path = output_dir / path
+            # Try relative to input_dir directly
+            file_path = input_dir / path
 
         if not file_path.exists():
             raise HTTPException(status_code=404, detail=f"File not found: {path}")
 
         # Security check: ensure path is within allowed directories
         try:
-            file_path.resolve().relative_to(output_dir.resolve())
+            file_path.resolve().relative_to(input_dir.resolve())
         except ValueError:
             try:
-                file_path.resolve().relative_to(output_dir.parent.resolve())
+                file_path.resolve().relative_to(input_dir.parent.resolve())
             except ValueError as exc:
                 raise HTTPException(status_code=403, detail="Access denied") from exc
 
@@ -264,9 +296,9 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     @app.get("/render/csv/{path:path}", response_class=HTMLResponse)
     async def render_csv(path: str) -> HTMLResponse:
         """Render a CSV file as an HTML table."""
-        file_path = output_dir.parent / path
+        file_path = input_dir.parent / path
         if not file_path.exists():
-            file_path = output_dir / path
+            file_path = input_dir / path
         if not file_path.exists():
             raise HTTPException(status_code=404, detail=f"File not found: {path}")
 
@@ -324,9 +356,9 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     @app.get("/render/json/{path:path}", response_class=HTMLResponse)
     async def render_json(path: str) -> HTMLResponse:
         """Render a JSON file with syntax highlighting."""
-        file_path = output_dir.parent / path
+        file_path = input_dir.parent / path
         if not file_path.exists():
-            file_path = output_dir / path
+            file_path = input_dir / path
         if not file_path.exists():
             raise HTTPException(status_code=404, detail=f"File not found: {path}")
 
@@ -373,9 +405,9 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     @app.get("/render/md/{path:path}", response_class=HTMLResponse)
     async def render_markdown(path: str) -> HTMLResponse:
         """Render a Markdown file as HTML."""
-        file_path = output_dir.parent / path
+        file_path = input_dir.parent / path
         if not file_path.exists():
-            file_path = output_dir / path
+            file_path = input_dir / path
         if not file_path.exists():
             raise HTTPException(status_code=404, detail=f"File not found: {path}")
 
@@ -462,8 +494,8 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
 
         # Try different path resolutions
         paths_to_try = [
-            output_dir.parent / execution_path / "cost_analysis.json",
-            output_dir / execution_path / "cost_analysis.json",
+            input_dir.parent / execution_path / "cost_analysis.json",
+            input_dir / execution_path / "cost_analysis.json",
         ]
 
         slots: list[str] = []

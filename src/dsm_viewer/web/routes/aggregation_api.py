@@ -22,28 +22,28 @@ from dsm_viewer.aggregation import (
 router = APIRouter(prefix="/api/aggregation", tags=["aggregation"])
 
 # Module-level storage
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 
 
-def configure(output_dir: Path) -> None:
+def configure(input_dir: Path) -> None:
     """Configure the aggregation API router.
 
     Args:
-        output_dir: Base output directory.
+        input_dir: Base input directory.
     """
-    global _output_dir
-    _output_dir = output_dir
+    global _input_dir
+    _input_dir = input_dir
 
 
 def _find_tasks_csv(execution_path: Path) -> Path | None:
     """Find the tasks CSV file in an execution directory."""
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
     # Try different path resolutions
     paths_to_try = [
-        _output_dir.parent / execution_path,
-        _output_dir / execution_path,
+        _input_dir.parent / execution_path,
+        _input_dir / execution_path,
     ]
 
     patterns = ["*tasks*.csv", "03_tasks*.csv"]
@@ -90,7 +90,7 @@ async def get_aggregation_summary(
     Returns:
         Complete aggregation results.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Aggregation API not configured")
 
     df = _load_tasks_dataframe(execution)
@@ -113,7 +113,7 @@ async def get_phases(
     Returns:
         Phase summaries.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Aggregation API not configured")
 
     df = _load_tasks_dataframe(execution)
@@ -141,7 +141,7 @@ async def get_features(
     Returns:
         Feature summaries.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Aggregation API not configured")
 
     df = _load_tasks_dataframe(execution)
@@ -170,7 +170,7 @@ async def get_stories(
     Returns:
         Story summaries.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Aggregation API not configured")
 
     df = _load_tasks_dataframe(execution)

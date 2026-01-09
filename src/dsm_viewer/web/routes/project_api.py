@@ -25,21 +25,21 @@ router = APIRouter(prefix="/api/projects", tags=["projects"])
 htmx_router = APIRouter(prefix="/htmx/projects", tags=["projects-htmx"])
 
 # These will be set by the app factory
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 _loader: ProjectLoader | None = None
 _templates: Any = None
 
 
-def configure(output_dir: Path, templates: Any) -> None:
+def configure(input_dir: Path, templates: Any) -> None:
     """Configure the project API with dependencies.
 
     Args:
-        output_dir: Base output directory containing projects.
+        input_dir: Base input directory containing projects.
         templates: Jinja2 templates instance.
     """
-    global _output_dir, _loader, _templates
-    _output_dir = output_dir
-    _loader = ProjectLoader(output_dir)
+    global _input_dir, _loader, _templates
+    _input_dir = input_dir
+    _loader = ProjectLoader(input_dir)
     _templates = templates
 
 

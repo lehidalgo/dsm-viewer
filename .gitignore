@@ -77,3 +77,4 @@ cache/
 # Distribution
 *.tar.gz
 *.zip
+input/

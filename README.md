@@ -49,7 +49,7 @@ uv sync
 You need project data in this structure:
 
 ```
-output/
+input/
 └── my-project/
     ├── DSM_Planning/          # Your scope definition
     │   ├── E5_Tasks.csv       # Required: tasks with estimates
@@ -72,7 +72,7 @@ Create `config/my-config.yaml`:
 ```yaml
 data_source:
   type: local
-  local_path: ./output
+  local_path: ./input
 
 server:
   host: 127.0.0.1
@@ -239,7 +239,7 @@ DSM Viewer expects projects organized with both DSM Planning and DACU data.
 ### Directory Structure
 
 ```
-output/
+input/
 ├── project-name/
 │   ├── DSM_Planning/           # Or timestamped folder (e.g., 20260106_181207_dsm_xxx)
 │   │   ├── E1_Personas.csv
@@ -506,7 +506,7 @@ Create a YAML configuration file (see `config/sample.yaml`):
 # Data source configuration
 data_source:
   type: local                    # "local" or "gdrive"
-  local_path: ./output           # Path to project output directory
+  local_path: ./input           # Path to project input directory
 
 # Web server settings
 server:
@@ -542,7 +542,7 @@ costing:
 ```yaml
 data_source:
   type: local
-  local_path: /path/to/output
+  local_path: /path/to/input
 ```
 
 #### Google Drive
@@ -778,7 +778,7 @@ refactor(costing): simplify calculation logic
 
 #### "No projects found"
 
-Ensure your output directory structure matches the expected format:
+Ensure your input directory structure matches the expected format:
 - Projects should be top-level directories
 - Each project needs either DSM Planning or DACU data (or both)
 - Check file naming matches expected patterns (E1_Personas.csv, etc.)

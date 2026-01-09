@@ -13,17 +13,17 @@ from typing import Any
 
 
 def load_json_file(
-    execution_path: Path, filename: str, output_dir: Path | None
+    execution_path: Path, filename: str, input_dir: Path | None
 ) -> dict[str, Any] | None:
     """Load a JSON file from the execution directory."""
-    if output_dir is None:
+    if input_dir is None:
         return None
 
     # Try different path resolutions
     paths_to_try = [
         execution_path / filename,
-        output_dir / execution_path / filename,
-        output_dir.parent / execution_path / filename,
+        input_dir / execution_path / filename,
+        input_dir.parent / execution_path / filename,
     ]
 
     for path in paths_to_try:
@@ -35,14 +35,14 @@ def load_json_file(
     return None
 
 
-def find_tasks_csv(execution_path: Path, output_dir: Path | None) -> Path | None:
+def find_tasks_csv(execution_path: Path, input_dir: Path | None) -> Path | None:
     """Find the tasks CSV file in the execution directory."""
-    if output_dir is None:
+    if input_dir is None:
         return None
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -57,14 +57,14 @@ def find_tasks_csv(execution_path: Path, output_dir: Path | None) -> Path | None
     return None
 
 
-def load_task_sequence(execution_path: Path, output_dir: Path | None) -> list[str]:
+def load_task_sequence(execution_path: Path, input_dir: Path | None) -> list[str]:
     """Load task execution sequence from torn matrix CSV."""
-    if output_dir is None:
+    if input_dir is None:
         return []
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return []
@@ -89,15 +89,15 @@ def load_task_sequence(execution_path: Path, output_dir: Path | None) -> list[st
 
 
 def find_simulation_files(
-    execution_path: Path, output_dir: Path | None, slot: str | None = None
+    execution_path: Path, input_dir: Path | None, slot: str | None = None
 ) -> dict[str, Any]:
     """Find simulation result files and plots, optionally filtered by slot."""
-    if output_dir is None:
+    if input_dir is None:
         return {}
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return {}
@@ -139,15 +139,15 @@ def find_simulation_files(
 
 
 def find_html_visualizations(
-    execution_path: Path, output_dir: Path | None, slot: str | None = None
+    execution_path: Path, input_dir: Path | None, slot: str | None = None
 ) -> dict[str, list[dict[str, str]]]:
     """Find pre-generated HTML visualization files, optionally filtered by slot."""
-    if output_dir is None:
+    if input_dir is None:
         return {}
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return {}
@@ -204,19 +204,19 @@ def find_html_visualizations(
     return visualizations
 
 
-def load_execution_report(execution_path: Path, output_dir: Path | None) -> dict[str, Any] | None:
+def load_execution_report(execution_path: Path, input_dir: Path | None) -> dict[str, Any] | None:
     """Load DACU execution report if available."""
-    return load_json_file(execution_path, "E8_1_execution_report.json", output_dir)
+    return load_json_file(execution_path, "E8_1_execution_report.json", input_dir)
 
 
-def load_csv_counts(execution_path: Path, output_dir: Path | None) -> dict[str, int]:
+def load_csv_counts(execution_path: Path, input_dir: Path | None) -> dict[str, int]:
     """Load counts from DACU CSV files."""
-    if output_dir is None:
+    if input_dir is None:
         return {}
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return {}
@@ -246,14 +246,14 @@ def load_csv_counts(execution_path: Path, output_dir: Path | None) -> dict[str, 
     return counts
 
 
-def load_projects_summary(execution_path: Path, output_dir: Path | None) -> list[dict[str, Any]]:
+def load_projects_summary(execution_path: Path, input_dir: Path | None) -> list[dict[str, Any]]:
     """Load project summary from E2_2_projects.csv."""
-    if output_dir is None:
+    if input_dir is None:
         return []
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     csv_path = base_path / "E2_2_projects.csv"
     if not csv_path.exists():
@@ -268,15 +268,15 @@ def load_projects_summary(execution_path: Path, output_dir: Path | None) -> list
 
 
 def load_features_by_project(
-    execution_path: Path, output_dir: Path | None
+    execution_path: Path, input_dir: Path | None
 ) -> dict[str, list[dict[str, Any]]]:
     """Load features grouped by project from E2_3_features.csv."""
-    if output_dir is None:
+    if input_dir is None:
         return {}
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     csv_path = base_path / "E2_3_features.csv"
     if not csv_path.exists():
@@ -296,14 +296,14 @@ def load_features_by_project(
         return {}
 
 
-def calculate_pert_totals(execution_path: Path, output_dir: Path | None) -> dict[str, float]:
+def calculate_pert_totals(execution_path: Path, input_dir: Path | None) -> dict[str, float]:
     """Calculate PERT totals from tasks CSV."""
-    if output_dir is None:
+    if input_dir is None:
         return {}
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     csv_path = base_path / "E3_4_tasks.csv"
     if not csv_path.exists():
@@ -349,15 +349,15 @@ def calculate_pert_totals(execution_path: Path, output_dir: Path | None) -> dict
 
 
 def load_discount_viability(
-    execution_path: Path, output_dir: Path | None, slot: str | None = None
+    execution_path: Path, input_dir: Path | None, slot: str | None = None
 ) -> list[dict]:
     """Load discount viability data from CSV."""
-    if output_dir is None:
+    if input_dir is None:
         return []
 
-    base_path = output_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = output_dir / execution_path
+        base_path = input_dir / execution_path
 
     csv_path = base_path / "discount_viability.csv"
     if not csv_path.exists():

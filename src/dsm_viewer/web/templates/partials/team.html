@@ -81,7 +81,9 @@
 <script>
 (function() {
     const execution = '{{ execution }}';
-    const projectName = execution.split('/').pop() || execution;
+    // Extract project name (second-to-last segment: input/PROJECT/execution)
+    const execParts = execution.split('/');
+    const projectName = execParts.length >= 2 ? execParts[execParts.length - 2] : execParts[0];
 
     // Initialize charts
     const workloadChart = echarts.init(document.getElementById('workload-chart'));

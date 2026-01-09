@@ -3,6 +3,9 @@
 Supports multiple data sources:
 - Local file system (default)
 - Google Drive (with ADC authentication)
+
+Note: "input" refers to the input data directory for the viewer
+(which may be output from upstream DSM/DACU analysis tools).
 """
 
 from __future__ import annotations
@@ -137,15 +140,15 @@ def get_display_name(filename: str) -> str:
     return name
 
 
-class OutputScanner:
-    """Scanner for DSM Planning output directories."""
+class InputScanner:
+    """Scanner for DSM Viewer input directories."""
 
     def __init__(self, base_dir: Path) -> None:
-        """Initialize scanner with base output directory."""
+        """Initialize scanner with base input directory."""
         self.base_dir = Path(base_dir)
 
     def list_projects(self) -> list[Project]:
-        """List all projects in the output directory."""
+        """List all projects in the input directory."""
         projects: list[Project] = []
 
         if not self.base_dir.exists():
@@ -173,12 +176,22 @@ class OutputScanner:
         return projects
 
     def list_executions(self, project: str) -> list[Execution]:
-        """List all executions for a project."""
+        """List executions for a project.
+
+        In the new structure, a project contains methodology folders (_dsm_ and _dacu_)
+        that should be treated as a single unified view, not separate executions.
+        Returns a single execution representing the combined project data.
+        """
         executions: list[Execution] = []
         project_dir = self.base_dir / project
 
         if not project_dir.exists():
             return executions
+
+        # Find methodology folders
+        dsm_folder = None
+        dacu_folder = None
+        latest_timestamp = None
 
         for item in sorted(project_dir.iterdir(), reverse=True):
             if not item.is_dir():
@@ -186,21 +199,48 @@ class OutputScanner:
             if item.name.startswith("."):
                 continue
 
-            timestamp = parse_execution_timestamp(item.name)
+            name_lower = item.name.lower()
 
-            # Try to get description from directory name or metadata
-            description = self._get_execution_description(item)
+            # Identify methodology folders
+            if "_dsm_" in name_lower and dsm_folder is None:
+                dsm_folder = item
+                ts = parse_execution_timestamp(item.name)
+                if ts and (latest_timestamp is None or ts > latest_timestamp):
+                    latest_timestamp = ts
+            elif "_dacu_" in name_lower and dacu_folder is None:
+                dacu_folder = item
+                ts = parse_execution_timestamp(item.name)
+                if ts and (latest_timestamp is None or ts > latest_timestamp):
+                    latest_timestamp = ts
 
-            # Count HTML files
-            html_files = list(item.rglob("*.html"))
+        # If we found any methodology folders, create a single unified execution
+        if dsm_folder or dacu_folder:
+            # Count files across both methodology folders
+            total_files = 0
+            if dsm_folder:
+                total_files += len(list(dsm_folder.rglob("*.html")))
+                total_files += len(list(dsm_folder.rglob("*.csv")))
+                total_files += len(list(dsm_folder.rglob("*.json")))
+            if dacu_folder:
+                total_files += len(list(dacu_folder.rglob("*.html")))
+                total_files += len(list(dacu_folder.rglob("*.csv")))
+                total_files += len(list(dacu_folder.rglob("*.json")))
+
+            # Build description
+            parts = []
+            if dsm_folder:
+                parts.append("DSM")
+            if dacu_folder:
+                parts.append("DACU")
+            description = " + ".join(parts) + " data"
 
             executions.append(
                 Execution(
-                    name=item.name,
-                    path=item,
-                    timestamp=timestamp,
+                    name="",  # Empty for unified methodology (URL suffix)
+                    path=project_dir,  # Point to project directory
+                    timestamp=latest_timestamp,
                     description=description,
-                    file_count=len(html_files),
+                    file_count=total_files,
                 )
             )
 
@@ -326,8 +366,8 @@ class GDriveFile(BaseModel):
     mime_type: str | None = None
 
 
-class GDriveOutputScanner:
-    """Scanner for DSM results stored in Google Drive.
+class GDriveInputScanner:
+    """Scanner for DSM Viewer input data stored in Google Drive.
 
     Uses ADC (Application Default Credentials) for authentication.
     Run `gcloud auth application-default login` to authenticate.
@@ -479,7 +519,7 @@ def create_scanner(
     local_path: Path | None = None,
     gdrive_client: GoogleDriveClient | None = None,
     gdrive_folder_id: str | None = None,
-) -> OutputScanner | GDriveOutputScanner:
+) -> InputScanner | GDriveInputScanner:
     """Factory function to create the appropriate scanner.
 
     Args:
@@ -489,13 +529,13 @@ def create_scanner(
         gdrive_folder_id: Root folder ID for Google Drive
 
     Returns:
-        OutputScanner for local or GDriveOutputScanner for Google Drive
+        InputScanner for local or GDriveInputScanner for Google Drive
     """
     if source_type == "gdrive":
         if gdrive_client is None or gdrive_folder_id is None:
             raise ValueError("gdrive_client and gdrive_folder_id required for Google Drive")
-        return GDriveOutputScanner(gdrive_client, gdrive_folder_id)
+        return GDriveInputScanner(gdrive_client, gdrive_folder_id)
     else:
         if local_path is None:
-            local_path = Path("./output")
-        return OutputScanner(local_path)
+            local_path = Path("./input")
+        return InputScanner(local_path)

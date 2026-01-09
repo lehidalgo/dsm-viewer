@@ -14,27 +14,27 @@ from fastapi import APIRouter
 router = APIRouter(prefix="/api/chart", tags=["charts"])
 
 # These will be set by the app factory
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 
 
-def configure(output_dir: Path) -> None:
+def configure(input_dir: Path) -> None:
     """Configure the chart API router with dependencies.
 
     Args:
-        output_dir: Base output directory.
+        input_dir: Base input directory.
     """
-    global _output_dir
-    _output_dir = output_dir
+    global _input_dir
+    _input_dir = input_dir
 
 
 def _find_tasks_csv(execution_path: Path) -> Path | None:
     """Find the tasks CSV file for an execution."""
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -55,13 +55,13 @@ def _find_tasks_csv(execution_path: Path) -> Path | None:
 
 def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
     """Find and load config YAML for an execution."""
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
     # Try to find config in execution directory or parent
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -83,7 +83,7 @@ def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
     # Try project-level config (e.g., config/uae_agentic.yaml)
     project_name = execution_path.parts[1] if len(execution_path.parts) > 1 else None
     if project_name:
-        project_config = _output_dir.parent / "config" / f"{project_name}.yaml"
+        project_config = _input_dir.parent / "config" / f"{project_name}.yaml"
         if project_config.exists():
             try:
                 import yaml
@@ -150,15 +150,15 @@ async def chart_csv_data(execution: str, file: str) -> dict[str, Any]:
     Returns:
         JSON with columns and data arrays.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         return {"error": "Dashboard not configured"}
 
     execution_path = Path(execution)
 
     # Find base path
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     if not base_path.exists():
         return {"error": "Execution path not found"}

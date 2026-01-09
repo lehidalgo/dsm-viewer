@@ -2,7 +2,7 @@
 
 data_source:
   type: local
-  local_path: /Users/laht/projects/dsmplanning/output
+  local_path: /Users/laht/projects/dsm-viewer/input
 
 server:
   host: 127.0.0.1

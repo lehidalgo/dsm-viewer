@@ -29,13 +29,13 @@ from ..schemas.whatif import (
 router = APIRouter(prefix="/api/whatif", tags=["whatif"])
 
 # Will be set by app factory
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 
 
-def configure(output_dir: Path) -> None:
+def configure(input_dir: Path) -> None:
     """Configure the what-if router with dependencies."""
-    global _output_dir
-    _output_dir = output_dir
+    global _input_dir
+    _input_dir = input_dir
 
 
 def _load_simulation_results(
@@ -47,12 +47,12 @@ def _load_simulation_results(
         execution_path: Path to the execution directory
         slot_config: Optional slot number to load slot-specific results
     """
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -84,12 +84,12 @@ def _load_simulation_results(
 
 def _load_cost_analysis(execution_path: Path) -> dict[str, Any] | None:
     """Load existing cost analysis from an execution directory."""
-    if _output_dir is None:
+    if _input_dir is None:
         return None
 
-    base_path = _output_dir.parent / execution_path
+    base_path = _input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _output_dir / execution_path
+        base_path = _input_dir / execution_path
 
     cost_file = base_path / "cost_analysis.json"
     if not cost_file.exists():

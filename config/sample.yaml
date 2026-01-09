@@ -1,12 +1,12 @@
 # DSM Viewer Configuration
 # Copy this file and customize for your project
 
-# Data source - where to find simulation results
+# Data source - where to find project data (DSM Planning + DACU results)
 data_source:
   # Options: "local" or "gdrive"
   type: local
-  # For local: path to output directory
-  local_path: ./output
+  # For local: path to input directory
+  local_path: ./input
   # For gdrive: folder ID (requires ADC authentication)
   # gdrive_folder_id: "1abc..."
   #

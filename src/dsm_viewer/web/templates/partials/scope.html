@@ -67,7 +67,9 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
 const EXECUTION = '{{ execution }}';
-const PROJECT_NAME = EXECUTION.split('/').pop() || EXECUTION;
+// Extract project name (second-to-last segment: input/PROJECT/execution)
+const EXEC_PARTS = EXECUTION.split('/');
+const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
 
 let sunburstChart = null;
 let hierarchyData = null;

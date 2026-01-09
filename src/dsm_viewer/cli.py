@@ -108,7 +108,7 @@ def auth() -> None:
 
 def execute_cost_analysis(
     costing_config: CostingConfig,
-    output_dir: Path,
+    input_dir: Path,
 ) -> dict[str, dict] | None:
     """Execute cost analysis on simulation results.
 
@@ -116,7 +116,7 @@ def execute_cost_analysis(
 
     Args:
         costing_config: CostingConfig with team/cost/pricing settings.
-        output_dir: Directory containing simulation_results_*.csv files.
+        input_dir: Directory containing simulation_results_*.csv files.
 
     Returns:
         Dictionary of summaries by slot config, or None if no simulation data found.
@@ -137,18 +137,18 @@ def execute_cost_analysis(
     from dsm_viewer.visualization.cost_plots import save_all_cost_visualizations
 
     # Find simulation results
-    results = find_simulation_results(output_dir)
+    results = find_simulation_results(input_dir)
     if not results:
-        logger.warning("No simulation results found in %s", output_dir)
+        logger.warning("No simulation results found in %s", input_dir)
         return None
 
-    logger.info("Found %d slot configurations in %s", len(results), output_dir)
+    logger.info("Found %d slot configurations in %s", len(results), input_dir)
 
     # Run cost analysis
     summaries = run_cost_analysis(
         simulation_results=results,
         config=costing_config,
-        output_dir=output_dir,
+        output_dir=input_dir,
     )
 
     # Generate visualizations
@@ -189,7 +189,7 @@ def execute_cost_analysis(
             discount_analyses=discount_analyses,
             summaries=summaries,
             market_rate=costing_config.pricing.market_rate,
-            output_dir=output_dir,
+            output_dir=input_dir,
         )
 
     # Run pricing analysis
@@ -208,7 +208,7 @@ def execute_cost_analysis(
             constraints=pricing_constraints,
         )
 
-        slot_output = output_dir / f"pricing_{slot_config}"
+        slot_output = input_dir / f"pricing_{slot_config}"
         slot_output.mkdir(parents=True, exist_ok=True)
         save_pricing_json(recommendation, slot_output / "pricing_analysis.json")
         save_pricing_html(
@@ -232,12 +232,12 @@ def run_analysis(config: ViewerConfig) -> None:
         click.echo("data_source.local_path is required", err=True)
         sys.exit(1)
 
-    output_dir = Path(config.data_source.local_path)
-    if not output_dir.exists():
-        click.echo(f"Output directory not found: {output_dir}", err=True)
+    input_dir = Path(config.data_source.local_path)
+    if not input_dir.exists():
+        click.echo(f"Data directory not found: {input_dir}", err=True)
         sys.exit(1)
 
-    click.echo(f"Loading simulation results from {output_dir}")
+    click.echo(f"Loading simulation results from {input_dir}")
     click.echo(
         f"Using: {config.costing.team.devs} devs, "
         f"{config.costing.costs.labor_rate_per_hour} EUR/hour"
@@ -245,7 +245,7 @@ def run_analysis(config: ViewerConfig) -> None:
     click.echo("\nRunning cost analysis...")
 
     # Execute core analysis
-    summaries = execute_cost_analysis(config.costing, output_dir)
+    summaries = execute_cost_analysis(config.costing, input_dir)
 
     if not summaries:
         click.echo("No simulation results found!", err=True)
@@ -263,7 +263,7 @@ def run_analysis(config: ViewerConfig) -> None:
             click.echo(f"  Break-even: {summary['break_even_rate']['p85']:.2f} EUR/hour")
             click.echo(f"  Max safe discount: {summary['max_safe_discount']}%")
 
-    click.echo(f"\nOutput saved to: {output_dir}")
+    click.echo(f"\nResults saved to: {input_dir}")
 
 
 def find_simulation_results(path: Path) -> dict[str, pd.DataFrame]:
@@ -306,9 +306,9 @@ def start_server(config: ViewerConfig) -> None:
 
     # Resolve data source path
     if config.data_source.type == "local" and config.data_source.local_path:
-        output_dir = Path(config.data_source.local_path).absolute()
-        os.environ["DSM_OUTPUT_DIR"] = str(output_dir)
-        click.echo(f"Data source: {output_dir}")
+        input_dir = Path(config.data_source.local_path).absolute()
+        os.environ["DSM_INPUT_DIR"] = str(input_dir)
+        click.echo(f"Data source: {input_dir}")
     elif config.data_source.type == "gdrive":
         # Ensure ADC is configured, auto-login if needed
         from dsm_viewer.gdrive import ensure_adc_configured

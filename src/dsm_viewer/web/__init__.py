@@ -1,14 +1,14 @@
 """Web dashboard for DSM Planning visualizations.
 
 This module provides an interactive web interface for browsing and viewing
-DSM analysis outputs, including DSM matrices, cost visualizations, and
+DSM analysis results, including DSM matrices, cost visualizations, and
 pricing reports.
 
 Usage:
-    dsm-web [--host HOST] [--port PORT] [--output-dir DIR]
+    dsm-web [--host HOST] [--port PORT] [--input-dir DIR]
 
 Example:
-    dsm-web --port 8000 --output-dir output
+    dsm-web --port 8000 --input-dir input
 """
 
 from __future__ import annotations
@@ -58,19 +58,19 @@ def find_available_port(start_port: int = 8000, max_attempts: int = 100) -> int:
     raise RuntimeError(msg)
 
 
-def create_app(output_dir: Path | None = None) -> FastAPI:
+def create_app(input_dir: Path | None = None) -> FastAPI:
     """Create the FastAPI application.
 
     Args:
-        output_dir: Path to the output directory containing analysis results.
-                   Defaults to ./output.
+        input_dir: Path to the input directory containing analysis results.
+                   Defaults to ./input.
 
     Returns:
         Configured FastAPI application instance.
     """
     from .app import create_app as _create_app
 
-    return _create_app(output_dir)
+    return _create_app(input_dir)
 
 
 def main() -> None:
@@ -83,7 +83,7 @@ def main() -> None:
 Examples:
   dsm-web                           # Start server on default port 8000
   dsm-web --port 8080               # Start server on port 8080
-  dsm-web --output-dir /path/to/output  # Use custom output directory
+  dsm-web --input-dir /path/to/input  # Use custom input directory
   dsm-web --host 0.0.0.0            # Listen on all interfaces
         """,
     )
@@ -103,10 +103,10 @@ Examples:
     )
 
     parser.add_argument(
-        "--output-dir",
+        "--input-dir",
         type=Path,
-        default=Path("output"),
-        help="Path to the output directory containing analysis results (default: output)",
+        default=Path("input"),
+        help="Path to the input directory containing analysis results (default: input)",
     )
 
     parser.add_argument(
@@ -130,10 +130,10 @@ Examples:
         if port != args.port:
             sys.stderr.write(f"Port {args.port} in use, using port {port}\n")
 
-    # Validate output directory
-    output_dir = args.output_dir.resolve()
-    if not output_dir.exists():
-        sys.stderr.write(f"Warning: Output directory does not exist: {output_dir}\n")
+    # Validate input directory
+    input_dir = args.input_dir.resolve()
+    if not input_dir.exists():
+        sys.stderr.write(f"Warning: Input directory does not exist: {input_dir}\n")
         sys.stderr.write("The dashboard will show no projects until the directory is created.\n")
 
     # Check for uvicorn
@@ -146,10 +146,10 @@ Examples:
 
     # Create and run the app
     sys.stderr.write(f"Starting DSM Planning Viewer at http://{args.host}:{port}\n")
-    sys.stderr.write(f"Output directory: {output_dir}\n")
+    sys.stderr.write(f"Input directory: {input_dir}\n")
     sys.stderr.write("Press Ctrl+C to stop the server\n")
 
-    app = create_app(output_dir=output_dir)
+    app = create_app(input_dir=input_dir)
 
     uvicorn.run(
         app,

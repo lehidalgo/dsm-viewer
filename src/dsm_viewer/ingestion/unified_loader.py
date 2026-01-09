@@ -38,14 +38,14 @@ class UnifiedProjectLoader:
 
     Usage:
         # For local files
-        loader = UnifiedProjectLoader(local_path=Path("/path/to/output"))
+        loader = UnifiedProjectLoader(local_path=Path("/path/to/input"))
 
         # For Google Drive
         loader = UnifiedProjectLoader(drive_folder_id="folder_id_here")
 
         # For both (local takes precedence for same-named projects)
         loader = UnifiedProjectLoader(
-            local_path=Path("/path/to/output"),
+            local_path=Path("/path/to/input"),
             drive_folder_id="folder_id_here",
         )
 
@@ -62,7 +62,7 @@ class UnifiedProjectLoader:
         """Initialize unified loader.
 
         Args:
-            local_path: Path to local output directory.
+            local_path: Path to local input directory.
             drive_folder_id: Google Drive folder ID containing projects.
         """
         self.local_path = local_path
@@ -211,7 +211,7 @@ def create_loader(
     """Factory function to create a unified project loader.
 
     Args:
-        local_path: Path to local output directory.
+        local_path: Path to local input directory.
         drive_folder_id: Google Drive folder ID.
 
     Returns:

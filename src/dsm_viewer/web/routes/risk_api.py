@@ -16,17 +16,17 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/risk", tags=["risk"])
 
 # These will be set by the app factory
-_output_dir: Path | None = None
+_input_dir: Path | None = None
 
 
-def configure(output_dir: Path) -> None:
+def configure(input_dir: Path) -> None:
     """Configure the risk API with dependencies.
 
     Args:
-        output_dir: Base output directory containing projects.
+        input_dir: Base input directory containing projects.
     """
-    global _output_dir
-    _output_dir = output_dir
+    global _input_dir
+    _input_dir = input_dir
 
 
 @router.get("/{project_name}/network")
@@ -35,7 +35,7 @@ async def get_dependency_network(project_name: str) -> dict[str, Any]:
 
     Returns nodes (tasks) and edges (dependencies) for ECharts graph.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Risk API not configured")
 
     try:
@@ -43,7 +43,7 @@ async def get_dependency_network(project_name: str) -> dict[str, Any]:
     except ImportError:
         raise HTTPException(status_code=500, detail="Ingestion module not available") from None
 
-    loader = ProjectLoader(_output_dir)
+    loader = ProjectLoader(_input_dir)
     project = loader.load_project(project_name)
 
     if project is None:
@@ -66,7 +66,7 @@ async def get_feedback_loops(project_name: str) -> dict[str, Any]:
 
     Returns tasks involved in feedback loops and their risk metrics.
     """
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Risk API not configured")
 
     try:
@@ -74,7 +74,7 @@ async def get_feedback_loops(project_name: str) -> dict[str, Any]:
     except ImportError:
         raise HTTPException(status_code=500, detail="Ingestion module not available") from None
 
-    loader = ProjectLoader(_output_dir)
+    loader = ProjectLoader(_input_dir)
     project = loader.load_project(project_name)
 
     if project is None:
@@ -93,7 +93,7 @@ async def get_feedback_loops(project_name: str) -> dict[str, Any]:
 @router.get("/{project_name}/risk-metrics")
 async def get_risk_metrics(project_name: str) -> dict[str, Any]:
     """Get aggregated risk metrics for the project."""
-    if _output_dir is None:
+    if _input_dir is None:
         raise HTTPException(status_code=500, detail="Risk API not configured")
 
     try:
@@ -101,7 +101,7 @@ async def get_risk_metrics(project_name: str) -> dict[str, Any]:
     except ImportError:
         raise HTTPException(status_code=500, detail="Ingestion module not available") from None
 
-    loader = ProjectLoader(_output_dir)
+    loader = ProjectLoader(_input_dir)
     project = loader.load_project(project_name)
 
     if project is None:
