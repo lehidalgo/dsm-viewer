@@ -215,16 +215,14 @@ class InputScanner:
 
         # If we found any methodology folders, create a single unified execution
         if dsm_folder or dacu_folder:
-            # Count files across both methodology folders
+            # Count files across both methodology folders (single traversal per folder)
+            viewable_extensions = {".html", ".csv", ".json"}
             total_files = 0
-            if dsm_folder:
-                total_files += len(list(dsm_folder.rglob("*.html")))
-                total_files += len(list(dsm_folder.rglob("*.csv")))
-                total_files += len(list(dsm_folder.rglob("*.json")))
-            if dacu_folder:
-                total_files += len(list(dacu_folder.rglob("*.html")))
-                total_files += len(list(dacu_folder.rglob("*.csv")))
-                total_files += len(list(dacu_folder.rglob("*.json")))
+            for folder in (dsm_folder, dacu_folder):
+                if folder:
+                    total_files += sum(
+                        1 for f in folder.rglob("*") if f.suffix.lower() in viewable_extensions
+                    )
 
             # Build description
             parts = []
@@ -286,39 +284,43 @@ class InputScanner:
         if not full_path.exists():
             return files_by_category
 
-        # File patterns to scan
-        patterns = ["*.html", "*.csv", "*.md", "*.json"]
+        # Viewable file extensions (single traversal instead of multiple rglob calls)
+        viewable_extensions = {".html", ".csv", ".md", ".json"}
+        skip_names = {"package.json", "package-lock.json"}
 
-        for pattern in patterns:
-            for file_path in sorted(full_path.rglob(pattern)):
-                # Skip hidden files and common non-viewable files
-                if file_path.name.startswith("."):
-                    continue
-                if file_path.name in ("package.json", "package-lock.json"):
-                    continue
+        # Single traversal: collect and sort viewable files
+        viewable_files = sorted(
+            f
+            for f in full_path.rglob("*")
+            if f.is_file()
+            and f.suffix.lower() in viewable_extensions
+            and not f.name.startswith(".")
+            and f.name not in skip_names
+        )
 
-                file_type = get_file_type(file_path.name)
-                category = categorize_file(file_path.name, file_type)
-                relative_path = file_path.relative_to(self.base_dir.parent)
+        for file_path in viewable_files:
+            file_type = get_file_type(file_path.name)
+            category = categorize_file(file_path.name, file_type)
+            relative_path = file_path.relative_to(self.base_dir.parent)
 
-                # Add subfolder context to display name for nested files
-                rel_to_exec = file_path.relative_to(full_path)
-                if len(rel_to_exec.parts) > 1:
-                    # File is in a subdirectory
-                    subfolder = "/".join(rel_to_exec.parts[:-1])
-                    display = f"[{subfolder}] {get_display_name(file_path.name)}"
-                else:
-                    display = get_display_name(file_path.name)
+            # Add subfolder context to display name for nested files
+            rel_to_exec = file_path.relative_to(full_path)
+            if len(rel_to_exec.parts) > 1:
+                # File is in a subdirectory
+                subfolder = "/".join(rel_to_exec.parts[:-1])
+                display = f"[{subfolder}] {get_display_name(file_path.name)}"
+            else:
+                display = get_display_name(file_path.name)
 
-                files_by_category[category].append(
-                    VisualizationFile(
-                        name=file_path.name,
-                        path=relative_path,
-                        category=category,
-                        display_name=display,
-                        file_type=file_type,
-                    )
+            files_by_category[category].append(
+                VisualizationFile(
+                    name=file_path.name,
+                    path=relative_path,
+                    category=category,
+                    display_name=display,
+                    file_type=file_type,
                 )
+            )
 
         return files_by_category
 
