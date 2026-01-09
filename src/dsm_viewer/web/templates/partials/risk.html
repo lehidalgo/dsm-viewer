@@ -110,21 +110,19 @@
         </div>
     </div>
 </div>
-<!-- ECharts Library -->
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
-const EXECUTION = '{{ execution }}';
-// Extract project name (second-to-last segment: input/PROJECT/execution)
-const EXEC_PARTS = EXECUTION.split('/');
-const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
+(function() {
+    const EXECUTION = '{{ execution }}';
+    // Extract project name (second-to-last segment: input/PROJECT/execution)
+    const EXEC_PARTS = EXECUTION.split('/');
+    const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
 
-let networkChart = null;
-let networkData = null;
-let useForceLayout = true;
+    let networkChart = null;
+    let networkData = null;
+    let useForceLayout = true;
 
-// Initialize on load
-document.addEventListener('DOMContentLoaded', initRisk);
-initRisk();
+    // Initialize immediately (HTMX loads after DOMContentLoaded)
+    initRisk();
 
 async function initRisk() {
     try {
@@ -358,4 +356,10 @@ function renderFeedbackList(data) {
 
     container.innerHTML = html;
 }
+
+    // Expose functions to global scope for onclick handlers
+    window.toggleLayout = toggleLayout;
+    window.highlightFeedback = highlightFeedback;
+    window.resetNetwork = resetNetwork;
+})();
 </script>

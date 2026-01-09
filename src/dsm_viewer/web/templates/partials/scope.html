@@ -63,22 +63,19 @@
         </div>
     </div>
 </div>
-<!-- ECharts Library -->
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
-const EXECUTION = '{{ execution }}';
-// Extract project name (second-to-last segment: input/PROJECT/execution)
-const EXEC_PARTS = EXECUTION.split('/');
-const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
+(function() {
+    const EXECUTION = '{{ execution }}';
+    // Extract project name (second-to-last segment: input/PROJECT/execution)
+    const EXEC_PARTS = EXECUTION.split('/');
+    const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
 
-let sunburstChart = null;
-let hierarchyData = null;
-let showMvpOnly = false;
+    let sunburstChart = null;
+    let hierarchyData = null;
+    let showMvpOnly = false;
 
-// Initialize on load
-document.addEventListener('DOMContentLoaded', initScope);
-// Also init immediately for HTMX loads
-initScope();
+    // Initialize immediately (HTMX loads after DOMContentLoaded)
+    initScope();
 
 async function initScope() {
     try {
@@ -298,8 +295,14 @@ function renderMvpBar(data) {
     `;
 }
 
-function highlightFeature(featureId) {
-    // Could implement feature highlighting in sunburst
-    console.log('Highlight feature:', featureId);
-}
+    // Expose functions to global scope for onclick handlers
+    window.resetSunburst = resetSunburst;
+    window.toggleMvpOnly = toggleMvpOnly;
+    window.highlightFeature = highlightFeature;
+
+    function highlightFeature(featureId) {
+        // Could implement feature highlighting in sunburst
+        console.log('Highlight feature:', featureId);
+    }
+})();
 </script>
