@@ -250,8 +250,9 @@
     </div>
 </div>
 <script>
-// Sub-tab switching
-function switchTimelineView(view) {
+(function() {
+    // Sub-tab switching
+    function switchTimelineView(view) {
     // Update sub-tab styles
     document.querySelectorAll('.timeline-subtab').forEach(tab => {
         tab.classList.remove('border-ink-800', 'text-ink-800');
@@ -268,146 +269,161 @@ function switchTimelineView(view) {
     if (view === 'gantt' && typeof loadGanttChart !== 'undefined') {
         loadGanttChart();
     }
-}
+    }
 
-// DSM functionality
+    // DSM functionality
 {% if has_dsm_data %}
-const dsmViews = {{ dsm_views | tojson }};
-let currentZoom = 1.0;
-const ZOOM_STEP = 0.1;
-const MIN_ZOOM = 0.2;
-const MAX_ZOOM = 2.0;
+    const dsmViews = {{ dsm_views | tojson }};
+    let currentZoom = 1.0;
+    const ZOOM_STEP = 0.1;
+    const MIN_ZOOM = 0.2;
+    const MAX_ZOOM = 2.0;
 
-function updateZoomDisplay() {
-    document.getElementById('zoom-level').textContent = Math.round(currentZoom * 100) + '%';
-}
+    function updateZoomDisplay() {
+        document.getElementById('zoom-level').textContent = Math.round(currentZoom * 100) + '%';
+    }
 
-function applyZoom() {
-    document.getElementById('dsm-iframe-wrapper').style.transform = `scale(${currentZoom})`;
-    updateZoomDisplay();
-}
+    function applyZoom() {
+        document.getElementById('dsm-iframe-wrapper').style.transform = `scale(${currentZoom})`;
+        updateZoomDisplay();
+    }
 
-function zoomIn() {
-    if (currentZoom < MAX_ZOOM) {
-        currentZoom = Math.min(MAX_ZOOM, currentZoom + ZOOM_STEP);
+    function zoomIn() {
+        if (currentZoom < MAX_ZOOM) {
+            currentZoom = Math.min(MAX_ZOOM, currentZoom + ZOOM_STEP);
+            applyZoom();
+        }
+    }
+
+    function zoomOut() {
+        if (currentZoom > MIN_ZOOM) {
+            currentZoom = Math.max(MIN_ZOOM, currentZoom - ZOOM_STEP);
+            applyZoom();
+        }
+    }
+
+    function resetZoom() {
+        currentZoom = 1.0;
         applyZoom();
     }
-}
 
-function zoomOut() {
-    if (currentZoom > MIN_ZOOM) {
-        currentZoom = Math.max(MIN_ZOOM, currentZoom - ZOOM_STEP);
-        applyZoom();
+    function updateDsmView() {
+        const select = document.getElementById('dsm-view-select');
+        const view = dsmViews.find(v => v.key === select.value);
+        if (view) {
+            document.getElementById('dsm-iframe').src = view.url;
+            document.getElementById('dsm-view-title').textContent = view.label;
+            document.getElementById('dsm-download-link').href = view.url;
+            resetZoom();
+        }
     }
-}
 
-function resetZoom() {
-    currentZoom = 1.0;
-    applyZoom();
-}
-
-function updateDsmView() {
-    const select = document.getElementById('dsm-view-select');
-    const view = dsmViews.find(v => v.key === select.value);
-    if (view) {
-        document.getElementById('dsm-iframe').src = view.url;
-        document.getElementById('dsm-view-title').textContent = view.label;
-        document.getElementById('dsm-download-link').href = view.url;
-        resetZoom();
+    function toggleFullscreen() {
+        const container = document.getElementById('dsm-matrix-container');
+        if (!document.fullscreenElement) {
+            container.requestFullscreen().then(() => {
+                container.style.height = '100vh';
+                container.style.maxHeight = '100vh';
+            }).catch(err => console.error('Fullscreen error:', err));
+        } else {
+            document.exitFullscreen().then(() => {
+                container.style.height = '60vh';
+                container.style.maxHeight = '60vh';
+            });
+        }
     }
-}
 
-function toggleFullscreen() {
-    const container = document.getElementById('dsm-matrix-container');
-    if (!document.fullscreenElement) {
-        container.requestFullscreen().then(() => {
-            container.style.height = '100vh';
-            container.style.maxHeight = '100vh';
-        }).catch(err => console.error('Fullscreen error:', err));
-    } else {
-        document.exitFullscreen().then(() => {
+    document.addEventListener('fullscreenchange', () => {
+        const container = document.getElementById('dsm-matrix-container');
+        if (!document.fullscreenElement) {
             container.style.height = '60vh';
             container.style.maxHeight = '60vh';
-        });
-    }
-}
-
-document.addEventListener('fullscreenchange', () => {
-    const container = document.getElementById('dsm-matrix-container');
-    if (!document.fullscreenElement) {
-        container.style.height = '60vh';
-        container.style.maxHeight = '60vh';
-    }
-});
-
-// Resize iframe to content
-function resizeIframeToContent() {
-    const iframe = document.getElementById('dsm-iframe');
-    try {
-        const doc = iframe.contentDocument || iframe.contentWindow.document;
-        const width = Math.max(doc.body.scrollWidth, doc.documentElement.scrollWidth, doc.body.offsetWidth, doc.documentElement.offsetWidth);
-        const height = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, doc.body.offsetHeight, doc.documentElement.offsetHeight);
-        iframe.style.width = width + 'px';
-        iframe.style.height = height + 'px';
-    } catch (e) {
-        iframe.style.width = '2000px';
-        iframe.style.height = '2000px';
-    }
-}
-
-document.getElementById('dsm-iframe').addEventListener('load', resizeIframeToContent);
-{% endif %}
-
-// Gantt functionality
-{% if has_tasks %}
-if (typeof Plotly === 'undefined') {
-    const script = document.createElement('script');
-    script.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
-    script.onload = () => { /* Chart loads on tab switch */ };
-    document.head.appendChild(script);
-}
-
-function loadGanttChart() {
-    const chartContainer = document.getElementById('gantt-chart');
-    if (!chartContainer || typeof Plotly === 'undefined') return;
-
-    const view = document.getElementById('gantt-view')?.value || 'dependency';
-    const color = document.getElementById('gantt-color')?.value || 'cluster';
-    const showCostOverlay = document.getElementById('gantt-cost-overlay')?.checked || false;
-    const costLegend = document.getElementById('cost-overlay-legend');
-    const hourlyRate = parseFloat(document.getElementById('param-labor')?.value) || 50;
-
-    if (costLegend) costLegend.style.display = showCostOverlay ? 'flex' : 'none';
-
-    const params = new URLSearchParams({
-        view: view,
-        color_by: color,
-        hourly_rate: hourlyRate,
-        show_cost_overlay: showCostOverlay
+        }
     });
 
-    fetch(`/api/chart/gantt/{{ execution }}?${params}`)
-        .then(response => response.json())
-        .then(data => {
-            Plotly.purge(chartContainer);
-            if (data.error) {
-                chartContainer.innerHTML = `<div class="text-center py-8 text-ink-500">${data.error}</div>`;
-                return;
-            }
-            chartContainer.innerHTML = '';
-            Plotly.newPlot('gantt-chart', data.data, data.layout, { responsive: true, displayModeBar: false });
-        })
-        .catch(error => {
-            chartContainer.innerHTML = '<div class="text-center py-8 text-ink-500">Error loading chart</div>';
-            console.error('Gantt chart error:', error);
-        });
-}
+    // Resize iframe to content
+    function resizeIframeToContent() {
+        const iframe = document.getElementById('dsm-iframe');
+        try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const width = Math.max(doc.body.scrollWidth, doc.documentElement.scrollWidth, doc.body.offsetWidth, doc.documentElement.offsetWidth);
+            const height = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight, doc.body.offsetHeight, doc.documentElement.offsetHeight);
+            iframe.style.width = width + 'px';
+            iframe.style.height = height + 'px';
+        } catch (e) {
+            iframe.style.width = '2000px';
+            iframe.style.height = '2000px';
+        }
+    }
 
-function updateGanttChart() { loadGanttChart(); }
-
-if (typeof window.onSidebarParamsChange === 'undefined') {
-    window.onSidebarParamsChange = [];
-}
-window.onSidebarParamsChange.push(loadGanttChart);
+    document.getElementById('dsm-iframe').addEventListener('load', resizeIframeToContent);
 {% endif %}
+
+    // Gantt functionality
+{% if has_tasks %}
+    if (typeof Plotly === 'undefined') {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
+        script.onload = () => { /* Chart loads on tab switch */ };
+        document.head.appendChild(script);
+    }
+
+    function loadGanttChart() {
+        const chartContainer = document.getElementById('gantt-chart');
+        if (!chartContainer || typeof Plotly === 'undefined') return;
+
+        const view = document.getElementById('gantt-view')?.value || 'dependency';
+        const color = document.getElementById('gantt-color')?.value || 'cluster';
+        const showCostOverlay = document.getElementById('gantt-cost-overlay')?.checked || false;
+        const costLegend = document.getElementById('cost-overlay-legend');
+        const hourlyRate = parseFloat(document.getElementById('param-labor')?.value) || 50;
+
+        if (costLegend) costLegend.style.display = showCostOverlay ? 'flex' : 'none';
+
+        const params = new URLSearchParams({
+            view: view,
+            color_by: color,
+            hourly_rate: hourlyRate,
+            show_cost_overlay: showCostOverlay
+        });
+
+        fetch(`/api/chart/gantt/{{ execution }}?${params}`)
+            .then(response => response.json())
+            .then(data => {
+                Plotly.purge(chartContainer);
+                if (data.error) {
+                    chartContainer.innerHTML = `<div class="text-center py-8 text-ink-500">${data.error}</div>`;
+                    return;
+                }
+                chartContainer.innerHTML = '';
+                Plotly.newPlot('gantt-chart', data.data, data.layout, { responsive: true, displayModeBar: false });
+            })
+            .catch(error => {
+                chartContainer.innerHTML = '<div class="text-center py-8 text-ink-500">Error loading chart</div>';
+                console.error('Gantt chart error:', error);
+            });
+    }
+
+    function updateGanttChart() { loadGanttChart(); }
+
+    if (typeof window.onSidebarParamsChange === 'undefined') {
+        window.onSidebarParamsChange = [];
+    }
+    window.onSidebarParamsChange.push(loadGanttChart);
+
+    // Expose functions to global scope for onclick handlers
+    window.loadGanttChart = loadGanttChart;
+    window.updateGanttChart = updateGanttChart;
+{% endif %}
+
+    // Expose timeline view switcher globally
+    window.switchTimelineView = switchTimelineView;
+{% if has_dsm_data %}
+    window.updateDsmView = updateDsmView;
+    window.zoomIn = zoomIn;
+    window.zoomOut = zoomOut;
+    window.resetZoom = resetZoom;
+    window.toggleFullscreen = toggleFullscreen;
+{% endif %}
+})();
 </script>
