@@ -139,7 +139,29 @@
             document.getElementById('total-effort-hours').textContent = `${workload.total_effort_hours} hours`;
         }
 
-        if (capacity && capacity.team_config) {
+        // Use sidebar parameters if available, otherwise fall back to API data
+        const sidebarParams = typeof collectSidebarParams === 'function' ? collectSidebarParams() : null;
+
+        if (sidebarParams) {
+            // Use sidebar values for live updates
+            const devs = sidebarParams.devs || 3;
+            const hoursPerWeek = sidebarParams.hours_per_week_per_dev || 20;
+            const focusFactor = sidebarParams.focus_factor || 0.65;
+            const effectiveHoursPerWeek = devs * hoursPerWeek * focusFactor;
+
+            document.getElementById('team-size').textContent = `${devs} devs`;
+            document.getElementById('team-hours').textContent = `${Math.round(effectiveHoursPerWeek)} hrs/week`;
+            document.getElementById('focus-factor').textContent = `${Math.round(focusFactor * 100)}%`;
+
+            // Calculate weeks needed based on sidebar params
+            if (workload && workload.total_effort_hours && effectiveHoursPerWeek > 0) {
+                const weeksP50 = workload.total_effort_hours / effectiveHoursPerWeek;
+                const weeksP85 = weeksP50 * 1.3;
+                document.getElementById('duration-p50').textContent = `${weeksP50.toFixed(1)} weeks`;
+                document.getElementById('duration-p85').textContent = `P85: ${weeksP85.toFixed(1)} weeks`;
+            }
+        } else if (capacity && capacity.team_config) {
+            // Fall back to API data if sidebar not available
             const tc = capacity.team_config;
             document.getElementById('team-size').textContent = `${tc.devs} devs`;
             document.getElementById('team-hours').textContent = `${tc.effective_hours_per_week} hrs/week`;
