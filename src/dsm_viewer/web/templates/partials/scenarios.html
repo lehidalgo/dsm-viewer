@@ -2,10 +2,36 @@
 <div class="p-6">
     <div class="flex items-center justify-between mb-2">
         <h2 class="text-lg font-medium text-ink-900">What-If Analysis</h2>
-        {% if selected_slot %}
-            <span class="px-3 py-1 bg-ink-100 text-ink-700 text-sm">Using Slot {{ selected_slot }}</span>
-        {% endif %}
+        <div class="flex items-center gap-2">
+            {% if selected_slot %}
+                <span class="px-3 py-1 bg-ink-100 text-ink-700 text-sm">Slot {{ selected_slot }}</span>
+            {% endif %}
+            <span id="scenarios-discount-badge"
+                  class="px-3 py-1 bg-blue-100 text-blue-700 text-sm hidden">Discount: 0%</span>
+        </div>
     </div>
+    <script>
+    // Show discount badge synced with sidebar
+    (function() {
+        function updateDiscountBadge() {
+            const badge = document.getElementById('scenarios-discount-badge');
+            if (!badge || typeof appState === 'undefined') return;
+            const discount = appState.state.discount || '0';
+            if (discount !== '0' && discount !== '') {
+                badge.textContent = `Discount: ${discount}%`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        // Update on load
+        setTimeout(updateDiscountBadge, 100);
+        // Subscribe to changes if appState available
+        if (typeof appState !== 'undefined') {
+            appState.subscribe(updateDiscountBadge);
+        }
+    })();
+    </script>
     <p class="text-ink-500 mb-6">
         Adjust parameters to see how changes affect cost and pricing. Original data is preserved.
     </p>
@@ -174,9 +200,12 @@
 
             // Collect form data
             const formData = new FormData(this);
+            // Get discount from AppState (sidebar selection)
+            const discountPct = typeof appState !== 'undefined' ? parseFloat(appState.state.discount) || 0 : 0;
             const requestData = {
                 execution_path: formData.get('execution_path'),
                 slot_config: formData.get('slot_config'),
+                discount_pct: discountPct,
                 team: {
                     devs: parseInt(formData.get('team_devs')),
                     hours_per_week_per_dev: parseFloat(formData.get('team_hours_per_week')),

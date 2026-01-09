@@ -535,6 +535,7 @@ class AppState {
                 body: JSON.stringify({
                     execution_path: this._state.execution,
                     slot_config: this._state.slot || '1',
+                    discount_pct: parseFloat(this._state.discount) || 0,
                     team: {
                         devs: params.devs,
                         hours_per_week_per_dev: params.hours_per_week_per_dev,
@@ -546,8 +547,8 @@ class AppState {
                     },
                     pricing: {
                         market_rate: params.market_rate,
-                        target_margin: 0.30,
-                        max_loss_risk: 0.05,
+                        target_margin: params.target_margin || 0.30,
+                        max_loss_risk: params.max_loss_risk || 0.05,
                     },
                 }),
             });

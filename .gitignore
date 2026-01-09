@@ -78,3 +78,5 @@ cache/
 *.tar.gz
 *.zip
 input/
+
+.playwright-mcp
