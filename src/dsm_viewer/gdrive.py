@@ -27,6 +27,10 @@ logger = logging.getLogger(__name__)
 
 DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 
+# Pagination settings for Drive API
+FOLDER_LIST_PAGE_SIZE = 100  # Folders per request (smaller for responsiveness)
+FILE_LIST_PAGE_SIZE = 1000  # Files per request (larger for efficiency)
+
 
 @dataclass
 class DriveFile:
@@ -93,7 +97,7 @@ class GoogleDriveClient:
                 q=query,
                 fields="files(id, name, modifiedTime)",
                 orderBy="modifiedTime desc",
-                pageSize=100,
+                pageSize=FOLDER_LIST_PAGE_SIZE,
             )
             .execute()
         )
@@ -132,7 +136,7 @@ class GoogleDriveClient:
                 q=query,
                 fields="files(id, name, mimeType, modifiedTime, size)",
                 orderBy="name",
-                pageSize=1000,
+                pageSize=FILE_LIST_PAGE_SIZE,
             )
             .execute()
         )
