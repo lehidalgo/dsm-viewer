@@ -17,6 +17,14 @@ from .utils import find_tasks_csv
 router = APIRouter(prefix="/api/chart", tags=["charts"])
 
 
+def _resolve_base_path(execution_path: Path, input_dir: Path) -> Path | None:
+    """Resolve execution path to actual base path."""
+    base_path = input_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = input_dir / execution_path
+    return base_path if base_path.exists() else None
+
+
 def _find_config_for_execution(execution_path: Path, input_dir: Path) -> dict[str, Any] | None:
     """Find and load config YAML for an execution."""
     # Try to find config in execution directory or parent
@@ -293,5 +301,128 @@ async def chart_simulation_stats(
             "slowest_mean": max(all_means),
             "fastest_p85": min(all_p85s),
             "slowest_p85": max(all_p85s),
+        },
+    }
+
+
+@router.get("/cost-analysis/{execution:path}")
+async def chart_cost_analysis(
+    execution: str,
+    slot: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+) -> dict[str, Any]:
+    """Load cost analysis data for visualization.
+
+    Returns cost data structured for ECharts visualizations including:
+    - Slot cost metrics (duration, costs, break-even rates)
+    - Discount viability curve (profit probability vs discount %)
+    - Waterfall breakdown (duration → hours → labor → fixed → total)
+
+    Args:
+        execution: Execution path.
+        slot: Optional slot filter.
+        input_dir: Injected input directory.
+
+    Returns:
+        JSON with cost data for charts.
+    """
+    from .utils import load_discount_viability, load_json_file
+
+    execution_path = Path(execution)
+
+    # Load cost analysis data
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
+    if not cost_data:
+        return {"error": "No cost analysis data found", "slots": {}}
+
+    # Filter by slot if specified
+    if slot and slot in cost_data:
+        cost_data = {slot: cost_data[slot]}
+
+    # Load discount viability data
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
+
+    # Build slot data for charts
+    slots_response: dict[str, Any] = {}
+    for slot_key, slot_data in cost_data.items():
+        # Extract cost metrics (handle nested structure)
+        duration = slot_data.get("duration", {})
+        cost = slot_data.get("cost", {})
+        duration_p50 = duration.get("p50", 0) if isinstance(duration, dict) else 0
+        duration_p85 = duration.get("p85", 0) if isinstance(duration, dict) else 0
+        duration_p95 = duration.get("p95", 0) if isinstance(duration, dict) else 0
+        cost_p50 = cost.get("p50", 0) if isinstance(cost, dict) else 0
+        cost_p85 = cost.get("p85", 0) if isinstance(cost, dict) else 0
+        cost_p95 = cost.get("p95", 0) if isinstance(cost, dict) else 0
+
+        # Get rate info for waterfall (nested structure)
+        costs_config = slot_data.get("costs", {})
+        team_config = slot_data.get("team", {})
+        labor_rate = costs_config.get("labor_rate_per_hour", 50)
+        hours_per_week = team_config.get("hours_per_week_per_dev", 40)
+        devs = team_config.get("devs", 1)
+        fixed_monthly = costs_config.get("fixed_monthly", 0)
+
+        # Build waterfall data (using P85 values)
+        weeks_p85 = duration_p85 / 5 if duration_p85 else 0  # Convert days to weeks
+        hours_p85 = weeks_p85 * hours_per_week * devs
+        labor_cost_p85 = hours_p85 * labor_rate
+        months_p85 = weeks_p85 / 4.33  # Approximate weeks to months
+        fixed_cost_p85 = months_p85 * fixed_monthly
+
+        waterfall = [
+            {"name": "Duration (days)", "value": round(duration_p85, 1)},
+            {"name": "Hours", "value": round(hours_p85, 1)},
+            {"name": "Labor Cost", "value": round(labor_cost_p85, 0)},
+            {"name": "Fixed Costs", "value": round(fixed_cost_p85, 0)},
+            {"name": "Total Cost", "value": round(cost_p85, 0)},
+        ]
+
+        # Get break-even rate (nested structure)
+        break_even = slot_data.get("break_even_rate", {})
+        break_even_val = break_even.get("p50", 0) if isinstance(break_even, dict) else 0
+
+        slots_response[slot_key] = {
+            "duration": {
+                "p50": round(duration_p50, 1),
+                "p85": round(duration_p85, 1),
+                "p95": round(duration_p95, 1),
+            },
+            "cost": {
+                "p50": round(cost_p50, 0),
+                "p85": round(cost_p85, 0),
+                "p95": round(cost_p95, 0),
+            },
+            "break_even_rate": break_even_val,
+            "waterfall": waterfall,
+        }
+
+    # Build margin curve from discount viability data
+    margin_curve: list[dict[str, Any]] = []
+    for disc in sorted(discount_data, key=lambda d: d.get("discount_pct", 0)):
+        margin_curve.append(
+            {
+                "discount_pct": disc.get("discount_pct", 0),
+                "effective_rate": disc.get("effective_rate", 0),
+                "profit_probability": disc.get("profit_probability", 0),
+                "margin_p85": disc.get("margin_p85", 0),
+                "margin_pct_p50": disc.get("margin_pct_p50", 0),
+                "is_safe": disc.get("is_safe", False),
+            }
+        )
+
+    # Calculate aggregate metrics
+    all_costs = [s["cost"]["p85"] for s in slots_response.values()]
+    all_durations = [s["duration"]["p85"] for s in slots_response.values()]
+
+    return {
+        "slots": slots_response,
+        "margin_curve": margin_curve,
+        "aggregate": {
+            "slot_count": len(slots_response),
+            "min_cost_p85": min(all_costs) if all_costs else 0,
+            "max_cost_p85": max(all_costs) if all_costs else 0,
+            "min_duration_p85": min(all_durations) if all_durations else 0,
+            "max_duration_p85": max(all_durations) if all_durations else 0,
         },
     }

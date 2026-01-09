@@ -13,152 +13,46 @@
         </div>
     </div>
     {% if has_cost_data %}
-        <!-- Discount Scenario Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"
-             id="discount-scenario-cards">
-            {% set dd = selected_discount_data %}
-            {% set first_slot = cost_data.values()|first %}
-            {% set effective_rate = dd.effective_rate if dd else (first_slot.pricing.market_rate if first_slot else 0) %}
-            {% set revenue_p85 = dd.revenue_p85 if dd else 0 %}
-            {% set margin_p85 = dd.margin_p85 if dd else 0 %}
-            {% set margin_pct = dd.margin_pct_p50 if dd else 0 %}
-            {% set profit_prob = (dd.profit_probability * 100) if dd else 0 %}
-            {% set is_safe = dd.is_safe if dd else false %}
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Effective Rate</p>
-                <p class="text-2xl font-light text-ink-900 mt-2">
-                    {{ "%.2f"|format(effective_rate) }} <span class="text-sm text-ink-400">EUR/h</span>
-                </p>
-            </div>
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Revenue P85</p>
-                <p class="text-2xl font-light text-ink-900 mt-2">
-                    {{ "{:,.0f}".format(revenue_p85) }} <span class="text-sm text-ink-400">EUR</span>
-                </p>
-            </div>
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Margin P85</p>
-                <p class="text-2xl font-light mt-2 {% if margin_p85 < 0 %}text-negative{% else %}text-ink-900{% endif %}">
-                    {{ "{:,.0f}".format(margin_p85) }} <span class="text-sm text-ink-400">EUR</span>
-                </p>
-            </div>
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Margin %</p>
-                <p class="text-2xl font-light mt-2 {% if margin_pct < 0 %}text-negative{% else %}text-ink-900{% endif %}">
-                    {{ "%.1f"|format(margin_pct) }}%
-                </p>
-            </div>
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Profit Probability</p>
-                <p class="text-2xl font-light mt-2 {% if profit_prob < 50 %}text-negative{% elif profit_prob < 85 %}text-caution{% else %}text-ink-900{% endif %}">
-                    {{ "%.0f"|format(profit_prob) }}%
-                </p>
-                <p class="text-xs mt-2 {% if is_safe %}text-ink-500{% else %}text-negative{% endif %}">
-                    {% if is_safe %}
-                        Safe
-                    {% else %}
-                        Risky
-                    {% endif %}
-                </p>
-            </div>
+        <!-- KPI Cards with Business Explanations -->
+        <div id="cost-kpi-cards"
+             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+            <div class="flex items-center justify-center h-24 text-ink-300">Loading...</div>
         </div>
-        <!-- Charts (Single Column) -->
-        <div class="space-y-6 mb-6">
-            <!-- Budget Breakdown Pie -->
-            <div class="bg-white border border-ink-200 p-5 overflow-hidden">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Budget Breakdown</h3>
-                <div id="cost-breakdown-chart" style="height: 300px; overflow: hidden;">
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Cost Distribution Chart -->
+            <div class="bg-white border border-ink-200 p-5">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Distribution (P50 / P85 / P95)</h3>
+                <div id="cost-distribution-chart" style="height: 280px;">
                     <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
                 </div>
             </div>
-            <!-- Internal Cost Breakdown Details -->
+            <!-- Margin Analysis Chart -->
             <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Internal Cost Details (P85)</h3>
-                {% set first_slot = cost_data.values()|first %}
-                {% if first_slot %}
-                    {% set duration_p85 = first_slot.duration.p85 %}
-                    {% set hours_p85 = duration_p85 * 8 %}
-                    {% set labor_rate = first_slot.costs.labor_rate_per_hour %}
-                    {% set labor_cost = hours_p85 * labor_rate %}
-                    {% set months = duration_p85 / 20 %}
-                    {% set fixed_monthly = first_slot.costs.fixed_monthly %}
-                    {% set fixed_cost = months * fixed_monthly %}
-                    {% set total_cost = first_slot.cost.p85 %}
-                    {% set focus_factor = first_slot.team.focus_factor %}
-                    <!-- Calculation Flow -->
-                    <div class="space-y-2 text-sm">
-                        <div class="flex items-center justify-between py-2 border-b border-ink-100">
-                            <span class="text-ink-500">Duration (P85)</span>
-                            <span class="font-mono text-ink-800">{{ "%.1f"|format(duration_p85) }} days</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2 border-b border-ink-100">
-                            <span class="text-ink-500">Total Hours <span class="text-ink-400 text-xs">(× 8)</span></span>
-                            <span class="font-mono text-ink-800">{{ "{:,.0f}".format(hours_p85) }} h</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2 border-b border-ink-100 bg-ink-50 -mx-2 px-2">
-                            <span class="text-ink-600">Labor Cost</span>
-                            <span class="font-mono text-ink-800" data-field="labor-cost">{{ "{:,.0f}".format(labor_cost) }} EUR</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2 border-b border-ink-100">
-                            <span class="text-ink-500">Project Months <span class="text-ink-400 text-xs">(÷ 20)</span></span>
-                            <span class="font-mono text-ink-800">{{ "%.1f"|format(months) }} mo</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2 border-b border-ink-100 bg-ink-50 -mx-2 px-2">
-                            <span class="text-ink-600">Fixed Costs</span>
-                            <span class="font-mono text-ink-800" data-field="fixed-cost">{{ "{:,.0f}".format(fixed_cost) }} EUR</span>
-                        </div>
-                        <!-- Total Cost -->
-                        <div class="flex items-center justify-between py-3 mt-3 bg-ink-800 text-white -mx-2 px-3">
-                            <span class="font-medium">Total Internal Cost</span>
-                            <span class="font-mono text-lg" data-field="total-cost">{{ "{:,.0f}".format(total_cost) }} EUR</span>
-                        </div>
-                        <!-- Config Parameters -->
-                        <div class="mt-4 pt-3 border-t border-ink-100">
-                            <p class="text-xs text-ink-400 mb-2">Parameters</p>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <div class="flex justify-between text-ink-500">
-                                    <span>Labor Rate:</span>
-                                    <span class="font-mono text-ink-700" data-field="config-labor-rate">{{ "%.2f"|format(labor_rate) }} €/h</span>
-                                </div>
-                                <div class="flex justify-between text-ink-500">
-                                    <span>Fixed Monthly:</span>
-                                    <span class="font-mono text-ink-700" data-field="config-fixed-monthly">{{ "{:,.0f}".format(fixed_monthly) }} €</span>
-                                </div>
-                                <div class="flex justify-between text-ink-500">
-                                    <span>Focus Factor:</span>
-                                    <span class="font-mono text-ink-700" data-field="config-focus-factor">{{ "%.0f"|format(focus_factor * 100) }}%</span>
-                                </div>
-                                <div class="flex justify-between text-ink-500">
-                                    <span>Team Size:</span>
-                                    <span class="font-mono text-ink-700" data-field="config-team-size">{{ first_slot.team.devs }} devs</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="text-center text-ink-400 py-8">No cost data available</div>
-                {% endif %}
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Margin Analysis (Profit Probability vs Discount)</h3>
+                <div id="margin-analysis-chart" style="height: 280px;">
+                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+                </div>
             </div>
         </div>
-        <!-- Cost Distribution Chart -->
-        <div class="bg-white border border-ink-200 p-5 mb-6 overflow-hidden">
-            <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Distribution (P50 / P85 / P95)</h3>
-            <div id="cost-distribution-chart" style="height: 250px; overflow: hidden;">
-                <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Cost Waterfall Chart -->
+            <div class="bg-white border border-ink-200 p-5">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Breakdown (P85 Estimate)</h3>
+                <div id="cost-waterfall-chart" style="height: 280px;">
+                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+                </div>
             </div>
-        </div>
-        <!-- Slot Comparison Chart -->
-        <div class="bg-white border border-ink-200 p-5 mb-6 overflow-hidden">
-            <h3 class="text-sm font-medium text-ink-600 mb-4">Slot Configuration Comparison</h3>
-            <div id="cost-comparison-chart"
-                 style="height: 350px;
-                        overflow: hidden;
-                        position: relative">
-                <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+            <!-- Slot Comparison Chart -->
+            <div class="bg-white border border-ink-200 p-5">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Slot Configuration Comparison</h3>
+                <div id="slot-comparison-chart" style="height: 280px;">
+                    <div class="flex items-center justify-center h-full text-ink-300">Select "All Slots" to compare configurations</div>
+                </div>
             </div>
         </div>
         <!-- Cost Details Table -->
-        <div class="bg-white border border-ink-200 overflow-hidden">
+        <div class="bg-white border border-ink-200 overflow-hidden mb-6">
             <div class="px-5 py-4 border-b border-ink-100">
                 <h3 class="text-sm font-medium text-ink-600">Cost Details by Configuration</h3>
             </div>
@@ -191,13 +85,12 @@
                 </table>
             </div>
         </div>
-        <!-- Pre-generated Visualizations -->
+        <!-- Pre-generated Visualizations (legacy iframe support) -->
         {% if cost_distributions or break_evens or other_charts %}
-            <div class="bg-white border border-ink-200 overflow-hidden mt-6">
+            <div class="bg-white border border-ink-200 overflow-hidden">
                 <div class="px-5 py-4 border-b border-ink-100">
                     <h3 class="text-sm font-medium text-ink-600">Monte Carlo Simulation Visualizations</h3>
                 </div>
-                <!-- Visualization Tabs -->
                 <div class="border-b border-ink-100">
                     <nav class="flex gap-1 px-4 pt-2" id="viz-tabs">
                         {% if cost_distributions %}
@@ -217,7 +110,6 @@
                         {% endif %}
                     </nav>
                 </div>
-                <!-- Tab Content -->
                 <div class="p-4">
                     {% if cost_distributions %}
                         <div id="viz-cost-dist" class="viz-tab-content">
@@ -276,173 +168,44 @@
                 </div>
             </div>
             <script>
-        function showVizTab(tab) {
-            // Hide all tabs
-            document.querySelectorAll('.viz-tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.viz-tab-btn').forEach(el => {
-                el.classList.remove('text-ink-800', 'border-ink-800');
-                el.classList.add('text-ink-400', 'border-transparent');
-            });
-            // Show selected tab
-            const content = document.getElementById('viz-' + tab);
-            if (content) content.classList.remove('hidden');
-            const btn = document.querySelector(`.viz-tab-btn[data-tab="${tab}"]`);
-            if (btn) {
-                btn.classList.remove('text-ink-400', 'border-transparent');
-                btn.classList.add('text-ink-800', 'border-ink-800');
+            function showVizTab(tab) {
+                document.querySelectorAll('.viz-tab-content').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.viz-tab-btn').forEach(el => {
+                    el.classList.remove('text-ink-800', 'border-ink-800');
+                    el.classList.add('text-ink-400', 'border-transparent');
+                });
+                const content = document.getElementById('viz-' + tab);
+                if (content) content.classList.remove('hidden');
+                const btn = document.querySelector(`.viz-tab-btn[data-tab="${tab}"]`);
+                if (btn) {
+                    btn.classList.remove('text-ink-400', 'border-transparent');
+                    btn.classList.add('text-ink-800', 'border-ink-800');
+                }
             }
-        }
-
             </script>
         {% endif %}
+        <!-- Initialize Charts -->
         <script>
-        // Cost data from server (exposed to window for charts)
         (function() {
-        window._costData = {{ cost_data | tojson }};
-        })();
+            const execution = '{{ execution }}';
+            {% if selected_slot %}
+            const slot = '{{ selected_slot }}';
+            {% else %}
+            const slot = null;
+            {% endif %}
+            {% if selected_discount is not none %}
+            const discount = {{ selected_discount }};
+            {% else %}
+            const discount = null;
+            {% endif %}
 
-        (function() {
-            // Load Plotly if not already loaded
-            if (typeof Plotly === 'undefined') {
-                const script = document.createElement('script');
-                script.src = 'https://cdn.plot.ly/plotly-2.27.0.min.js';
-                script.onload = initCostCharts;
-                document.head.appendChild(script);
+            console.log('Cost charts init:', { execution, slot, discount });
+
+            // Load charts
+            if (typeof loadCostCharts === 'function') {
+                loadCostCharts(execution, slot, discount);
             } else {
-                initCostCharts();
-            }
-
-            function initCostCharts() {
-                renderBreakdownChart();
-                renderDistributionChart();
-                renderComparisonChart();
-            }
-
-            function renderBreakdownChart(slotData) {
-                if (!slotData) slotData = Object.values(window._costData)[0];
-                const container = document.getElementById('cost-breakdown-chart');
-                Plotly.purge(container);
-                container.innerHTML = '';
-
-                // Calculate labor vs fixed costs ratio (approximate)
-                const laborCostRatio = slotData.costs?.labor_rate_per_hour || 10;
-                const totalCost = slotData.cost?.p85 || 50000;
-
-                // Estimate breakdown (simplified)
-                const hours = (slotData.duration?.p85 || 400) * 8;
-                const laborCost = hours * laborCostRatio;
-                const fixedCost = totalCost - laborCost;
-
-                const data = [{
-                    values: [Math.max(0, laborCost), Math.max(0, fixedCost)],
-                    labels: ['Labor Cost', 'Fixed Costs'],
-                    type: 'pie',
-                    marker: {
-                        colors: ['#3B82F6', '#10B981']
-                    },
-                    textinfo: 'label+percent',
-                    hovertemplate: '%{label}: %{value:,.0f} EUR<extra></extra>'
-                }];
-
-                const layout = {
-                    showlegend: true,
-                    legend: {orientation: 'h', y: -0.15, x: 0.5, xanchor: 'center'},
-                    margin: {t: 10, b: 50, l: 10, r: 10},
-                    autosize: true
-                };
-
-                Plotly.newPlot('cost-breakdown-chart', data, layout, {
-                    responsive: true,
-                    displayModeBar: false
-                });
-            }
-
-            function renderDistributionChart(slotData) {
-                if (!slotData) slotData = Object.values(window._costData)[0];
-                const container = document.getElementById('cost-distribution-chart');
-                Plotly.purge(container);
-                container.innerHTML = '';
-
-                const p50 = slotData.cost?.p50 || 0;
-                const p85 = slotData.cost?.p85 || 0;
-                const p95 = slotData.cost?.p95 || 0;
-
-                const maxVal = Math.max(p50, p85, p95);
-
-                const data = [{
-                    x: ['P50', 'P85', 'P95'],
-                    y: [p50, p85, p95],
-                    type: 'bar',
-                    marker: {
-                        color: ['#10B981', '#3B82F6', '#EF4444']
-                    },
-                    text: [p50.toLocaleString(), p85.toLocaleString(), p95.toLocaleString()],
-                    textposition: 'outside',
-                    hovertemplate: '%{x}: %{y:,.0f} EUR<extra></extra>',
-                    cliponaxis: false
-                }];
-
-                const layout = {
-                    xaxis: {title: 'Percentile'},
-                    yaxis: {
-                        title: 'Cost (EUR)',
-                        range: [0, maxVal * 1.15]  // Add 15% headroom for labels
-                    },
-                    margin: {t: 40, b: 60, l: 80, r: 40},
-                    autosize: true
-                };
-
-                Plotly.newPlot('cost-distribution-chart', data, layout, {
-                    responsive: true,
-                    displayModeBar: false
-                });
-            }
-
-            function renderComparisonChart() {
-                const container = document.getElementById('cost-comparison-chart');
-
-                // Properly clean up any existing Plotly chart
-                Plotly.purge(container);
-                container.innerHTML = '';
-
-                const slots = Object.keys(window._costData);
-
-                // If only one slot, show a message instead of comparison chart
-                if (slots.length <= 1) {
-                    container.innerHTML = '<div class="flex items-center justify-center h-full text-ink-400">' +
-                        '<div class="text-center">' +
-                        '<p class="text-sm">Select "All Slots" to compare configurations</p>' +
-                        '<p class="text-xs mt-1 text-ink-300">Currently viewing a single slot</p>' +
-                        '</div></div>';
-                    return;
-                }
-
-                const p50Values = slots.map(k => window._costData[k].cost?.p50 || 0);
-                const p85Values = slots.map(k => window._costData[k].cost?.p85 || 0);
-                const p95Values = slots.map(k => window._costData[k].cost?.p95 || 0);
-
-                // Format slot labels for display
-                const slotLabels = slots.map(s => 'Slot ' + s);
-
-                const data = [
-                    {x: slotLabels, y: p50Values, name: 'P50', type: 'bar', marker: {color: '#10B981'}},
-                    {x: slotLabels, y: p85Values, name: 'P85', type: 'bar', marker: {color: '#3B82F6'}},
-                    {x: slotLabels, y: p95Values, name: 'P95', type: 'bar', marker: {color: '#EF4444'}}
-                ];
-
-                const layout = {
-                    barmode: 'group',
-                    xaxis: {title: 'Slot Configuration', tickangle: 0},
-                    yaxis: {title: 'Total Cost (EUR)', automargin: true},
-                    legend: {orientation: 'h', y: 1.08, x: 0.5, xanchor: 'center'},
-                    margin: {t: 60, b: 50, l: 90, r: 30},
-                    autosize: true
-                };
-
-                Plotly.newPlot('cost-comparison-chart', data, layout, {
-                    responsive: true,
-                    displayModeBar: false
-                });
+                console.error('loadCostCharts function not found');
             }
         })();
         </script>
