@@ -12,6 +12,9 @@ from typing import Any
 
 from dsm_viewer.schema.columns import DACU_TASKS_SCHEMA
 
+# Configuration constants
+DEFAULT_HOURLY_RATE = 50.0  # EUR/hour fallback for cost calculations
+
 
 @dataclass
 class Task:
@@ -146,7 +149,7 @@ def _topological_sort(tasks: list[Task]) -> list[Task]:
 
 
 def _compute_schedule(
-    tasks: list[Task], view: str = "dependency", hourly_rate: float = 50.0
+    tasks: list[Task], view: str = "dependency", hourly_rate: float = DEFAULT_HOURLY_RATE
 ) -> list[dict[str, Any]]:
     """Compute task positions for the Gantt chart.
 
@@ -238,7 +241,7 @@ def generate_gantt_json(
     view: str = "dependency",
     color_by: str = "cluster",
     column_mapping: dict[str, str] | None = None,
-    hourly_rate: float = 50.0,
+    hourly_rate: float = DEFAULT_HOURLY_RATE,
     show_cost_overlay: bool = False,
 ) -> dict[str, Any]:
     """Generate Plotly.js-compatible JSON for Gantt chart.
