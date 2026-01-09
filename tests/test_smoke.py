@@ -254,14 +254,26 @@ class TestWebApp:
 
     @pytest.fixture
     def app(self) -> Generator:
-        """Create a test application."""
-        # Create app with a temporary output directory
+        """Create a test application with valid project structure."""
         import tempfile
 
         from dsm_viewer.web.app import create_app
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            app = create_app(output_dir=Path(tmpdir))
+            # Create minimal valid project structure
+            # Expected: input/project_name/YYYYMMDD_HHMMSS_dsm_description/
+            project_dir = Path(tmpdir) / "test_project"
+            dsm_dir = project_dir / "20260101_000000_dsm_test"
+            dsm_dir.mkdir(parents=True)
+
+            # Create minimal required E3_4_tasks.csv with headers only
+            tasks_csv = dsm_dir / "E3_4_tasks.csv"
+            tasks_csv.write_text(
+                "ID,Name,Project,Priority,Team,Optimistic,Most_Likely,Pessimistic,"
+                "Feedforward,Feedback\n"
+            )
+
+            app = create_app(input_dir=Path(tmpdir))
             yield app
 
     @pytest.fixture
