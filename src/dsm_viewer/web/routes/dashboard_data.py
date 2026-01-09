@@ -9,6 +9,15 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from .overview_metrics import (
+    get_client_dependencies,
+    get_delivery_estimates,
+    get_first_milestone_with_fallback,
+    get_pending_decisions,
+    get_scenario_prices,
+    get_top_risk,
+)
+from .overview_validators import validate_overview_data
 from .utils import (
     calculate_pert_totals,
     find_simulation_files,
@@ -16,8 +25,11 @@ from .utils import (
     load_discount_viability,
     load_execution_report,
     load_features_by_project,
+    load_features_list,
     load_json_file,
     load_projects_summary,
+    load_questions,
+    load_tasks_list,
 )
 
 logger = logging.getLogger(__name__)
@@ -88,6 +100,29 @@ def prepare_overview_data(
     project_name = execution_path.name if execution_path.name else None
     cross_data = prepare_cross_methodology_data(input_dir, project_name)
 
+    # Load raw data for value-driven overview
+    questions = load_questions(execution_path, input_dir)
+    features_list = load_features_list(execution_path, input_dir)
+    tasks_list = load_tasks_list(execution_path, input_dir)
+
+    # Validate data availability for value-driven dashboard
+    overview_validation = validate_overview_data(
+        features=features_list,
+        tasks=tasks_list,
+        questions=questions,
+        cost_data=cost_data,
+        pricing_data=pricing_data,
+        dsm_stats=dsm_stats,
+    )
+
+    # Extract value-driven metrics (with stakeholder-friendly fallbacks)
+    first_milestone = get_first_milestone_with_fallback(features_list, cost_data, slot)
+    delivery_estimates = get_delivery_estimates(cost_data, slot)
+    top_risk = get_top_risk(dsm_stats, questions)
+    pending_decisions = get_pending_decisions(questions)
+    client_dependencies = get_client_dependencies(tasks_list)
+    scenario_prices = get_scenario_prices(pricing_data)
+
     return {
         "summary": summary,
         "cost_data": cost_data,
@@ -105,6 +140,15 @@ def prepare_overview_data(
         "dsm_stats": dsm_stats,
         "validation_status": validation_status,
         "cross_methodology": cross_data,
+        # Value-driven overview data
+        "overview_validation": overview_validation,
+        "first_milestone": first_milestone,
+        "delivery_estimates": delivery_estimates,
+        "top_risk": top_risk,
+        "pending_decisions": pending_decisions,
+        "client_dependencies": client_dependencies,
+        "scenario_prices": scenario_prices,
+        "questions": questions,
     }
 
 

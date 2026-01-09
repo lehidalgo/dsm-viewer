@@ -588,3 +588,111 @@ def load_discount_viability(
                 continue
 
     return []
+
+
+def load_questions(
+    execution_path: Path,
+    input_dir: Path | None,
+    config: DataSourceConfig | None = None,
+) -> list[dict[str, Any]]:
+    """Load questions from questions CSV.
+
+    Uses config.dsm_files.questions if provided.
+    Searches in base path and methodology subfolders.
+    """
+    if input_dir is None:
+        return []
+
+    base_path = input_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = input_dir / execution_path
+
+    if not base_path.exists():
+        return []
+
+    filename = config.dsm_files.questions if config else "E2_4_questions.csv"
+
+    # Search in base path and methodology subfolders
+    for search_path, _ in _get_search_paths(base_path):
+        csv_path = search_path / filename
+        if csv_path.exists():
+            try:
+                with csv_path.open(encoding="utf-8") as f:
+                    reader = csv.DictReader(f)
+                    return list(reader)
+            except (OSError, csv.Error):
+                continue
+
+    return []
+
+
+def load_features_list(
+    execution_path: Path,
+    input_dir: Path | None,
+    config: DataSourceConfig | None = None,
+) -> list[dict[str, Any]]:
+    """Load features as flat list from features CSV.
+
+    Uses config.dsm_files.features if provided.
+    Searches in base path and methodology subfolders.
+    """
+    if input_dir is None:
+        return []
+
+    base_path = input_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = input_dir / execution_path
+
+    if not base_path.exists():
+        return []
+
+    filename = config.dsm_files.features if config else "E2_3_features.csv"
+
+    # Search in base path and methodology subfolders
+    for search_path, _ in _get_search_paths(base_path):
+        csv_path = search_path / filename
+        if csv_path.exists():
+            try:
+                with csv_path.open(encoding="utf-8") as f:
+                    reader = csv.DictReader(f)
+                    return list(reader)
+            except (OSError, csv.Error):
+                continue
+
+    return []
+
+
+def load_tasks_list(
+    execution_path: Path,
+    input_dir: Path | None,
+    config: DataSourceConfig | None = None,
+) -> list[dict[str, Any]]:
+    """Load tasks as flat list from tasks CSV.
+
+    Uses config.dsm_files.tasks if provided.
+    Searches in base path and methodology subfolders.
+    """
+    if input_dir is None:
+        return []
+
+    base_path = input_dir.parent / execution_path
+    if not base_path.exists():
+        base_path = input_dir / execution_path
+
+    if not base_path.exists():
+        return []
+
+    filename = config.dsm_files.tasks if config else "E3_4_tasks.csv"
+
+    # Search in base path and methodology subfolders
+    for search_path, _ in _get_search_paths(base_path):
+        csv_path = search_path / filename
+        if csv_path.exists():
+            try:
+                with csv_path.open(encoding="utf-8") as f:
+                    reader = csv.DictReader(f)
+                    return list(reader)
+            except (OSError, csv.Error):
+                continue
+
+    return []

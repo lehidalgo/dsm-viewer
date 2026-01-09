@@ -1,0 +1,150 @@
+<!-- Data Quality Section (collapsible, for analysts) -->
+<details class="bg-ink-50 border border-ink-200 mt-8">
+    <summary class="px-4 py-3 text-sm text-ink-600 cursor-pointer hover:bg-ink-100 transition-colors flex items-center justify-between">
+        <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Data Quality Status
+        </span>
+        {% if overview_validation %}
+            <span class="flex items-center gap-2">
+                <span class="text-xs px-2 py-0.5 {% if overview_validation.data_quality_score >= 85 %}bg-positive-100 text-positive-700{% elif overview_validation.data_quality_score >= 50 %}bg-amber-100 text-amber-700{% else %}bg-ink-200 text-ink-600{% endif %}">
+                    {{ overview_validation.data_quality_label }}
+                </span>
+                <span class="text-xs text-ink-400">{{ overview_validation.data_quality_score }}%</span>
+            </span>
+        {% endif %}
+    </summary>
+    <div class="p-4 border-t border-ink-200 bg-white">
+        {% if overview_validation %}
+            <!-- Data availability grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_cost_data %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_cost_data %}text-ink-700{% else %}text-ink-400{% endif %}">Cost Analysis</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_pricing_data %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_pricing_data %}text-ink-700{% else %}text-ink-400{% endif %}">Pricing Data</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_dsm_data %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_dsm_data %}text-ink-700{% else %}text-ink-400{% endif %}">DSM Analysis</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_questions %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_questions %}text-ink-700{% else %}text-ink-400{% endif %}">Questions</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_milestone_dates %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_milestone_dates %}text-ink-700{% else %}text-ink-400{% endif %}">Milestone Dates</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm">
+                    {% if overview_validation.has_dependency_types %}
+                        <svg class="w-4 h-4 text-positive-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    {% else %}
+                        <svg class="w-4 h-4 text-ink-300"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    {% endif %}
+                    <span class="{% if overview_validation.has_dependency_types %}text-ink-700{% else %}text-ink-400{% endif %}">Dependency Types</span>
+                </div>
+            </div>
+            <!-- Recommendations -->
+            {% if overview_validation.recommendations %}
+                <div class="border-t border-ink-100 pt-3">
+                    <p class="text-xs text-ink-500 uppercase tracking-wider mb-2">Recommendations to improve data quality</p>
+                    <ul class="space-y-1">
+                        {% for rec in overview_validation.recommendations %}
+                            <li class="text-sm text-ink-600 flex items-start gap-2">
+                                <span class="text-ink-400">•</span>
+                                <span>{{ rec }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="text-sm text-ink-500">No validation data available</p>
+        {% endif %}
+    </div>
+</details>

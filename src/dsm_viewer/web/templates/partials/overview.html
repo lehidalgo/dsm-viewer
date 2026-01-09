@@ -1,288 +1,26 @@
-<!-- Overview Dashboard - Executive Summary for Stakeholders -->
+<!-- Overview Dashboard - Stakeholder-Ready Executive Summary -->
 <div class="p-6 space-y-6">
-    <!-- Project Identity Header - Always visible -->
-    <div class="border-b border-ink-200 pb-4">
-        <div class="flex items-start justify-between">
-            <div>
-                {% if project_info and project_info.name %}
-                    <h1 class="text-2xl font-light text-ink-900">{{ project_info.name }}</h1>
-                    <div class="flex items-center gap-3 mt-2 text-sm text-ink-500">
-                        {% if project_info.code %}<span class="font-mono bg-ink-100 px-2 py-0.5">{{ project_info.code }}</span>{% endif %}
-                        {% if project_info.run_id %}<span class="text-ink-400">Run: {{ project_info.run_id[:12] }}...</span>{% endif %}
-                    </div>
-                {% else %}
-                    <h1 class="text-2xl font-light text-ink-900">Project Overview</h1>
-                    <p class="text-sm text-ink-500 mt-1">Executive summary and key metrics</p>
-                {% endif %}
-            </div>
-            <div class="text-right text-sm">
-                {% if summary.selected_discount is not none %}
-                    <span class="inline-flex items-center px-2.5 py-1 bg-ink-100 text-ink-700 font-medium">
-                        {{ summary.selected_discount }}% discount applied
-                    </span>
-                {% endif %}
-                {% if selected_slot %}<span class="block mt-1 text-ink-400">Configuration: Slot {{ selected_slot }}</span>{% endif %}
-            </div>
+    <!-- Project Identity Header -->
+    {% include "partials/overview/header.html" %}
+    {% if summary and (summary.has_cost_data or csv_counts or dsm_stats) %}
+        <!-- HERO STRIP: First Milestone + Delivery KPIs -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Time-to-First-Demo (Priority 1) - spans 1 column -->
+            <div class="lg:col-span-1">{% include "partials/overview/first_milestone.html" %}</div>
+            <!-- Delivery Estimates P50/P85 (Priority 2) - spans 2 columns -->
+            <div class="lg:col-span-2">{% include "partials/overview/delivery_kpis.html" %}</div>
         </div>
-    </div>
-    {% if summary.has_cost_data or csv_counts or dsm_stats %}
-        <!-- Risk Alert Banner - High Feedback Loops -->
-        {% if dsm_stats and dsm_stats.feedback_loops and dsm_stats.feedback_loops > 10 %}
-            <div class="bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
-                <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <div>
-                    <p class="font-medium text-amber-800">High Iteration Risk Detected</p>
-                    <p class="text-sm text-amber-700 mt-1">
-                        {{ dsm_stats.feedback_loops }} feedback loops found in task dependencies.
-                        This indicates potential rework cycles that may extend timeline and increase costs.
-                        <button onclick="loadDashboardTab('timeline')"
-                                class="underline hover:no-underline ml-1">View DSM analysis</button>
-                    </p>
-                </div>
-            </div>
-        {% endif %}
-        <!-- Risk Alert Banner - Discount Exceeds Safe -->
-        {% if summary.discount_data and summary.selected_discount is not none and summary.max_safe_discount is not none %}
-            {% if summary.selected_discount > summary.max_safe_discount %}
-                <div class="bg-red-50 border border-red-200 p-4 flex items-start gap-3">
-                    <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                        <p class="font-medium text-red-800">Discount Exceeds Safe Threshold</p>
-                        <p class="text-sm text-red-700 mt-1">
-                            Current discount ({{ summary.selected_discount }}%) exceeds the maximum safe discount ({{ summary.max_safe_discount }}%).
-                            Consider reducing the discount to maintain profitability.
-                        </p>
-                    </div>
-                </div>
-            {% endif %}
-        {% endif %}
-        <!-- Executive KPIs Row - The Bottom Line -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Duration -->
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Delivery Time</p>
-                <p class="text-2xl font-light text-ink-900 mt-2"
-                   data-field="duration-p85">
-                    {% if summary.duration_p85 %}
-                        {{ "%.0f"|format(summary.duration_p85) }} <span class="text-sm text-ink-400">days</span>
-                    {% elif pert_totals and pert_totals.pert_expected %}
-                        {{ "%.0f"|format(pert_totals.pert_expected) }} <span class="text-sm text-ink-400">days</span>
-                    {% else %}
-                        —
-                    {% endif %}
-                </p>
-                <p class="text-xs text-ink-400 mt-2">85% confidence estimate</p>
-            </div>
-            <!-- Internal Cost -->
-            <div class="bg-white border border-ink-200 p-4">
-                <p class="text-xs text-ink-400 uppercase tracking-wider">Our Cost</p>
-                <p class="text-2xl font-light text-ink-900 mt-2"
-                   data-field="internal-cost">
-                    {% if summary.cost_p85 %}
-                        {{ "{:,.0f}".format(summary.cost_p85) }} <span class="text-sm text-ink-400">EUR</span>
-                    {% else %}
-                        —
-                    {% endif %}
-                </p>
-                <p class="text-xs text-ink-400 mt-2">Internal delivery cost</p>
-            </div>
-            <!-- Margin -->
-            {% if summary.discount_data %}
-                {% set margin = summary.discount_data.margin_p85 or 0 %}
-                <div class="bg-white border border-ink-200 p-4">
-                    <p class="text-xs text-ink-400 uppercase tracking-wider">Expected Profit</p>
-                    <p class="text-2xl font-light mt-2 {% if margin < 0 %}text-negative{% elif margin < 1000 %}text-caution{% else %}text-positive{% endif %}"
-                       data-field="margin">
-                        {{ "{:,.0f}".format(margin) }} <span class="text-sm text-ink-400">EUR</span>
-                    </p>
-                    <p class="text-xs text-ink-400 mt-2">At {{ summary.selected_discount }}% discount</p>
-                </div>
-            {% else %}
-                <div class="bg-white border border-ink-200 p-4">
-                    <p class="text-xs text-ink-400 uppercase tracking-wider">Safe Discount</p>
-                    <p class="text-2xl font-light text-ink-900 mt-2">
-                        {% if summary.max_safe_discount is not none %}
-                            {{ summary.max_safe_discount }}%
-                        {% else %}
-                            —
-                        {% endif %}
-                    </p>
-                    <p class="text-xs text-ink-400 mt-2">Max discount with 85% profit probability</p>
-                </div>
-            {% endif %}
-            <!-- Profit Probability -->
-            {% if summary.discount_data %}
-                {% set prob = (summary.discount_data.profit_probability or 0) * 100 %}
-                <div class="bg-white border border-ink-200 p-4">
-                    <p class="text-xs text-ink-400 uppercase tracking-wider">Success Rate</p>
-                    <p class="text-2xl font-light mt-2 {% if prob < 50 %}text-negative{% elif prob < 85 %}text-caution{% else %}text-positive{% endif %}">
-                        {{ "%.0f"|format(prob) }}%
-                    </p>
-                    <p class="text-xs text-ink-400 mt-2">Probability of profit (Monte Carlo)</p>
-                </div>
-            {% else %}
-                <div class="bg-white border border-ink-200 p-4">
-                    <p class="text-xs text-ink-400 uppercase tracking-wider">Total Work Items</p>
-                    <p class="text-2xl font-light text-ink-900 mt-2">
-                        {% if dsm_stats and dsm_stats.total_tasks %}
-                            {{ dsm_stats.total_tasks }}
-                        {% elif csv_counts and csv_counts.tasks %}
-                            {{ csv_counts.tasks }}
-                        {% else %}
-                            —
-                        {% endif %}
-                    </p>
-                    <p class="text-xs text-ink-400 mt-2">Tasks to complete</p>
-                </div>
-            {% endif %}
-        </div>
-        <!-- Two Column Layout: Scope + Project Health -->
+        <!-- Priority 3: #1 Risk + Mitigation (business language) -->
+        {% include "partials/overview/risk_banner.html" %}
+        <!-- Priority 4 & 6: Decisions + Dependencies Row -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Scope Breakdown - Visual Flow -->
-            {% if csv_counts %}
-                <div class="bg-white border border-ink-200 p-5">
-                    <h3 class="text-sm font-medium text-ink-700 mb-4">Scope Breakdown</h3>
-                    <p class="text-xs text-ink-500 mb-4">How user needs decompose into deliverable work</p>
-                    <div class="flex items-center justify-between">
-                        <!-- Personas -->
-                        <div class="text-center flex-1">
-                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
-                                <span class="text-lg font-light text-ink-700">{{ csv_counts.personas or 0 }}</span>
-                            </div>
-                            <p class="text-xs text-ink-500">Users</p>
-                        </div>
-                        <div class="text-ink-300 text-lg">→</div>
-                        <!-- Features -->
-                        <div class="text-center flex-1">
-                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
-                                <span class="text-lg font-light text-ink-700">{{ csv_counts.features or 0 }}</span>
-                            </div>
-                            <p class="text-xs text-ink-500">Features</p>
-                        </div>
-                        <div class="text-ink-300 text-lg">→</div>
-                        <!-- Stories -->
-                        <div class="text-center flex-1">
-                            <div class="inline-flex items-center justify-center w-12 h-12 bg-ink-100 rounded-full mb-2">
-                                <span class="text-lg font-light text-ink-700">{{ csv_counts.stories or 0 }}</span>
-                            </div>
-                            <p class="text-xs text-ink-500">Stories</p>
-                        </div>
-                        <div class="text-ink-300 text-lg">→</div>
-                        <!-- Tasks -->
-                        <div class="text-center flex-1">
-                            <div class="inline-flex items-center justify-center w-12 h-12 bg-accent-100 rounded-full mb-2">
-                                <span class="text-lg font-medium text-accent-700">{{ csv_counts.tasks or 0 }}</span>
-                            </div>
-                            <p class="text-xs text-ink-500">Tasks</p>
-                        </div>
-                    </div>
-                    {% if pert_totals and pert_totals.pert_expected %}
-                        <div class="mt-4 pt-4 border-t border-ink-100 flex items-center justify-between text-sm">
-                            <span class="text-ink-500">Estimated effort</span>
-                            <span class="font-medium text-ink-700">
-                                {{ "%.1f"|format(pert_totals.pert_expected) }} days
-                                <span class="text-ink-400 font-normal">(±{{ "%.1f"|format(pert_totals.pert_std or 0) }})</span>
-                            </span>
-                        </div>
-                    {% endif %}
-                </div>
-            {% endif %}
-            <!-- Project Health / Complexity Metrics -->
-            {% if dsm_stats and dsm_stats.total_tasks %}
-                <div class="bg-white border border-ink-200 p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-sm font-medium text-ink-700">Project Complexity</h3>
-                            <p class="text-xs text-ink-500 mt-0.5">Task interdependencies and risk indicators</p>
-                        </div>
-                        <button onclick="loadDashboardTab('timeline')"
-                                class="text-xs text-accent-600 hover:text-accent-800">View details →</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-3 bg-ink-50">
-                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.total_tasks }}</p>
-                            <p class="text-xs text-ink-500 mt-1">Work items</p>
-                        </div>
-                        <div class="p-3 bg-ink-50">
-                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.total_dependencies }}</p>
-                            <p class="text-xs text-ink-500 mt-1">Dependencies</p>
-                        </div>
-                        <div class="p-3 bg-ink-50">
-                            <p class="text-2xl font-light text-ink-800">{{ dsm_stats.clusters or 0 }}</p>
-                            <p class="text-xs text-ink-500 mt-1">Work packages</p>
-                        </div>
-                        <div class="p-3 {% if dsm_stats.feedback_loops > 10 %}bg-amber-50{% elif dsm_stats.feedback_loops > 5 %}bg-amber-50/50{% else %}bg-ink-50{% endif %}">
-                            <p class="text-2xl font-light {% if dsm_stats.feedback_loops > 10 %}text-amber-700{% elif dsm_stats.feedback_loops > 5 %}text-caution{% else %}text-ink-800{% endif %}">
-                                {{ dsm_stats.feedback_loops or 0 }}
-                            </p>
-                            <p class="text-xs {% if dsm_stats.feedback_loops > 5 %}text-amber-600{% else %}text-ink-500{% endif %} mt-1">
-                                Iteration risks
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            {% elif projects_summary and projects_summary|length > 0 %}
-                <!-- Sub-Projects if no DSM but sub-projects exist -->
-                <div class="bg-white border border-ink-200 p-5">
-                    <h3 class="text-sm font-medium text-ink-700 mb-4">Sub-Projects ({{ projects_summary|length }})</h3>
-                    <div class="space-y-2">
-                        {% for project in projects_summary %}
-                            <div class="flex items-center justify-between p-2 bg-ink-50 border border-ink-100">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-mono text-xs bg-ink-200 px-2 py-0.5 text-ink-700">{{ project.code or project.Code or '?' }}</span>
-                                    <span class="text-sm text-ink-700">{{ project.name or project.Name or 'Unknown' }}</span>
-                                </div>
-                                {% set feat_count = project.features or project.feature_count or 0 %}
-                                <span class="text-xs text-ink-500">{{ feat_count }} features</span>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </div>
-            {% endif %}
+            {% include "partials/overview/decisions.html" %}
+            {% include "partials/overview/dependencies.html" %}
         </div>
-        <!-- Cross-Methodology Data Insights -->
-        {% include "partials/cross_methodology.html" %}
-        <!-- Financial Summary - Only if discount data exists and rates differ -->
-        {% if summary.discount_data %}
-            {% set dd = summary.discount_data %}
-            {% set market = summary.market_rate or 67 %}
-            {% set effective = dd.effective_rate or market %}
-            {% if summary.selected_discount > 0 %}
-                <div class="bg-white border border-ink-200 p-5">
-                    <h3 class="text-sm font-medium text-ink-700 mb-4">Billing Impact</h3>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div>
-                            <p class="text-xs text-ink-400">List Rate</p>
-                            <p class="text-lg font-light text-ink-800">{{ "%.0f"|format(market) }} EUR/h</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-ink-400">After {{ summary.selected_discount }}% Discount</p>
-                            <p class="text-lg font-light {% if effective < market * 0.7 %}text-caution{% else %}text-ink-800{% endif %}">
-                                {{ "%.2f"|format(effective) }} EUR/h
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-ink-400">Expected Revenue</p>
-                            <p class="text-lg font-light text-ink-800">{{ "{:,.0f}".format(dd.revenue_p85 or 0) }} EUR</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-ink-400">Billable Hours</p>
-                            <p class="text-lg font-light text-ink-800">{{ "{:,.0f}".format(summary.hours_p85 or 0) }} h</p>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
-        {% endif %}
+        <!-- Priority 5: Price by Scenario -->
+        {% include "partials/overview/prices.html" %}
+        <!-- Secondary: Scope + Complexity + Billing -->
+        {% include "partials/overview/scope.html" %}
         <!-- Phase Timeline -->
         <div class="bg-white border border-ink-200">
             <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
@@ -307,7 +45,7 @@
                 </div>
             </div>
         </div>
-        <!-- Monte Carlo Simulation - Dynamic Visualization -->
+        <!-- Monte Carlo Simulation -->
         {% if has_simulation %}
             <div class="bg-white border border-ink-200">
                 <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
@@ -316,12 +54,9 @@
                         <p class="text-xs text-ink-500 mt-0.5">How team size affects delivery time (Monte Carlo simulation)</p>
                     </div>
                     <div class="flex items-center gap-3">
-                        <!-- Annotation Toggle -->
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs text-ink-400">Show deltas:</span>
-                            <div id="annotation-toggle" class="flex gap-0.5">
-                                <!-- Toggle buttons populated by JavaScript -->
-                            </div>
+                            <div id="annotation-toggle" class="flex gap-0.5"></div>
                         </div>
                         <button onclick="refreshSimulationChart('{{ execution }}')"
                                 class="p-1.5 text-ink-400 hover:text-ink-600 transition-colors"
@@ -332,7 +67,6 @@
                         </button>
                     </div>
                 </div>
-                <!-- Interactive Chart -->
                 <div id="simulation-chart-container" class="p-4" style="height: 380px;">
                     <div class="flex items-center justify-center h-full text-ink-400">
                         <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -341,7 +75,6 @@
                         </svg>
                     </div>
                 </div>
-                <!-- Delta Table - Improvement Summary -->
                 <div id="delta-table-panel" class="border-t border-ink-100 p-4 bg-white">
                     <div class="flex items-center justify-between mb-3">
                         <div>
@@ -349,11 +82,8 @@
                             <p class="text-xs text-ink-400 mt-0.5">Time reduction when adding each developer</p>
                         </div>
                     </div>
-                    <div id="delta-table">
-                        <!-- Table populated by JavaScript -->
-                    </div>
+                    <div id="delta-table"></div>
                 </div>
-                <!-- Statistics Report Panel -->
                 <div id="simulation-stats-panel"
                      class="border-t border-ink-100 p-4 bg-ink-50">
                     <div class="flex items-center justify-between mb-3">
@@ -361,10 +91,7 @@
                         <span class="text-xs text-ink-400" id="simulation-run-count">Loading...</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
-                         id="stats-summary-cards">
-                        <!-- Cards populated by JavaScript -->
-                    </div>
-                    <!-- Business Interpretation -->
+                         id="stats-summary-cards"></div>
                     <div id="stats-interpretation"
                          class="mt-4 p-4 bg-white border border-ink-200 rounded-lg">
                         <p class="text-sm text-ink-600">Loading analysis...</p>
@@ -372,24 +99,10 @@
                 </div>
             </div>
         {% endif %}
-        <!-- Quick Navigation - Storytelling Flow -->
-        <div class="bg-ink-50 border border-ink-200 p-4">
-            <p class="text-xs text-ink-500 uppercase tracking-wider mb-3">Continue the Analysis</p>
-            <div class="flex flex-wrap gap-2">
-                <button onclick="loadDashboardTab('timeline')"
-                        class="px-4 py-2 text-sm text-ink-700 bg-white border border-ink-200 hover:border-ink-400 hover:bg-ink-50 transition-colors">
-                    Timeline & Dependencies →
-                </button>
-                <button onclick="loadDashboardTab('costs')"
-                        class="px-4 py-2 text-sm text-ink-700 bg-white border border-ink-200 hover:border-ink-400 hover:bg-ink-50 transition-colors">
-                    Cost Analysis →
-                </button>
-                <button onclick="loadDashboardTab('pricing')"
-                        class="px-4 py-2 text-sm text-ink-700 bg-white border border-ink-200 hover:border-ink-400 hover:bg-ink-50 transition-colors">
-                    Pricing Recommendations →
-                </button>
-            </div>
-        </div>
+        <!-- Quick Navigation -->
+        {% include "partials/overview/nav.html" %}
+        <!-- Data Quality (collapsible, for analysts - at bottom) -->
+        {% include "partials/overview/data_quality.html" %}
     {% else %}
         <!-- No Data State -->
         <div class="bg-white border border-ink-200 p-12 text-center">
@@ -499,7 +212,7 @@ if (typeof loadSimulationChart === 'function') {
     loadSimulationChart('{{ execution }}');
 }
 
-// Also subscribe to sidebar param changes
+// Subscribe to sidebar param changes
 if (typeof window.onSidebarParamsChange === 'undefined') {
     window.onSidebarParamsChange = [];
 }

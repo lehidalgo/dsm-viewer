@@ -1,0 +1,66 @@
+<!-- Delivery Estimates P50/P85 KPI Cards -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- P50 Duration -->
+    <div class="bg-white border border-ink-200 p-4">
+        <p class="text-xs text-ink-400 uppercase tracking-wider">Delivery P50</p>
+        <p class="text-2xl font-light text-ink-900 mt-2">
+            {% if delivery_estimates and delivery_estimates.p50 %}
+                {{ "%.0f"|format(delivery_estimates.p50) }} <span class="text-sm text-ink-400">days</span>
+            {% elif summary and summary.duration_p85 %}
+                {{ "%.0f"|format(summary.duration_p85 * 0.85) }} <span class="text-sm text-ink-400">days</span>
+            {% else %}
+                <span class="text-ink-300">-</span>
+            {% endif %}
+        </p>
+        <p class="text-xs text-ink-400 mt-2">50% confidence</p>
+    </div>
+    <!-- P85 Duration -->
+    <div class="bg-white border border-ink-200 p-4">
+        <p class="text-xs text-ink-400 uppercase tracking-wider">Delivery P85</p>
+        <p class="text-2xl font-light text-ink-900 mt-2">
+            {% if delivery_estimates and delivery_estimates.p85 %}
+                {{ "%.0f"|format(delivery_estimates.p85) }} <span class="text-sm text-ink-400">days</span>
+            {% elif summary and summary.duration_p85 %}
+                {{ "%.0f"|format(summary.duration_p85) }} <span class="text-sm text-ink-400">days</span>
+            {% else %}
+                <span class="text-ink-300">-</span>
+            {% endif %}
+        </p>
+        <p class="text-xs text-ink-400 mt-2">85% confidence</p>
+    </div>
+    <!-- Internal Cost -->
+    <div class="bg-white border border-ink-200 p-4">
+        <p class="text-xs text-ink-400 uppercase tracking-wider">Our Cost</p>
+        <p class="text-2xl font-light text-ink-900 mt-2">
+            {% if summary and summary.cost_p85 %}
+                {{ "{:,.0f}".format(summary.cost_p85) }} <span class="text-sm text-ink-400">EUR</span>
+            {% else %}
+                <span class="text-ink-300">-</span>
+            {% endif %}
+        </p>
+        <p class="text-xs text-ink-400 mt-2">P85 estimate</p>
+    </div>
+    <!-- Margin or Profit Probability -->
+    {% if summary and summary.discount_data %}
+        {% set margin = summary.discount_data.margin_p85 or 0 %}
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Expected Profit</p>
+            <p class="text-2xl font-light mt-2 {% if margin < 0 %}text-negative{% elif margin < 1000 %}text-caution{% else %}text-positive{% endif %}">
+                {{ "{:,.0f}".format(margin) }} <span class="text-sm text-ink-400">EUR</span>
+            </p>
+            <p class="text-xs text-ink-400 mt-2">At {{ summary.selected_discount }}% discount</p>
+        </div>
+    {% else %}
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Safe Discount</p>
+            <p class="text-2xl font-light text-ink-900 mt-2">
+                {% if summary and summary.max_safe_discount is not none %}
+                    {{ summary.max_safe_discount }}%
+                {% else %}
+                    <span class="text-ink-300">-</span>
+                {% endif %}
+            </p>
+            <p class="text-xs text-ink-400 mt-2">Max 85% profit probability</p>
+        </div>
+    {% endif %}
+</div>

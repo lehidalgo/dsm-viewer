@@ -1,0 +1,36 @@
+<!-- Recommended Prices by Scenario -->
+{% if scenario_prices %}
+    <div class="bg-white border border-ink-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-ink-700">Recommended Price by Scenario</h3>
+            <button onclick="loadDashboardTab('pricing')"
+                    class="text-xs text-accent-600 hover:text-accent-800">View details</button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead>
+                    <tr class="border-b border-ink-200">
+                        <th class="text-left py-2 text-xs text-ink-500 uppercase tracking-wider">Configuration</th>
+                        <th class="text-right py-2 text-xs text-ink-500 uppercase tracking-wider">Price</th>
+                        <th class="text-right py-2 text-xs text-ink-500 uppercase tracking-wider">Margin</th>
+                        <th class="text-right py-2 text-xs text-ink-500 uppercase tracking-wider">Loss Risk</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                    {% for scenario in scenario_prices[:5] %}
+                        <tr class="hover:bg-ink-50">
+                            <td class="py-2 font-medium text-ink-700">{{ scenario.name }}</td>
+                            <td class="py-2 text-right text-ink-600">{{ "{:,.0f}".format(scenario.price) }} EUR</td>
+                            <td class="py-2 text-right text-ink-600">{{ "%.0f"|format(scenario.margin_pct) }}%</td>
+                            <td class="py-2 text-right">
+                                <span class="{% if scenario.loss_prob <= 5 %}text-positive{% elif scenario.loss_prob <= 15 %}text-caution{% else %}text-negative{% endif %}">
+                                    {{ "%.0f"|format(scenario.loss_prob) }}%
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

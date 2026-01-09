@@ -1,0 +1,45 @@
+<!-- Client Dependencies (max 5) with graceful empty state -->
+<div class="bg-white border border-ink-200 p-5">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-medium text-ink-700">External Dependencies</h3>
+        {% if client_dependencies %}
+            <span class="text-xs text-ink-400">{{ client_dependencies|length }} items</span>
+        {% endif %}
+    </div>
+    {% if client_dependencies %}
+        <div class="space-y-2">
+            {% for dep in client_dependencies[:5] %}
+                <div class="flex items-center justify-between p-2 bg-ink-50">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-ink-700 truncate">{{ dep.name }}</p>
+                        {% if dep.feature %}<p class="text-xs text-ink-400">{{ dep.feature }}</p>{% endif %}
+                    </div>
+                    <div class="flex items-center gap-2 ml-3">
+                        {% if dep.inferred %}<span class="text-[10px] px-1 py-0.5 bg-ink-200 text-ink-500">inferred</span>{% endif %}
+                        <span class="text-xs px-2 py-0.5 {% if dep.dependency_type == 'CLIENT' %}bg-purple-100 text-purple-700{% elif dep.dependency_type == 'VENDOR' %}bg-blue-100 text-blue-700{% else %}bg-ink-200 text-ink-600{% endif %}">
+                            {{ dep.dependency_type }}
+                        </span>
+                        {% if dep.status %}
+                            <span class="w-2 h-2 rounded-full {% if dep.status|upper == 'DONE' or dep.status|upper == 'COMPLETE' %}bg-positive{% elif dep.status|upper == 'BLOCKED' %}bg-negative{% else %}bg-caution{% endif %}"></span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% if client_dependencies|length > 5 %}
+            <p class="text-xs text-ink-400 mt-3 text-center">+{{ client_dependencies|length - 5 }} more dependencies</p>
+        {% endif %}
+    {% else %}
+        <!-- Graceful empty state - not an error -->
+        <div class="text-center py-6">
+            <svg class="w-8 h-8 mx-auto text-positive-500 mb-2"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm text-positive-600">No external dependencies</p>
+            <p class="text-xs text-ink-400 mt-1">All work is internally managed</p>
+        </div>
+    {% endif %}
+</div>
