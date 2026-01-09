@@ -240,18 +240,19 @@ DSM Viewer expects projects organized with both DSM Planning and DACU data.
 
 ```
 input/
-├── project-name/
-│   ├── DSM_Planning/           # Or timestamped folder (e.g., 20260106_181207_dsm_xxx)
-│   │   ├── E1_Personas.csv
-│   │   ├── E2_Projects.csv
-│   │   ├── E3_Features.csv
-│   │   ├── E4_Stories.csv
-│   │   ├── E5_Tasks.csv
-│   │   ├── E6_Tests.csv
-│   │   ├── E7_Questions.csv
+├── YYYYMMDD_HHMMSS_project_name/       # Timestamped project folder
+│   ├── YYYYMMDD_HHMMSS_dsm_name/       # DSM Planning methodology folder
+│   │   ├── E2_1_personas.csv
+│   │   ├── E2_2_projects.csv
+│   │   ├── E2_3_features.csv
+│   │   ├── E2_4_questions.csv
+│   │   ├── E3_1_stories.csv
+│   │   ├── E3_4_tasks.csv
+│   │   ├── E3_5_tests.csv
+│   │   ├── E4_3_metrics.csv
 │   │   └── execution_state.json
 │   │
-│   └── DACU/                   # Or timestamped folder (e.g., 20260106_190353_dacu_xxx)
+│   └── YYYYMMDD_HHMMSS_dacu_name/      # DACU methodology folder
 │       ├── cost_analysis.json
 │       ├── dsm_relations_clusters.json
 │       ├── discount_viability.csv
@@ -264,7 +265,7 @@ input/
 
 ### DSM Planning Files
 
-#### E1_Personas.csv
+#### E2_1_personas.csv
 
 Defines user personas for the project.
 
@@ -280,7 +281,7 @@ Defines user personas for the project.
 | `permissions` | No | System permissions |
 | `quote` | No | Representative quote |
 
-#### E2_Projects.csv
+#### E2_2_projects.csv
 
 Defines sub-projects within the main project.
 
@@ -290,7 +291,7 @@ Defines sub-projects within the main project.
 | `name` | Yes | Project name |
 | `description` | No | Project description |
 
-#### E3_Features.csv
+#### E2_3_features.csv
 
 Defines features/epics.
 
@@ -305,7 +306,19 @@ Defines features/epics.
 | `is_mvp` | No | Is MVP feature (true/false) |
 | `business_priority` | No | Priority (High, Medium, Low) |
 
-#### E4_Stories.csv
+#### E2_4_questions.csv
+
+Tracks open questions.
+
+| Column | Required | Description |
+|--------|----------|-------------|
+| `id` | Yes | Question ID |
+| `question` | Yes | Question text |
+| `status` | No | Status (Open, Resolved) |
+| `owner` | No | Owner persona ID |
+| `answer` | No | Answer if resolved |
+
+#### E3_1_stories.csv
 
 Defines user stories.
 
@@ -321,7 +334,7 @@ Defines user stories.
 | `story_points` | No | Story points estimate |
 | `status` | No | Story status |
 
-#### E5_Tasks.csv
+#### E3_4_tasks.csv
 
 Defines tasks with PERT estimates.
 
@@ -341,7 +354,7 @@ Defines tasks with PERT estimates.
 | `priority` | No | Priority (High, Medium, Low) |
 | `status` | No | Status (PENDING, IN_PROGRESS, COMPLETED, BLOCKED) |
 
-#### E6_Tests.csv
+#### E3_5_tests.csv
 
 Defines test cases.
 
@@ -353,17 +366,17 @@ Defines test cases.
 | `steps` | No | Test steps |
 | `expected_result` | No | Expected result |
 
-#### E7_Questions.csv
+#### E4_3_metrics.csv
 
-Tracks open questions.
+Defines project metrics and KPIs.
 
 | Column | Required | Description |
 |--------|----------|-------------|
-| `id` | Yes | Question ID |
-| `question` | Yes | Question text |
-| `status` | No | Status (Open, Resolved) |
-| `owner` | No | Owner persona ID |
-| `answer` | No | Answer if resolved |
+| `id` | Yes | Metric ID |
+| `name` | Yes | Metric name |
+| `description` | No | Metric description |
+| `target_value` | No | Target value |
+| `current_value` | No | Current value |
 
 ### DACU Files
 
@@ -491,11 +504,8 @@ uv run dsm-viewer serve config/sample.yaml
 # Run cost analysis only (no server)
 uv run dsm-viewer analyze config/sample.yaml
 
-# Authenticate with Google Drive
-uv run dsm-viewer auth login
-
-# Check authentication status
-uv run dsm-viewer auth status
+# Authenticate with Google Drive (opens browser for Google sign-in)
+uv run dsm-viewer auth
 ```
 
 ### Configuration
@@ -781,7 +791,7 @@ refactor(costing): simplify calculation logic
 Ensure your input directory structure matches the expected format:
 - Projects should be top-level directories
 - Each project needs either DSM Planning or DACU data (or both)
-- Check file naming matches expected patterns (E1_Personas.csv, etc.)
+- Check file naming matches expected patterns (E2_1_personas.csv, E3_4_tasks.csv, etc.)
 
 #### "Google Drive authentication failed"
 
