@@ -9,35 +9,20 @@ import csv
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 
-from dsm_viewer.web.routes.utils import find_tasks_csv
+from ..dependencies import get_input_dir
+from .utils import find_tasks_csv
 
 router = APIRouter(prefix="/api/chart", tags=["charts"])
 
-# These will be set by the app factory
-_input_dir: Path | None = None
 
-
-def configure(input_dir: Path) -> None:
-    """Configure the chart API router with dependencies.
-
-    Args:
-        input_dir: Base input directory.
-    """
-    global _input_dir
-    _input_dir = input_dir
-
-
-def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
+def _find_config_for_execution(execution_path: Path, input_dir: Path) -> dict[str, Any] | None:
     """Find and load config YAML for an execution."""
-    if _input_dir is None:
-        return None
-
     # Try to find config in execution directory or parent
-    base_path = _input_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _input_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -59,7 +44,7 @@ def _find_config_for_execution(execution_path: Path) -> dict[str, Any] | None:
     # Try project-level config (e.g., config/uae_agentic.yaml)
     project_name = execution_path.parts[1] if len(execution_path.parts) > 1 else None
     if project_name:
-        project_config = _input_dir.parent / "config" / f"{project_name}.yaml"
+        project_config = input_dir.parent / "config" / f"{project_name}.yaml"
         if project_config.exists():
             try:
                 import yaml
@@ -78,6 +63,7 @@ async def chart_gantt(
     color_by: str = "cluster",
     hourly_rate: float = 50.0,
     show_cost_overlay: bool = False,
+    input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Generate Gantt chart JSON data.
 
@@ -87,6 +73,7 @@ async def chart_gantt(
         color_by: Color scheme - "cluster", "priority", or "team".
         hourly_rate: Hourly rate for cost calculations.
         show_cost_overlay: Whether to show cost overlay bars.
+        input_dir: Injected input directory.
 
     Returns:
         Plotly chart data and layout.
@@ -96,13 +83,13 @@ async def chart_gantt(
     from ..charts.gantt import generate_gantt_json
 
     execution_path = Path(execution)
-    tasks_csv = find_tasks_csv(execution_path, _input_dir)
+    tasks_csv = find_tasks_csv(execution_path, input_dir)
 
     if not tasks_csv:
         return {"error": "No tasks CSV file found for this execution"}
 
     # Try to find config and build column mapping
-    config = _find_config_for_execution(execution_path)
+    config = _find_config_for_execution(execution_path, input_dir)
     column_mapping = build_column_mapping(config) if config else None
 
     return generate_gantt_json(
@@ -116,35 +103,37 @@ async def chart_gantt(
 
 
 @router.get("/csv/{execution:path}")
-async def chart_csv_data(execution: str, file: str) -> dict[str, Any]:
+async def chart_csv_data(
+    execution: str,
+    file: str,
+    input_dir: Path = Depends(get_input_dir),
+) -> dict[str, Any]:
     """Load CSV file and return as JSON for data table.
 
     Args:
         execution: Execution path.
         file: CSV filename to load.
+        input_dir: Injected input directory.
 
     Returns:
         JSON with columns and data arrays.
     """
-    if _input_dir is None:
-        return {"error": "Dashboard not configured"}
-
     execution_path = Path(execution)
 
     # Find base path
-    base_path = _input_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _input_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
-        return {"error": "Execution path not found"}
+        raise HTTPException(status_code=404, detail="Execution path not found")
 
     # Sanitize filename to prevent path traversal
     safe_file = Path(file).name
     csv_path = base_path / safe_file
 
     if not csv_path.exists() or csv_path.suffix.lower() != ".csv":
-        return {"error": f"CSV file not found: {safe_file}"}
+        raise HTTPException(status_code=404, detail=f"CSV file not found: {safe_file}")
 
     try:
         with csv_path.open(encoding="utf-8") as f:
@@ -159,4 +148,4 @@ async def chart_csv_data(execution: str, file: str) -> dict[str, Any]:
             "filename": safe_file,
         }
     except (OSError, csv.Error) as e:
-        return {"error": f"Failed to read CSV: {e!s}"}
+        raise HTTPException(status_code=500, detail=f"Failed to read CSV: {e!s}") from e

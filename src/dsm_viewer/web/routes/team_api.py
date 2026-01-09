@@ -6,111 +6,62 @@ Provides REST API endpoints for team workload visualization and capacity plannin
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
+
+from dsm_viewer.ingestion import DSMPlanningData, ProjectLoader, UnifiedProject
+
+from ..dependencies import get_loader, get_project, require_dsm_data
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/team", tags=["team"])
 
-# These will be set by the app factory
-_input_dir: Path | None = None
-
-
-def configure(input_dir: Path) -> None:
-    """Configure the team API with dependencies.
-
-    Args:
-        input_dir: Base input directory containing projects.
-    """
-    global _input_dir
-    _input_dir = input_dir
-
 
 @router.get("/{project_name}/workload")
-async def get_team_workload(project_name: str) -> dict[str, Any]:
+async def get_team_workload(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get workload distribution by team.
 
     Returns effort breakdown per team (DEV, QA, Design, etc.).
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Team API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
-
-    if not project.dsm_data:
-        raise HTTPException(
-            status_code=404, detail=f"No DSM Planning data for project: {project_name}"
-        )
-
-    return _build_workload_data(project)
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
+    return _build_workload_data(dsm)
 
 
 @router.get("/{project_name}/capacity")
-async def get_team_capacity(project_name: str) -> dict[str, Any]:
+async def get_team_capacity(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get team capacity analysis.
 
     Compares estimated effort with team capacity from cost analysis.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Team API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
-
+    project = get_project(project_name)
     return _build_capacity_data(project)
 
 
 @router.get("/{project_name}/task-distribution")
-async def get_task_distribution(project_name: str) -> dict[str, Any]:
+async def get_task_distribution(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get task distribution by status and priority.
 
     Returns breakdown of tasks by status, priority, and team.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Team API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
-
-    if not project.dsm_data:
-        raise HTTPException(
-            status_code=404, detail=f"No DSM Planning data for project: {project_name}"
-        )
-
-    return _build_task_distribution(project)
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
+    return _build_task_distribution(dsm)
 
 
-def _build_workload_data(project: Any) -> dict[str, Any]:
+def _build_workload_data(dsm: DSMPlanningData) -> dict[str, Any]:
     """Build workload distribution data from DSM Planning."""
-    dsm = project.dsm_data
     tasks = dsm.tasks
 
     # Group tasks by team
@@ -165,7 +116,7 @@ def _build_workload_data(project: Any) -> dict[str, Any]:
     }
 
 
-def _build_capacity_data(project: Any) -> dict[str, Any]:
+def _build_capacity_data(project: UnifiedProject) -> dict[str, Any]:
     """Build capacity analysis from DSM Planning and DACU data."""
     result: dict[str, Any] = {
         "has_capacity_data": False,
@@ -224,9 +175,8 @@ def _build_capacity_data(project: Any) -> dict[str, Any]:
     return result
 
 
-def _build_task_distribution(project: Any) -> dict[str, Any]:
+def _build_task_distribution(dsm: DSMPlanningData) -> dict[str, Any]:
     """Build task distribution by status and priority."""
-    dsm = project.dsm_data
     tasks = dsm.tasks
 
     # Group by status

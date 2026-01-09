@@ -2,11 +2,13 @@
 
 Provides endpoints for managing developer configuration and calculating
 weighted costs based on team composition.
+
+Note: This module doesn't require any external dependencies as it performs
+pure calculations without accessing project data.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter
@@ -24,19 +26,6 @@ from dsm_viewer.schemas.developer import (
 )
 
 router = APIRouter(prefix="/api/developer", tags=["developer"])
-
-# Module-level storage for session config
-_input_dir: Path | None = None
-
-
-def configure(input_dir: Path) -> None:
-    """Configure the developer API router.
-
-    Args:
-        input_dir: Base input directory.
-    """
-    global _input_dir
-    _input_dir = input_dir
 
 
 class TeamCompositionRequest(BaseModel):

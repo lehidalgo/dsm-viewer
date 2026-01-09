@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from dsm_viewer.ingestion.structure_validator import validate_structure
 
+from .dependencies import configure as configure_dependencies
 from .routes import (
     aggregation_router,
     chart_router,
@@ -28,18 +29,8 @@ from .routes import (
     team_router,
     whatif_router,
 )
-from .routes.aggregation_api import configure as configure_aggregation
-from .routes.chart_api import configure as configure_chart_api
-from .routes.dashboard import configure as configure_dashboard
-from .routes.data_quality import configure as configure_data_quality
 from .routes.data_quality import htmx_router as quality_htmx_router
 from .routes.data_quality import router as quality_router
-from .routes.developer_api import configure as configure_developer
-from .routes.project_api import configure as configure_project_api
-from .routes.risk_api import configure as configure_risk
-from .routes.scope_api import configure as configure_scope
-from .routes.team_api import configure as configure_team
-from .routes.whatif import configure as configure_whatif
 from .services import InputScanner
 
 if TYPE_CHECKING:
@@ -179,17 +170,10 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
     if input_dir.exists():
         app.mount("/input", StaticFiles(directory=str(input_dir)), name="input")
 
-    # Configure and include routes
-    configure_dashboard(templates, scanner, input_dir)
-    configure_chart_api(input_dir)
-    configure_whatif(input_dir)
-    configure_data_quality(input_dir, templates)
-    configure_developer(input_dir)
-    configure_aggregation(input_dir)
-    configure_project_api(input_dir, templates)
-    configure_scope(input_dir)
-    configure_risk(input_dir)
-    configure_team(input_dir)
+    # Configure all dependencies once (centralized injection)
+    configure_dependencies(input_dir, templates, scanner)
+
+    # Include all routers
     app.include_router(dashboard_router)
     app.include_router(chart_router)
     app.include_router(whatif_router)

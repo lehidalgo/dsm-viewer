@@ -45,6 +45,9 @@ class WhatIfRequest(BaseModel):
     slot_config: str = Field(
         default="", description="Slot configuration to use (empty for first available)"
     )
+    discount_pct: float = Field(
+        ge=0, le=100, default=0, description="Discount percentage to apply (0-100)"
+    )
     team: TeamParams = Field(default_factory=TeamParams, description="Team parameters")
     costs: CostsParams = Field(default_factory=CostsParams, description="Cost parameters")
     pricing: PricingParams = Field(default_factory=PricingParams, description="Pricing parameters")
@@ -97,3 +100,4 @@ class WhatIfResponse(BaseModel):
     )
     comparison: ComparisonMetrics = Field(description="Comparison metrics")
     slot_config: str = Field(description="Slot configuration used")
+    discount_pct: float = Field(default=0, description="Discount percentage applied")

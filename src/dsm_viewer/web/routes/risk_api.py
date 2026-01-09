@@ -6,54 +6,35 @@ Provides REST API endpoints for DSM network visualization and risk metrics.
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from dsm_viewer.ingestion import DACUData, DSMPlanningData, ProjectLoader
+
+from ..dependencies import get_loader, get_project
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/risk", tags=["risk"])
 
-# These will be set by the app factory
-_input_dir: Path | None = None
-
-
-def configure(input_dir: Path) -> None:
-    """Configure the risk API with dependencies.
-
-    Args:
-        input_dir: Base input directory containing projects.
-    """
-    global _input_dir
-    _input_dir = input_dir
-
 
 @router.get("/{project_name}/network")
-async def get_dependency_network(project_name: str) -> dict[str, Any]:
+async def get_dependency_network(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get task dependency network for graph visualization.
 
     Returns nodes (tasks) and edges (dependencies) for ECharts graph.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Risk API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
+    project = get_project(project_name)
 
     # Prefer DACU data for richer dependency info, fall back to DSM Planning
     if project.dacu_data:
-        return _build_network_from_dacu(project)
+        return _build_network_from_dacu(project.dacu_data)
     elif project.dsm_data:
-        return _build_network_from_dsm(project)
+        return _build_network_from_dsm(project.dsm_data)
     else:
         raise HTTPException(
             status_code=404, detail=f"No dependency data for project: {project_name}"
@@ -61,29 +42,20 @@ async def get_dependency_network(project_name: str) -> dict[str, Any]:
 
 
 @router.get("/{project_name}/feedback-loops")
-async def get_feedback_loops(project_name: str) -> dict[str, Any]:
+async def get_feedback_loops(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get detailed feedback loop analysis.
 
     Returns tasks involved in feedback loops and their risk metrics.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Risk API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
+    project = get_project(project_name)
 
     if project.dacu_data:
-        return _analyze_feedback_loops_dacu(project)
+        return _analyze_feedback_loops_dacu(project.dacu_data)
     elif project.dsm_data:
-        return _analyze_feedback_loops_dsm(project)
+        return _analyze_feedback_loops_dsm(project.dsm_data)
     else:
         raise HTTPException(
             status_code=404, detail=f"No dependency data for project: {project_name}"
@@ -91,21 +63,12 @@ async def get_feedback_loops(project_name: str) -> dict[str, Any]:
 
 
 @router.get("/{project_name}/risk-metrics")
-async def get_risk_metrics(project_name: str) -> dict[str, Any]:
+async def get_risk_metrics(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get aggregated risk metrics for the project."""
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Risk API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
+    project = get_project(project_name)
 
     metrics: dict[str, Any] = {
         "has_dacu": project.info.has_dacu,
@@ -156,9 +119,8 @@ async def get_risk_metrics(project_name: str) -> dict[str, Any]:
     return metrics
 
 
-def _build_network_from_dacu(project: Any) -> dict[str, Any]:
+def _build_network_from_dacu(dacu: DACUData) -> dict[str, Any]:
     """Build network graph data from DACU analysis."""
-    dacu = project.dacu_data
     nodes = dacu.dsm_graph.nodes
     stats = dacu.dsm_graph.stats
 
@@ -247,9 +209,8 @@ def _build_network_from_dacu(project: Any) -> dict[str, Any]:
     }
 
 
-def _build_network_from_dsm(project: Any) -> dict[str, Any]:
+def _build_network_from_dsm(dsm: DSMPlanningData) -> dict[str, Any]:
     """Build network graph data from DSM Planning tasks."""
-    dsm = project.dsm_data
     tasks = dsm.tasks
 
     # Build task ID to index mapping
@@ -341,9 +302,8 @@ def _build_network_from_dsm(project: Any) -> dict[str, Any]:
     }
 
 
-def _analyze_feedback_loops_dacu(project: Any) -> dict[str, Any]:
+def _analyze_feedback_loops_dacu(dacu: DACUData) -> dict[str, Any]:
     """Analyze feedback loops from DACU data."""
-    dacu = project.dacu_data
     nodes = dacu.dsm_graph.nodes
 
     feedback_tasks: list[dict[str, Any]] = []
@@ -375,9 +335,8 @@ def _analyze_feedback_loops_dacu(project: Any) -> dict[str, Any]:
     }
 
 
-def _analyze_feedback_loops_dsm(project: Any) -> dict[str, Any]:
+def _analyze_feedback_loops_dsm(dsm: DSMPlanningData) -> dict[str, Any]:
     """Analyze feedback loops from DSM Planning data."""
-    dsm = project.dsm_data
     tasks = dsm.tasks
 
     feedback_tasks: list[dict[str, Any]] = []

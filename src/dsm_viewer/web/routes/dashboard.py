@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 
+from ..dependencies import get_input_dir, get_templates
 from .dashboard_data import prepare_overview_data
 from .utils import (
     find_html_visualizations,
@@ -21,44 +23,17 @@ from .utils import (
     load_task_sequence,
 )
 
-if TYPE_CHECKING:
-    from fastapi.templating import Jinja2Templates
-
-    from ..services import InputScanner
-
 router = APIRouter(prefix="/htmx/dashboard", tags=["dashboard"])
-
-# These will be set by the app factory
-_templates: Jinja2Templates | None = None
-_scanner: InputScanner | None = None
-_input_dir: Path | None = None
-
-
-def configure(
-    templates: Jinja2Templates,
-    scanner: InputScanner,
-    input_dir: Path,
-) -> None:
-    """Configure the dashboard router with dependencies.
-
-    Args:
-        templates: Jinja2 templates instance.
-        scanner: Output scanner service.
-        input_dir: Base input directory.
-    """
-    global _templates, _scanner, _input_dir
-    _templates = templates
-    _scanner = scanner
-    _input_dir = input_dir
 
 
 @router.get("/{execution:path}/nav", response_class=HTMLResponse)
-async def dashboard_nav(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_nav(
+    request: Request,
+    execution: str,
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the dashboard navigation tabs."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/dashboard_nav.html",
         {
             "request": request,
@@ -69,37 +44,41 @@ async def dashboard_nav(request: Request, execution: str) -> HTMLResponse:
 
 @router.get("/{execution:path}/overview", response_class=HTMLResponse)
 async def dashboard_overview(
-    request: Request, execution: str, slot: str | None = None, discount: str | None = None
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    discount: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render the overview dashboard with summary cards."""
-    if _templates is None or _input_dir is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
-    data = prepare_overview_data(execution_path, _input_dir, slot, discount)
+    data = prepare_overview_data(execution_path, input_dir, slot, discount)
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/overview.html",
         {"request": request, "execution": execution, **data},
     )
 
 
 @router.get("/{execution:path}/timeline", response_class=HTMLResponse)
-async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_timeline(
+    request: Request,
+    execution: str,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the Timeline tab - Combined DSM matrix and Gantt chart views."""
-    if _templates is None or _input_dir is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
 
     # === Gantt Data ===
-    tasks_csv = find_tasks_csv(execution_path, _input_dir)
+    tasks_csv = find_tasks_csv(execution_path, input_dir)
 
     # === DSM Data ===
     # Find the base path for this execution
-    base_path = _input_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _input_dir / execution_path
+        base_path = input_dir / execution_path
 
     # Find all DSM HTML files
     dsm_views: list[dict[str, str]] = []
@@ -185,9 +164,9 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
                 pass
 
     # Load task execution sequence
-    task_sequence = load_task_sequence(execution_path, _input_dir)
+    task_sequence = load_task_sequence(execution_path, input_dir)
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/timeline.html",
         {
             "request": request,
@@ -205,24 +184,30 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
 
 
 @router.get("/{execution:path}/discounts")
-async def get_discount_tiers(execution: str, slot: str | None = None) -> dict[str, list[int]]:
+async def get_discount_tiers(
+    execution: str,
+    slot: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+) -> dict[str, list[int]]:
     """Return available discount tiers for an execution."""
     execution_path = Path(execution)
-    discount_data = load_discount_viability(execution_path, _input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
     tiers = sorted({int(d["discount_pct"]) for d in discount_data if "discount_pct" in d})
     return {"discounts": tiers}
 
 
 @router.get("/{execution:path}/costs", response_class=HTMLResponse)
 async def dashboard_costs(
-    request: Request, execution: str, slot: str | None = None, discount: str | None = None
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    discount: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render the Costs tab - cost analysis dashboard."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
     # Filter cost data by slot if specified
     filtered_cost_data = None
@@ -230,7 +215,7 @@ async def dashboard_costs(
         filtered_cost_data = {slot: cost_data[slot]} if slot and slot in cost_data else cost_data
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, _input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
 
     # Get selected discount data (default to 0% if not specified)
     selected_discount = int(discount) if discount else 0
@@ -240,9 +225,9 @@ async def dashboard_costs(
     )
 
     # Find pre-generated HTML visualizations (filtered by slot)
-    html_viz = find_html_visualizations(execution_path, _input_dir, slot)
+    html_viz = find_html_visualizations(execution_path, input_dir, slot)
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/costs.html",
         {
             "request": request,
@@ -262,16 +247,18 @@ async def dashboard_costs(
 
 @router.get("/{execution:path}/pricing", response_class=HTMLResponse)
 async def dashboard_pricing(
-    request: Request, execution: str, slot: str | None = None, discount: str | None = None
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    discount: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render the pricing analysis dashboard."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
 
     # Load discount viability data for discount context
-    discount_data = load_discount_viability(execution_path, _input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
     selected_discount = int(discount) if discount else 0
     selected_discount_data = next(
         (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),
@@ -280,10 +267,10 @@ async def dashboard_pricing(
 
     # Collect pricing data from all slots or specific slot
     pricing_slots: dict[str, Any] = {}
-    base_path = _input_dir.parent / execution_path if _input_dir else execution_path
+    base_path = input_dir.parent / execution_path
 
-    if _input_dir and not base_path.exists():
-        base_path = _input_dir / execution_path
+    if not base_path.exists():
+        base_path = input_dir / execution_path
 
     def _load_pricing_from_dir(search_path: Path) -> None:
         """Helper to load pricing data from a directory."""
@@ -330,7 +317,7 @@ async def dashboard_pricing(
                 except (json.JSONDecodeError, OSError):
                     pass
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/pricing_analysis.html",
         {
             "request": request,
@@ -350,15 +337,14 @@ async def dashboard_sidebar(
     execution: str,
     slot: str | None = None,
     discount: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render sidebar with current config values and parameter controls."""
-    if _templates is None or _input_dir is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
 
     # Load cost analysis data
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
     # Get slot list
     slots = list(cost_data.keys()) if cost_data else []
@@ -389,7 +375,7 @@ async def dashboard_sidebar(
                     config[key] = {**default_config[key], **slot_data[key]}
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, _input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
     discounts = sorted({int(d["discount_pct"]) for d in discount_data if "discount_pct" in d})
     current_discount = int(discount) if discount else (discounts[0] if discounts else 0)
 
@@ -409,7 +395,7 @@ async def dashboard_sidebar(
         "blended_rate": 55.0,
     }
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/sidebar.html",
         {
             "request": request,
@@ -425,12 +411,13 @@ async def dashboard_sidebar(
 
 
 @router.get("/{execution:path}/compare", response_class=HTMLResponse)
-async def dashboard_compare(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_compare(
+    request: Request,
+    execution: str,
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the simulation comparison view."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/compare.html",
         {
             "request": request,
@@ -441,52 +428,58 @@ async def dashboard_compare(request: Request, execution: str) -> HTMLResponse:
 
 @router.get("/{execution:path}/scenarios", response_class=HTMLResponse)
 async def dashboard_scenarios(
-    request: Request, execution: str, slot: str | None = None
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render the Scenarios tab - what-if analysis form."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
     execution_path = Path(execution)
-    cost_data = load_json_file(execution_path, "cost_analysis.json", _input_dir)
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
-    # Extract current parameters from cost data
+    # Determine which slot to use - URL param takes precedence, otherwise first available
+    active_slot = slot
+    if cost_data and not active_slot:
+        active_slot = next(iter(cost_data.keys()), None)
+
+    # Extract current parameters from cost data for the active slot
+    # Default devs should match slot number (slot N = N developers simulation)
+    default_devs = int(active_slot) if active_slot and active_slot.isdigit() else 3
     current_params = {
-        "team": {"devs": 3, "hours_per_week_per_dev": 20, "focus_factor": 0.65},
-        "costs": {"labor_rate_per_hour": 10, "fixed_monthly": 700},
+        "team": {"devs": default_devs, "hours_per_week_per_dev": 20, "focus_factor": 0.65},
+        "costs": {"labor_rate_per_hour": 10.36, "fixed_monthly": 700},
         "pricing": {"market_rate": 67, "target_margin": 0.30, "max_loss_risk": 0.05},
     }
 
-    if cost_data:
-        # Get slot-specific or first slot config data
-        if slot and slot in cost_data:
-            slot_data: dict[str, Any] = cost_data[slot]
-        else:
-            slot_data = next(iter(cost_data.values()), {})
+    if cost_data and active_slot and active_slot in cost_data:
+        slot_data: dict[str, Any] = cost_data[active_slot]
 
         if isinstance(slot_data, dict):
             team = slot_data.get("team", {})
             costs = slot_data.get("costs", {})
             pricing_cfg = slot_data.get("pricing", {})
 
+            # Use slot number as devs count (slot N = N developers simulation)
+            # This takes precedence over JSON team.devs which may be incorrect
             current_params["team"] = {
-                "devs": team.get("devs", 3),
+                "devs": default_devs,
                 "hours_per_week_per_dev": team.get("hours_per_week_per_dev", 20),
                 "focus_factor": team.get("focus_factor", 0.65),
             }
             current_params["costs"] = {
-                "labor_rate_per_hour": costs.get("labor_rate_per_hour", 10),
+                "labor_rate_per_hour": costs.get("labor_rate_per_hour", 10.36),
                 "fixed_monthly": costs.get("fixed_monthly", 700),
             }
             current_params["pricing"] = {
                 "market_rate": pricing_cfg.get("market_rate", 67),
-                "target_margin": 0.30,
-                "max_loss_risk": 0.05,
+                "target_margin": pricing_cfg.get("target_margin", 0.30),
+                "max_loss_risk": pricing_cfg.get("max_loss_risk", 0.05),
             }
 
     slot_configs = list(cost_data.keys()) if cost_data else []
 
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/scenarios.html",
         {
             "request": request,
@@ -494,18 +487,19 @@ async def dashboard_scenarios(
             "current_params": current_params,
             "slot_configs": slot_configs,
             "has_cost_data": cost_data is not None,
-            "selected_slot": slot,
+            "selected_slot": active_slot,
         },
     )
 
 
 @router.get("/{execution:path}/scope", response_class=HTMLResponse)
-async def dashboard_scope(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_scope(
+    request: Request,
+    execution: str,
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the Scope tab - feature hierarchy and effort distribution."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/scope.html",
         {
             "request": request,
@@ -515,12 +509,13 @@ async def dashboard_scope(request: Request, execution: str) -> HTMLResponse:
 
 
 @router.get("/{execution:path}/risk", response_class=HTMLResponse)
-async def dashboard_risk(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_risk(
+    request: Request,
+    execution: str,
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the Risk tab - dependency network and feedback loop analysis."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/risk.html",
         {
             "request": request,
@@ -530,12 +525,13 @@ async def dashboard_risk(request: Request, execution: str) -> HTMLResponse:
 
 
 @router.get("/{execution:path}/team", response_class=HTMLResponse)
-async def dashboard_team(request: Request, execution: str) -> HTMLResponse:
+async def dashboard_team(
+    request: Request,
+    execution: str,
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render the Team tab - workload distribution and capacity analysis."""
-    if _templates is None:
-        raise HTTPException(status_code=500, detail="Dashboard not configured")
-
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/team.html",
         {
             "request": request,

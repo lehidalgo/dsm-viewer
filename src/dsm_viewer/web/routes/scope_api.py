@@ -6,55 +6,30 @@ Provides REST API endpoints for feature hierarchy and scope visualization data.
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
+
+from dsm_viewer.ingestion import ProjectLoader
+
+from ..dependencies import get_loader, get_project, require_dsm_data
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/scope", tags=["scope"])
 
-# These will be set by the app factory
-_input_dir: Path | None = None
-
-
-def configure(input_dir: Path) -> None:
-    """Configure the scope API with dependencies.
-
-    Args:
-        input_dir: Base input directory containing projects.
-    """
-    global _input_dir
-    _input_dir = input_dir
-
 
 @router.get("/{project_name}/hierarchy")
-async def get_scope_hierarchy(project_name: str) -> dict[str, Any]:
+async def get_scope_hierarchy(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get hierarchical scope data for sunburst visualization.
 
     Returns a tree structure: Project -> Features -> Stories -> Tasks
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Scope API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
-
-    if not project.dsm_data:
-        raise HTTPException(
-            status_code=404, detail=f"No DSM Planning data for project: {project_name}"
-        )
-
-    dsm = project.dsm_data
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
 
     # Build hierarchy: Project -> Features -> Stories -> Tasks
     # First, create lookup maps
@@ -145,28 +120,13 @@ async def get_scope_hierarchy(project_name: str) -> dict[str, Any]:
 
 
 @router.get("/{project_name}/features")
-async def get_features_detail(project_name: str) -> dict[str, Any]:
+async def get_features_detail(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Get detailed feature breakdown with effort distribution."""
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Scope API not configured")
-
-    try:
-        from dsm_viewer.ingestion import ProjectLoader
-    except ImportError:
-        raise HTTPException(status_code=500, detail="Ingestion module not available") from None
-
-    loader = ProjectLoader(_input_dir)
-    project = loader.load_project(project_name)
-
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_name}")
-
-    if not project.dsm_data:
-        raise HTTPException(
-            status_code=404, detail=f"No DSM Planning data for project: {project_name}"
-        )
-
-    dsm = project.dsm_data
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
 
     # Calculate effort per feature
     task_effort_by_story: dict[str, float] = {}

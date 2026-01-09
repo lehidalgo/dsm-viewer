@@ -6,11 +6,11 @@ Provides REST API endpoints for project discovery and loading using the new inge
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from dsm_viewer.ingestion import (
@@ -19,28 +19,12 @@ from dsm_viewer.ingestion import (
     validate_project,
 )
 
+from ..dependencies import get_loader, get_project, get_templates
+
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 htmx_router = APIRouter(prefix="/htmx/projects", tags=["projects-htmx"])
-
-# These will be set by the app factory
-_input_dir: Path | None = None
-_loader: ProjectLoader | None = None
-_templates: Any = None
-
-
-def configure(input_dir: Path, templates: Any) -> None:
-    """Configure the project API with dependencies.
-
-    Args:
-        input_dir: Base input directory containing projects.
-        templates: Jinja2 templates instance.
-    """
-    global _input_dir, _loader, _templates
-    _input_dir = input_dir
-    _loader = ProjectLoader(input_dir)
-    _templates = templates
 
 
 # =============================================================================
@@ -108,12 +92,11 @@ class ProjectDetail(BaseModel):
 
 
 @router.get("", response_model=list[ProjectSummary])
-async def list_projects() -> list[ProjectSummary]:
+async def list_projects(
+    loader: ProjectLoader = Depends(get_loader),
+) -> list[ProjectSummary]:
     """List all discovered projects."""
-    if _loader is None:
-        raise HTTPException(status_code=500, detail="Project loader not configured")
-
-    projects = _loader.list_projects()
+    projects = loader.list_projects()
     return [
         ProjectSummary(
             id=p.name,
@@ -128,27 +111,22 @@ async def list_projects() -> list[ProjectSummary]:
 
 
 @router.get("/{project_id}", response_model=ProjectDetail)
-async def get_project(project_id: str) -> ProjectDetail:
+async def get_project_detail(
+    project_id: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> ProjectDetail:
     """Get detailed project information."""
-    if _loader is None:
-        raise HTTPException(status_code=500, detail="Project loader not configured")
-
-    project = _loader.load_project(project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
-
+    project = get_project(project_id)
     return _build_project_detail(project)
 
 
 @router.get("/{project_id}/validation")
-async def validate_project_data(project_id: str) -> dict[str, Any]:
+async def validate_project_data(
+    project_id: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
     """Validate project data and return issues."""
-    if _loader is None:
-        raise HTTPException(status_code=500, detail="Project loader not configured")
-
-    project = _loader.load_project(project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
+    project = get_project(project_id)
 
     result = validate_project(project)
     return {
@@ -182,13 +160,15 @@ async def validate_project_data(project_id: str) -> dict[str, Any]:
 
 
 @htmx_router.get("/selector", response_class=HTMLResponse)
-async def project_selector(request: Request, current: str | None = None) -> HTMLResponse:
+async def project_selector(
+    request: Request,
+    current: str | None = None,
+    loader: ProjectLoader = Depends(get_loader),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render project selector dropdown."""
-    if _loader is None or _templates is None:
-        raise HTTPException(status_code=500, detail="Project loader not configured")
-
-    projects = _loader.list_projects()
-    return _templates.TemplateResponse(
+    projects = loader.list_projects()
+    return templates.TemplateResponse(
         "partials/project_selector.html",
         {
             "request": request,
@@ -199,17 +179,16 @@ async def project_selector(request: Request, current: str | None = None) -> HTML
 
 
 @htmx_router.get("/{project_id}/summary", response_class=HTMLResponse)
-async def project_summary_card(request: Request, project_id: str) -> HTMLResponse:
+async def project_summary_card(
+    request: Request,
+    project_id: str,
+    loader: ProjectLoader = Depends(get_loader),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
     """Render project summary card."""
-    if _loader is None or _templates is None:
-        raise HTTPException(status_code=500, detail="Project loader not configured")
-
-    project = _loader.load_project(project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail=f"Project not found: {project_id}")
-
+    project = get_project(project_id)
     detail = _build_project_detail(project)
-    return _templates.TemplateResponse(
+    return templates.TemplateResponse(
         "partials/project_summary.html",
         {
             "request": request,

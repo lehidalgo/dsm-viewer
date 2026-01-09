@@ -21,6 +21,7 @@ from .schema import (
     DiscountScenario,
     DSMGraph,
     DSMNode,
+    DSMPlanningData,
     DSMStats,
     EpicStatus,
     ExecutionState,
@@ -82,6 +83,7 @@ __all__ = [
     "TaskStatus",
     "Priority",
     # DSM Planning Schema
+    "DSMPlanningData",
     "Persona",
     "SubProject",
     "Feature",

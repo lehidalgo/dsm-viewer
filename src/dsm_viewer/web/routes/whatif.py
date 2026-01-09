@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from dsm_viewer.calculations import (
     calculate_cost_percentiles,
@@ -18,6 +18,7 @@ from dsm_viewer.calculations import (
     estimate_duration_scale,
 )
 
+from ..dependencies import get_input_dir
 from ..schemas.whatif import (
     ComparisonMetrics,
     CostSummary,
@@ -28,31 +29,20 @@ from ..schemas.whatif import (
 
 router = APIRouter(prefix="/api/whatif", tags=["whatif"])
 
-# Will be set by app factory
-_input_dir: Path | None = None
-
-
-def configure(input_dir: Path) -> None:
-    """Configure the what-if router with dependencies."""
-    global _input_dir
-    _input_dir = input_dir
-
 
 def _load_simulation_results(
-    execution_path: Path, slot_config: str | None = None
+    execution_path: Path, input_dir: Path, slot_config: str | None = None
 ) -> dict[str, Any] | None:
     """Load simulation results from an execution directory.
 
     Args:
         execution_path: Path to the execution directory
+        input_dir: Base input directory.
         slot_config: Optional slot number to load slot-specific results
     """
-    if _input_dir is None:
-        return None
-
-    base_path = _input_dir.parent / execution_path
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _input_dir / execution_path
+        base_path = input_dir / execution_path
 
     if not base_path.exists():
         return None
@@ -82,24 +72,43 @@ def _load_simulation_results(
     return {"path": str(sim_file), "data": df}
 
 
-def _load_cost_analysis(execution_path: Path) -> dict[str, Any] | None:
-    """Load existing cost analysis from an execution directory."""
-    if _input_dir is None:
-        return None
+def _load_cost_analysis(execution_path: Path, input_dir: Path) -> dict[str, Any] | None:
+    """Load existing cost analysis from an execution directory.
 
-    base_path = _input_dir.parent / execution_path
+    Searches in the execution directory and then in methodology subfolders
+    (DSM and DACU folders) if not found at the root level.
+
+    Args:
+        execution_path: Path to the execution directory.
+        input_dir: Base input directory.
+    """
+    base_path = input_dir.parent / execution_path
     if not base_path.exists():
-        base_path = _input_dir / execution_path
+        base_path = input_dir / execution_path
 
-    cost_file = base_path / "cost_analysis.json"
-    if not cost_file.exists():
+    if not base_path.exists():
         return None
 
-    return json.loads(cost_file.read_text(encoding="utf-8"))
+    # Try direct path first
+    cost_file = base_path / "cost_analysis.json"
+    if cost_file.exists():
+        return json.loads(cost_file.read_text(encoding="utf-8"))
+
+    # Search in methodology subfolders (DSM and DACU folders)
+    for subdir in base_path.iterdir():
+        if subdir.is_dir():
+            cost_file = subdir / "cost_analysis.json"
+            if cost_file.exists():
+                return json.loads(cost_file.read_text(encoding="utf-8"))
+
+    return None
 
 
 @router.post("/calculate", response_model=WhatIfResponse)
-async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
+async def calculate_whatif(
+    request: WhatIfRequest,
+    input_dir: Path = Depends(get_input_dir),
+) -> WhatIfResponse:
     """Calculate what-if scenario with adjusted parameters.
 
     Takes the original simulation results and recalculates costs
@@ -108,7 +117,7 @@ async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
     execution_path = Path(request.execution_path)
 
     # Load original cost analysis
-    original_cost = _load_cost_analysis(execution_path)
+    original_cost = _load_cost_analysis(execution_path, input_dir)
     if not original_cost:
         raise HTTPException(
             status_code=404,
@@ -136,7 +145,7 @@ async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
     )
 
     # Load simulation results for recalculation (use slot-specific file)
-    sim_results = _load_simulation_results(execution_path, slot_config)
+    sim_results = _load_simulation_results(execution_path, input_dir, slot_config)
 
     if sim_results and "data" in sim_results:
         df = sim_results["data"]
@@ -208,12 +217,14 @@ async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
         )
 
     # Calculate pricing for both scenarios using shared calculations module
+    # Get original pricing config from slot data
+    orig_pricing_cfg = original_slot.get("pricing", {})
     original_pricing_result = calculate_pricing(
         cost_p85=original_summary.cost_p85,
         duration_p85=original_summary.duration_p85,
-        market_rate=67,
-        target_margin=0.30,
-        max_loss_risk=0.05,
+        market_rate=orig_pricing_cfg.get("market_rate", 67),
+        target_margin=orig_pricing_cfg.get("target_margin", 0.30),
+        max_loss_risk=orig_pricing_cfg.get("max_loss_risk", 0.05),
     )
     original_pricing = PricingSummary(
         minimum_viable=original_pricing_result.minimum_viable,
@@ -222,10 +233,14 @@ async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
         optimal_price=original_pricing_result.optimal_price,
     )
 
+    # Apply discount to market rate for what-if scenario
+    discount_multiplier = 1.0 - (request.discount_pct / 100.0)
+    effective_market_rate = request.pricing.market_rate * discount_multiplier
+
     whatif_pricing_result = calculate_pricing(
         cost_p85=whatif_summary.cost_p85,
         duration_p85=whatif_summary.duration_p85,
-        market_rate=request.pricing.market_rate,
+        market_rate=effective_market_rate,
         target_margin=request.pricing.target_margin,
         max_loss_risk=request.pricing.max_loss_risk,
     )
@@ -272,4 +287,5 @@ async def calculate_whatif(request: WhatIfRequest) -> WhatIfResponse:
         whatif_pricing=whatif_pricing,
         comparison=comparison,
         slot_config=slot_config,
+        discount_pct=request.discount_pct,
     )

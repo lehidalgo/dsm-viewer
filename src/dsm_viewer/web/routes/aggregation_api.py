@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from dsm_viewer.aggregation import (
     aggregate_tasks_by_level,
@@ -18,28 +18,17 @@ from dsm_viewer.aggregation import (
     get_phase_summary,
     get_story_summary,
 )
-from dsm_viewer.web.routes.utils import find_tasks_csv
+
+from ..dependencies import get_input_dir
+from .utils import find_tasks_csv
 
 router = APIRouter(prefix="/api/aggregation", tags=["aggregation"])
 
-# Module-level storage
-_input_dir: Path | None = None
 
-
-def configure(input_dir: Path) -> None:
-    """Configure the aggregation API router.
-
-    Args:
-        input_dir: Base input directory.
-    """
-    global _input_dir
-    _input_dir = input_dir
-
-
-def _load_tasks_dataframe(execution: str) -> pd.DataFrame:
+def _load_tasks_dataframe(execution: str, input_dir: Path) -> pd.DataFrame:
     """Load and normalize tasks CSV as DataFrame."""
     execution_path = Path(execution)
-    csv_path = find_tasks_csv(execution_path, _input_dir)
+    csv_path = find_tasks_csv(execution_path, input_dir)
 
     if csv_path is None:
         raise HTTPException(status_code=404, detail="Tasks CSV not found")
@@ -58,20 +47,19 @@ def _load_tasks_dataframe(execution: str) -> pd.DataFrame:
 async def get_aggregation_summary(
     execution: str,
     hourly_rate: float = 50.0,
+    input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Get full aggregation summary for an execution.
 
     Args:
         execution: Execution path.
         hourly_rate: Hourly rate for cost calculation.
+        input_dir: Injected input directory.
 
     Returns:
         Complete aggregation results.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Aggregation API not configured")
-
-    df = _load_tasks_dataframe(execution)
+    df = _load_tasks_dataframe(execution, input_dir)
     result = aggregate_tasks_by_level(df, hourly_rate)
 
     return result.to_dict()
@@ -81,20 +69,19 @@ async def get_aggregation_summary(
 async def get_phases(
     execution: str,
     hourly_rate: float = 50.0,
+    input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Get phase-level cost summary.
 
     Args:
         execution: Execution path.
         hourly_rate: Hourly rate for cost calculation.
+        input_dir: Injected input directory.
 
     Returns:
         Phase summaries.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Aggregation API not configured")
-
-    df = _load_tasks_dataframe(execution)
+    df = _load_tasks_dataframe(execution, input_dir)
     phases = get_phase_summary(df, hourly_rate)
 
     return {
@@ -108,6 +95,7 @@ async def get_features(
     execution: str,
     hourly_rate: float = 50.0,
     phase: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Get feature-level cost summary.
 
@@ -115,14 +103,12 @@ async def get_features(
         execution: Execution path.
         hourly_rate: Hourly rate for cost calculation.
         phase: Optional phase filter.
+        input_dir: Injected input directory.
 
     Returns:
         Feature summaries.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Aggregation API not configured")
-
-    df = _load_tasks_dataframe(execution)
+    df = _load_tasks_dataframe(execution, input_dir)
     features = get_feature_summary(df, hourly_rate, phase)
 
     return {
@@ -137,6 +123,7 @@ async def get_stories(
     execution: str,
     hourly_rate: float = 50.0,
     feature: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Get story-level cost summary.
 
@@ -144,14 +131,12 @@ async def get_stories(
         execution: Execution path.
         hourly_rate: Hourly rate for cost calculation.
         feature: Optional feature filter.
+        input_dir: Injected input directory.
 
     Returns:
         Story summaries.
     """
-    if _input_dir is None:
-        raise HTTPException(status_code=500, detail="Aggregation API not configured")
-
-    df = _load_tasks_dataframe(execution)
+    df = _load_tasks_dataframe(execution, input_dir)
     stories = get_story_summary(df, hourly_rate, feature)
 
     return {
