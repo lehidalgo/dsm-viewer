@@ -15,6 +15,12 @@ from dsm_viewer.schema.columns import DACU_TASKS_SCHEMA
 # Configuration constants
 DEFAULT_HOURLY_RATE = 50.0  # EUR/hour fallback for cost calculations
 
+# Cost overlay visualization settings
+COST_OVERLAY_SCALE = 0.3  # Scale costs to 30% of duration width
+COST_OVERLAY_OFFSET = 0.5  # Gap between task end and cost bar
+COST_OVERLAY_COLOR = "rgba(59, 130, 246, 0.6)"  # Blue with 60% opacity
+COST_OVERLAY_BORDER = "rgba(59, 130, 246, 1)"  # Blue solid border
+
 
 @dataclass
 class Task:
@@ -325,11 +331,11 @@ def generate_gantt_json(
             "type": "bar",
             "orientation": "h",
             "y": y_labels,
-            "x": [c * cost_scale * 0.3 for c in costs],  # Scale costs to 30% of duration
-            "base": [item["end"] + 0.5 for item in reversed(schedule)],  # Offset from task end
+            "x": [c * cost_scale * COST_OVERLAY_SCALE for c in costs],
+            "base": [item["end"] + COST_OVERLAY_OFFSET for item in reversed(schedule)],
             "marker": {
-                "color": "rgba(59, 130, 246, 0.6)",  # Blue with transparency
-                "line": {"width": 1, "color": "rgba(59, 130, 246, 1)"},
+                "color": COST_OVERLAY_COLOR,
+                "line": {"width": 1, "color": COST_OVERLAY_BORDER},
             },
             "hovertemplate": [f"<b>Cost:</b> €{c:,.2f}<extra></extra>" for c in costs],
             "name": "Cost",
