@@ -14,14 +14,12 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import pandas as pd
 
+from dsm_viewer.calculations import HOURS_PER_WORKDAY, WEEKS_PER_MONTH
+
 if TYPE_CHECKING:
     from dsm_viewer.schemas.models import CostingConfig
 
 logger = logging.getLogger(__name__)
-
-# Constants
-HOURS_PER_WORKDAY = 8
-WEEKS_PER_MONTH = 4.33
 
 
 def calculate_costs(
