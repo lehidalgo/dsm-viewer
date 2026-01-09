@@ -167,7 +167,7 @@ def _build_network_from_dacu(project: Any) -> dict[str, Any]:
     node_index: dict[str, int] = {}
 
     for i, node in enumerate(nodes):
-        node_index[node.name] = i
+        node_index[node.id] = i
 
         # Determine node category based on risk
         if node.is_feedback:
@@ -184,8 +184,8 @@ def _build_network_from_dacu(project: Any) -> dict[str, Any]:
         graph_nodes.append(
             {
                 "id": str(i),
-                "name": _truncate(node.name, 25),
-                "full_name": node.name,
+                "name": _truncate(node.id, 25),
+                "full_name": node.id,
                 "category": category,
                 "symbolSize": node_size,
                 "cluster": node.cluster or "Unclustered",
@@ -198,7 +198,7 @@ def _build_network_from_dacu(project: Any) -> dict[str, Any]:
     # Build edge list
     graph_edges: list[dict[str, Any]] = []
     for node in nodes:
-        source_idx = node_index.get(node.name)
+        source_idx = node_index.get(node.id)
         if source_idx is None:
             continue
 
@@ -353,7 +353,7 @@ def _analyze_feedback_loops_dacu(project: Any) -> dict[str, Any]:
         if node.is_feedback:
             feedback_tasks.append(
                 {
-                    "name": node.name,
+                    "name": node.id,
                     "cluster": node.cluster or "Unclustered",
                     "in_edges": node.in_edges,
                     "out_edges": node.out_edges,
