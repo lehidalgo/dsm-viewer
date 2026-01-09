@@ -10,6 +10,11 @@ from typing import Any
 
 import numpy as np
 
+# Pricing calculation constants
+DEFAULT_PRICE_PRECISION = 100.0  # EUR - default search precision
+PRICE_ROUNDING_GRANULARITY = 500  # EUR - round prices to nearest 500
+MAX_PRICE_MULTIPLIER = 1.5  # Multiplier above P99 cost for price search ceiling
+
 
 @dataclass
 class PriceAnalysis:
@@ -197,7 +202,7 @@ def find_safe_price(
     max_loss_risk: float,
     cost_distribution: np.ndarray,
     hours_distribution: np.ndarray,
-    precision: float = 100.0,
+    precision: float = DEFAULT_PRICE_PRECISION,
 ) -> float:
     """Find minimum price with loss probability <= max_loss_risk.
 
@@ -214,7 +219,7 @@ def find_safe_price(
     """
     # Set search bounds
     min_price = float(np.percentile(cost_distribution, 50))  # P50 cost
-    max_price = float(np.percentile(cost_distribution, 99)) * 1.5  # Well above P99
+    max_price = float(np.percentile(cost_distribution, 99)) * MAX_PRICE_MULTIPLIER
 
     # Binary search for minimum safe price
     while max_price - min_price > precision:
@@ -268,7 +273,7 @@ def generate_price_range(
     margins = np.linspace(min_margin, max_margin, num_prices)
     prices = [find_price_for_margin(m, cost_p85) for m in margins]
     # Round to nice numbers
-    return [round(p / 500) * 500 for p in prices]
+    return [round(p / PRICE_ROUNDING_GRANULARITY) * PRICE_ROUNDING_GRANULARITY for p in prices]
 
 
 def recommend_prices(
@@ -313,7 +318,7 @@ def recommend_prices(
 
     # Ensure key prices are included
     for key_price in [minimum_viable, safe_price, target_price, optimal_price]:
-        rounded = round(key_price / 500) * 500
+        rounded = round(key_price / PRICE_ROUNDING_GRANULARITY) * PRICE_ROUNDING_GRANULARITY
         if rounded not in prices_to_analyze:
             prices_to_analyze.append(rounded)
 
