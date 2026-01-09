@@ -325,13 +325,28 @@ def start_server(config: ViewerConfig) -> None:
         sys.exit(1)
 
     server = config.server
-    click.echo(f"Starting DSM Viewer at http://{server.host}:{server.port}")
+
+    # Find available port (auto-increment if configured port is in use)
+    from dsm_viewer.web import find_available_port
+
+    try:
+        actual_port = find_available_port(server.port, max_attempts=10)
+        if actual_port != server.port:
+            click.echo(
+                f"Port {server.port} is in use, using port {actual_port} instead",
+                err=True,
+            )
+    except RuntimeError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+
+    click.echo(f"Starting DSM Viewer at http://{server.host}:{actual_port}")
 
     uvicorn.run(
         "dsm_viewer.web:create_app",
         factory=True,
         host=server.host,
-        port=server.port,
+        port=actual_port,
         reload=server.reload,
     )
 
