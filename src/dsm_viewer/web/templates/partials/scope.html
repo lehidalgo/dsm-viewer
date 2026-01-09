@@ -1,0 +1,303 @@
+<!-- Scope Tab - Feature Hierarchy & Effort Distribution -->
+<div class="p-6 space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-xl font-light text-ink-800">Scope Analysis</h2>
+            <p class="text-sm text-ink-500 mt-1">Feature hierarchy and effort distribution</p>
+        </div>
+        <div id="scope-summary"
+             class="flex items-center gap-4 text-sm text-ink-500">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+    <!-- Two Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sunburst Chart (2/3 width) -->
+        <div class="lg:col-span-2 bg-white border border-ink-200">
+            <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-medium text-ink-700">Feature Sunburst</h3>
+                    <p class="text-xs text-ink-500 mt-0.5">Click to drill down: Features → Stories → Tasks</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetSunburst()"
+                            class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
+                        Reset View
+                    </button>
+                    <button onclick="toggleMvpOnly()"
+                            id="mvp-toggle"
+                            class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
+                        Show MVP Only
+                    </button>
+                </div>
+            </div>
+            <div id="sunburst-chart" class="w-full" style="height: 500px;"></div>
+        </div>
+        <!-- Feature List (1/3 width) -->
+        <div class="bg-white border border-ink-200">
+            <div class="px-4 py-3 border-b border-ink-100">
+                <h3 class="text-sm font-medium text-ink-700">Features by Effort</h3>
+                <p class="text-xs text-ink-500 mt-0.5">Ranked by development effort</p>
+            </div>
+            <div id="feature-list"
+                 class="divide-y divide-ink-100 max-h-[460px] overflow-y-auto">
+                <!-- Filled by JS -->
+                <div class="p-4 text-center text-ink-400">
+                    <svg class="w-6 h-6 animate-spin mx-auto" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Effort Distribution by Phase -->
+    <div class="bg-white border border-ink-200">
+        <div class="px-4 py-3 border-b border-ink-100">
+            <h3 class="text-sm font-medium text-ink-700">MVP vs Non-MVP Effort</h3>
+            <p class="text-xs text-ink-500 mt-0.5">Effort distribution between core and extended features</p>
+        </div>
+        <div id="mvp-bar-container" class="p-4">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+</div>
+<!-- ECharts Library -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+const EXECUTION = '{{ execution }}';
+const PROJECT_NAME = EXECUTION.split('/').pop() || EXECUTION;
+
+let sunburstChart = null;
+let hierarchyData = null;
+let showMvpOnly = false;
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', initScope);
+// Also init immediately for HTMX loads
+initScope();
+
+async function initScope() {
+    try {
+        // Load hierarchy data
+        const hierarchyResp = await fetch(`/api/scope/${PROJECT_NAME}/hierarchy`);
+        if (!hierarchyResp.ok) throw new Error('Failed to load hierarchy');
+        const hierarchyJson = await hierarchyResp.json();
+        hierarchyData = hierarchyJson.hierarchy;
+
+        // Update summary
+        const summary = hierarchyJson.summary;
+        document.getElementById('scope-summary').innerHTML = `
+            <span>${summary.feature_count} features</span>
+            <span class="text-positive">${summary.mvp_count} MVP</span>
+            <span>${summary.story_count} stories</span>
+            <span>${summary.task_count} tasks</span>
+            <span class="font-medium">${summary.total_pert_days.toFixed(1)} days</span>
+        `;
+
+        // Initialize sunburst
+        initSunburst(hierarchyData);
+
+        // Load feature list
+        const featuresResp = await fetch(`/api/scope/${PROJECT_NAME}/features`);
+        if (featuresResp.ok) {
+            const featuresJson = await featuresResp.json();
+            renderFeatureList(featuresJson);
+            renderMvpBar(featuresJson);
+        }
+    } catch (error) {
+        console.error('Scope init error:', error);
+        document.getElementById('sunburst-chart').innerHTML = `
+            <div class="flex items-center justify-center h-full text-ink-400">
+                <div class="text-center">
+                    <p class="text-lg mb-2">Unable to load scope data</p>
+                    <p class="text-sm">${error.message}</p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function initSunburst(data) {
+    const container = document.getElementById('sunburst-chart');
+    if (!container) return;
+
+    sunburstChart = echarts.init(container);
+
+    const option = {
+        tooltip: {
+            trigger: 'item',
+            formatter: function(params) {
+                const data = params.data;
+                let html = `<strong>${data.name}</strong>`;
+                if (data.pert !== undefined) {
+                    html += `<br />Effort: ${data.pert.toFixed(1)} days`;
+                    if (data.team) html += `<br />Team: ${data.team}`;
+                }
+                if (data.is_mvp !== undefined) {
+                    html += `<br />${data.is_mvp ? '<span style="color:#22c55e">MVP</span>' : 'Non-MVP'}`;
+                }
+                return html;
+            }
+        },
+        series: [{
+            type: 'sunburst',
+            data: [data],
+            radius: ['15%', '90%'],
+            sort: 'desc',
+            emphasis: {
+                focus: 'ancestor'
+            },
+            levels: [
+                {},
+                {
+                    r0: '15%',
+                    r: '40%',
+                    itemStyle: {
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    },
+                    label: {
+                        rotate: 'tangential',
+                        fontSize: 11
+                    }
+                },
+                {
+                    r0: '40%',
+                    r: '65%',
+                    label: {
+                        rotate: 'tangential',
+                        fontSize: 9
+                    }
+                },
+                {
+                    r0: '65%',
+                    r: '90%',
+                    label: {
+                        position: 'outside',
+                        padding: 3,
+                        silent: false,
+                        fontSize: 8
+                    },
+                    itemStyle: {
+                        borderWidth: 1,
+                        borderColor: '#fff'
+                    }
+                }
+            ]
+        }]
+    };
+
+    sunburstChart.setOption(option);
+
+    // Resize handler
+    window.addEventListener('resize', () => {
+        sunburstChart && sunburstChart.resize();
+    });
+}
+
+function resetSunburst() {
+    if (sunburstChart && hierarchyData) {
+        showMvpOnly = false;
+        document.getElementById('mvp-toggle').textContent = 'Show MVP Only';
+        initSunburst(hierarchyData);
+    }
+}
+
+function toggleMvpOnly() {
+    if (!hierarchyData) return;
+
+    showMvpOnly = !showMvpOnly;
+    const btn = document.getElementById('mvp-toggle');
+    btn.textContent = showMvpOnly ? 'Show All' : 'Show MVP Only';
+
+    if (showMvpOnly) {
+        // Filter to MVP features only
+        const mvpData = {
+            ...hierarchyData,
+            children: hierarchyData.children.filter(f => f.is_mvp)
+        };
+        mvpData.value = mvpData.children.reduce((sum, f) => sum + f.value, 0);
+        initSunburst(mvpData);
+    } else {
+        initSunburst(hierarchyData);
+    }
+}
+
+function renderFeatureList(data) {
+    const container = document.getElementById('feature-list');
+    if (!container || !data.features) return;
+
+    const maxEffort = Math.max(...data.features.map(f => f.effort_days));
+
+    let html = '';
+    data.features.forEach(feature => {
+        const barWidth = maxEffort > 0 ? (feature.effort_days / maxEffort * 100) : 0;
+        const mvpBadge = feature.is_mvp
+            ? '<span class="inline-flex items-center px-1.5 py-0.5 text-xs bg-positive/10 text-positive font-medium">MVP</span>'
+            : '';
+
+        html += `
+            <div class="p-3 hover:bg-ink-50 cursor-pointer" onclick="highlightFeature('${feature.id}')">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm text-ink-700 font-medium truncate mr-2" title="${feature.title}">
+                        ${feature.title.length > 35 ? feature.title.substring(0, 35) + '...' : feature.title}
+                    </span>
+                    ${mvpBadge}
+                </div>
+                <div class="flex items-center gap-2 text-xs text-ink-500 mb-2">
+                    <span>${feature.story_count} stories</span>
+                    <span class="font-medium">${feature.effort_days.toFixed(1)}d</span>
+                    <span>(${feature.effort_pct.toFixed(1)}%)</span>
+                </div>
+                <div class="h-1.5 bg-ink-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full ${feature.is_mvp ? 'bg-positive' : 'bg-accent-500'}" style="width: ${barWidth}%"></div>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function renderMvpBar(data) {
+    const container = document.getElementById('mvp-bar-container');
+    if (!container) return;
+
+    const mvpEffort = data.mvp_effort;
+    const nonMvpEffort = data.total_effort - mvpEffort;
+    const mvpPct = data.total_effort > 0 ? (mvpEffort / data.total_effort * 100) : 0;
+    const nonMvpPct = 100 - mvpPct;
+
+    container.innerHTML = `
+        <div class="flex items-center gap-4 mb-3">
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 bg-positive rounded-sm"></div>
+                <span class="text-sm text-ink-600">MVP: ${mvpEffort.toFixed(1)} days (${mvpPct.toFixed(1)}%)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 bg-ink-400 rounded-sm"></div>
+                <span class="text-sm text-ink-600">Non-MVP: ${nonMvpEffort.toFixed(1)} days (${nonMvpPct.toFixed(1)}%)</span>
+            </div>
+        </div>
+        <div class="h-6 flex rounded-sm overflow-hidden">
+            <div class="bg-positive flex items-center justify-center text-white text-xs font-medium" style="width: ${mvpPct}%">
+                ${mvpPct > 10 ? mvpPct.toFixed(0) + '%' : ''}
+            </div>
+            <div class="bg-ink-400 flex items-center justify-center text-white text-xs font-medium" style="width: ${nonMvpPct}%">
+                ${nonMvpPct > 10 ? nonMvpPct.toFixed(0) + '%' : ''}
+            </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-ink-100 flex justify-between text-sm">
+            <span class="text-ink-500">Total Effort</span>
+            <span class="font-medium text-ink-700">${data.total_effort.toFixed(1)} days</span>
+        </div>
+    `;
+}
+
+function highlightFeature(featureId) {
+    // Could implement feature highlighting in sunburst
+    console.log('Highlight feature:', featureId);
+}
+</script>

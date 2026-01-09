@@ -1,0 +1,359 @@
+<!-- Risk Tab - Dependency Network & Feedback Loop Analysis -->
+<div class="p-6 space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-xl font-light text-ink-800">Risk Analysis</h2>
+            <p class="text-sm text-ink-500 mt-1">Task dependencies and feedback loop visualization</p>
+        </div>
+        <div id="risk-summary" class="flex items-center gap-4 text-sm">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+    <!-- Risk Metrics Cards -->
+    <div id="risk-metrics" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- Filled by JS -->
+        <div class="col-span-4 flex items-center justify-center py-8 text-ink-400">
+            <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+        </div>
+    </div>
+    <!-- Network Graph -->
+    <div class="bg-white border border-ink-200">
+        <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-medium text-ink-700">Dependency Network</h3>
+                <p class="text-xs text-ink-500 mt-0.5">Tasks as nodes, dependencies as edges. Red = feedback loops</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLayout()"
+                        id="layout-toggle"
+                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
+                    Force Layout
+                </button>
+                <button onclick="highlightFeedback()"
+                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
+                    Highlight Feedback
+                </button>
+                <button onclick="resetNetwork()"
+                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">Reset</button>
+            </div>
+        </div>
+        <div id="network-chart" class="w-full" style="height: 500px;"></div>
+    </div>
+    <!-- Two Column: Feedback List + Legend -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Feedback Loop Tasks -->
+        <div class="lg:col-span-2 bg-white border border-ink-200">
+            <div class="px-4 py-3 border-b border-ink-100">
+                <h3 class="text-sm font-medium text-ink-700">High-Risk Tasks</h3>
+                <p class="text-xs text-ink-500 mt-0.5">Tasks involved in feedback loops (potential rework)</p>
+            </div>
+            <div id="feedback-list"
+                 class="divide-y divide-ink-100 max-h-[300px] overflow-y-auto">
+                <!-- Filled by JS -->
+                <div class="p-4 text-center text-ink-400">Loading...</div>
+            </div>
+        </div>
+        <!-- Legend & Risk Guide -->
+        <div class="bg-white border border-ink-200">
+            <div class="px-4 py-3 border-b border-ink-100">
+                <h3 class="text-sm font-medium text-ink-700">Understanding Risk</h3>
+            </div>
+            <div class="p-4 space-y-4">
+                <!-- Legend -->
+                <div class="space-y-2">
+                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Node Colors</p>
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-3 h-3 rounded-full bg-[#22c55e]"></div>
+                        <span class="text-ink-600">Leaf Node (no outgoing deps)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-3 h-3 rounded-full bg-[#3b82f6]"></div>
+                        <span class="text-ink-600">Has Dependencies</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-3 h-3 rounded-full bg-[#ef4444]"></div>
+                        <span class="text-ink-600">Feedback Risk (rework potential)</span>
+                    </div>
+                </div>
+                <!-- Edge Legend -->
+                <div class="space-y-2 pt-3 border-t border-ink-100">
+                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Edge Types</p>
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-6 h-0.5 bg-ink-300"></div>
+                        <span class="text-ink-600">Feedforward (normal)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <div class="w-6 h-0.5 bg-[#ef4444]"></div>
+                        <span class="text-ink-600">Feedback (creates cycle)</span>
+                    </div>
+                </div>
+                <!-- Risk Guide -->
+                <div class="space-y-2 pt-3 border-t border-ink-100">
+                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Risk Indicators</p>
+                    <div class="text-xs text-ink-500 space-y-1">
+                        <p>
+                            <strong>Coupling Density:</strong> Higher = more interconnected (harder to change)
+                        </p>
+                        <p>
+                            <strong>Feedback Loops:</strong> Tasks that may require rework iterations
+                        </p>
+                        <p>
+                            <strong>Clusters:</strong> Groups of tightly coupled tasks
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ECharts Library -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+const EXECUTION = '{{ execution }}';
+const PROJECT_NAME = EXECUTION.split('/').pop() || EXECUTION;
+
+let networkChart = null;
+let networkData = null;
+let useForceLayout = true;
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', initRisk);
+initRisk();
+
+async function initRisk() {
+    try {
+        // Load risk metrics
+        const metricsResp = await fetch(`/api/risk/${PROJECT_NAME}/risk-metrics`);
+        if (metricsResp.ok) {
+            const metrics = await metricsResp.json();
+            renderMetrics(metrics);
+        }
+
+        // Load network data
+        const networkResp = await fetch(`/api/risk/${PROJECT_NAME}/network`);
+        if (!networkResp.ok) throw new Error('Failed to load network data');
+        networkData = await networkResp.json();
+        initNetworkChart(networkData);
+
+        // Load feedback loops
+        const feedbackResp = await fetch(`/api/risk/${PROJECT_NAME}/feedback-loops`);
+        if (feedbackResp.ok) {
+            const feedback = await feedbackResp.json();
+            renderFeedbackList(feedback);
+        }
+
+        // Update summary
+        document.getElementById('risk-summary').innerHTML = `
+            <span>${networkData.stats.node_count} tasks</span>
+            <span>${networkData.stats.edge_count} dependencies</span>
+            <span class="text-negative font-medium">${networkData.stats.feedback_count} feedback loops</span>
+        `;
+
+    } catch (error) {
+        console.error('Risk init error:', error);
+        document.getElementById('network-chart').innerHTML = `
+            <div class="flex items-center justify-center h-full text-ink-400">
+                <div class="text-center">
+                    <p class="text-lg mb-2">Unable to load risk data</p>
+                    <p class="text-sm">${error.message}</p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function renderMetrics(metrics) {
+    const container = document.getElementById('risk-metrics');
+    if (!container) return;
+
+    const riskLevel = metrics.risk_percentage > 50 ? 'High' :
+                      metrics.risk_percentage > 20 ? 'Medium' : 'Low';
+    const riskColor = metrics.risk_percentage > 50 ? 'text-negative' :
+                      metrics.risk_percentage > 20 ? 'text-caution' : 'text-positive';
+
+    container.innerHTML = `
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Total Tasks</p>
+            <p class="text-2xl font-light text-ink-900 mt-2">${metrics.total_tasks}</p>
+            <p class="text-xs text-ink-400 mt-1">In dependency graph</p>
+        </div>
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Dependencies</p>
+            <p class="text-2xl font-light text-ink-900 mt-2">${metrics.total_dependencies}</p>
+            <p class="text-xs text-ink-400 mt-1">${metrics.feedforward_count} forward, ${metrics.feedback_count} feedback</p>
+        </div>
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Coupling Density</p>
+            <p class="text-2xl font-light text-ink-900 mt-2">${(metrics.coupling_density * 100).toFixed(1)}%</p>
+            <p class="text-xs text-ink-400 mt-1">${metrics.cluster_count} clusters identified</p>
+        </div>
+        <div class="bg-white border border-ink-200 p-4">
+            <p class="text-xs text-ink-400 uppercase tracking-wider">Risk Level</p>
+            <p class="text-2xl font-light mt-2 ${riskColor}">${riskLevel}</p>
+            <p class="text-xs text-ink-400 mt-1">${metrics.high_risk_tasks} tasks with feedback (${metrics.risk_percentage.toFixed(0)}%)</p>
+        </div>
+    `;
+}
+
+function initNetworkChart(data) {
+    const container = document.getElementById('network-chart');
+    if (!container) return;
+
+    networkChart = echarts.init(container);
+
+    const option = {
+        tooltip: {
+            trigger: 'item',
+            formatter: function(params) {
+                if (params.dataType === 'node') {
+                    const d = params.data;
+                    let html = `<strong>${d.full_name || d.name}</strong>`;
+                    html += `<br />Out: ${d.out_count} deps, In: ${d.in_count} deps`;
+                    if (d.cluster) html += `<br />Cluster: ${d.cluster}`;
+                    if (d.is_feedback) html += `<br /><span style="color:#ef4444">Has Feedback Risk</span>`;
+                    if (d.pert) html += `<br />Effort: ${d.pert.toFixed(1)} days`;
+                    return html;
+                }
+                return '';
+            }
+        },
+        legend: {
+            data: data.categories.map(c => c.name),
+            bottom: 10,
+            textStyle: { fontSize: 11 }
+        },
+        series: [{
+            type: 'graph',
+            layout: useForceLayout ? 'force' : 'circular',
+            data: data.nodes,
+            links: data.edges,
+            categories: data.categories,
+            roam: true,
+            draggable: true,
+            label: {
+                show: false,
+                position: 'right',
+                fontSize: 9
+            },
+            emphasis: {
+                focus: 'adjacency',
+                label: {
+                    show: true
+                },
+                lineStyle: {
+                    width: 3
+                }
+            },
+            force: {
+                repulsion: 100,
+                edgeLength: [50, 150],
+                gravity: 0.1
+            },
+            circular: {
+                rotateLabel: true
+            },
+            lineStyle: {
+                curveness: 0.3,
+                opacity: 0.6
+            }
+        }]
+    };
+
+    networkChart.setOption(option);
+
+    window.addEventListener('resize', () => {
+        networkChart && networkChart.resize();
+    });
+}
+
+function toggleLayout() {
+    useForceLayout = !useForceLayout;
+    const btn = document.getElementById('layout-toggle');
+    btn.textContent = useForceLayout ? 'Force Layout' : 'Circular Layout';
+    if (networkChart && networkData) {
+        initNetworkChart(networkData);
+    }
+}
+
+function highlightFeedback() {
+    if (!networkChart) return;
+
+    // Highlight only feedback nodes
+    const feedbackNodes = networkData.nodes
+        .filter(n => n.is_feedback)
+        .map(n => n.name);
+
+    networkChart.dispatchAction({
+        type: 'highlight',
+        seriesIndex: 0,
+        name: feedbackNodes
+    });
+}
+
+function resetNetwork() {
+    if (networkChart && networkData) {
+        networkChart.dispatchAction({
+            type: 'downplay',
+            seriesIndex: 0
+        });
+        initNetworkChart(networkData);
+    }
+}
+
+function renderFeedbackList(data) {
+    const container = document.getElementById('feedback-list');
+    if (!container) return;
+
+    if (!data.feedback_tasks || data.feedback_tasks.length === 0) {
+        container.innerHTML = `
+            <div class="p-6 text-center">
+                <svg class="w-8 h-8 mx-auto text-positive mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-positive font-medium">No Feedback Loops</p>
+                <p class="text-sm text-ink-500 mt-1">All dependencies are feedforward (low iteration risk)</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = `
+        <div class="px-4 py-2 bg-ink-50 text-xs text-ink-600">
+            ${data.total_feedback_count} tasks with feedback loops
+            ${data.cluster_count_affected > 0 ? ` across ${data.cluster_count_affected} clusters` : ''}
+        </div>
+    `;
+
+    data.feedback_tasks.forEach(task => {
+        const inCount = task.in_count || task.feedback_count || 0;
+        const outCount = task.out_count || (task.feed_forwards ? task.feed_forwards.length : 0);
+
+        html += `
+            <div class="p-3 hover:bg-ink-50">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-ink-700 truncate" title="${task.name}">
+                            ${task.name.length > 50 ? task.name.substring(0, 50) + '...' : task.name}
+                        </p>
+                        <div class="flex items-center gap-3 mt-1 text-xs text-ink-500">
+                            ${task.cluster ? `<span>Cluster: ${task.cluster}</span>` : ''}
+                            <span>In: ${inCount}</span>
+                            <span>Out: ${outCount}</span>
+                            ${task.pert ? `<span>${task.pert.toFixed(1)}d</span>` : ''}
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center px-2 py-0.5 text-xs bg-negative/10 text-negative font-medium">
+                        Risk
+                    </span>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+</script>

@@ -250,6 +250,8 @@
                 </div>
             {% endif %}
         </div>
+        <!-- Cross-Methodology Data Insights -->
+        {% include "partials/cross_methodology.html" %}
         <!-- Financial Summary - Only if discount data exists and rates differ -->
         {% if summary.discount_data %}
             {% set dd = summary.discount_data %}

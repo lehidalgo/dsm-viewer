@@ -459,3 +459,48 @@ async def dashboard_scenarios(
             "selected_slot": slot,
         },
     )
+
+
+@router.get("/{execution:path}/scope", response_class=HTMLResponse)
+async def dashboard_scope(request: Request, execution: str) -> HTMLResponse:
+    """Render the Scope tab - feature hierarchy and effort distribution."""
+    if _templates is None:
+        raise HTTPException(status_code=500, detail="Dashboard not configured")
+
+    return _templates.TemplateResponse(
+        "partials/scope.html",
+        {
+            "request": request,
+            "execution": execution,
+        },
+    )
+
+
+@router.get("/{execution:path}/risk", response_class=HTMLResponse)
+async def dashboard_risk(request: Request, execution: str) -> HTMLResponse:
+    """Render the Risk tab - dependency network and feedback loop analysis."""
+    if _templates is None:
+        raise HTTPException(status_code=500, detail="Dashboard not configured")
+
+    return _templates.TemplateResponse(
+        "partials/risk.html",
+        {
+            "request": request,
+            "execution": execution,
+        },
+    )
+
+
+@router.get("/{execution:path}/team", response_class=HTMLResponse)
+async def dashboard_team(request: Request, execution: str) -> HTMLResponse:
+    """Render the Team tab - workload distribution and capacity analysis."""
+    if _templates is None:
+        raise HTTPException(status_code=500, detail="Dashboard not configured")
+
+    return _templates.TemplateResponse(
+        "partials/team.html",
+        {
+            "request": request,
+            "execution": execution,
+        },
+    )

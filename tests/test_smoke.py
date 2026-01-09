@@ -84,6 +84,28 @@ class TestImports:
 
         assert gdrive is not None
 
+    def test_import_ingestion(self) -> None:
+        """Import the ingestion module including Drive loader."""
+        from dsm_viewer.ingestion import (
+            DACULoader,
+            DriveDataLoader,
+            DriveProject,
+            DriveProjectDiscovery,
+            DriveProjectLoader,
+            DSMPlanningLoader,
+            ProjectLoader,
+            UnifiedProject,
+        )
+
+        assert ProjectLoader is not None
+        assert DriveProjectLoader is not None
+        assert DriveProject is not None
+        assert DriveProjectDiscovery is not None
+        assert DriveDataLoader is not None
+        assert UnifiedProject is not None
+        assert DSMPlanningLoader is not None
+        assert DACULoader is not None
+
     def test_import_visualization(self) -> None:
         """Import the visualization module."""
         from dsm_viewer.visualization import cost_plots

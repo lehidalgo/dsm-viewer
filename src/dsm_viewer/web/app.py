@@ -19,6 +19,11 @@ from .routes import (
     chart_router,
     dashboard_router,
     developer_router,
+    project_htmx_router,
+    project_router,
+    risk_router,
+    scope_router,
+    team_router,
     whatif_router,
 )
 from .routes.aggregation_api import configure as configure_aggregation
@@ -28,6 +33,10 @@ from .routes.data_quality import configure as configure_data_quality
 from .routes.data_quality import htmx_router as quality_htmx_router
 from .routes.data_quality import router as quality_router
 from .routes.developer_api import configure as configure_developer
+from .routes.project_api import configure as configure_project_api
+from .routes.risk_api import configure as configure_risk
+from .routes.scope_api import configure as configure_scope
+from .routes.team_api import configure as configure_team
 from .routes.whatif import configure as configure_whatif
 from .services import OutputScanner
 
@@ -145,6 +154,10 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     configure_data_quality(output_dir, templates)
     configure_developer(output_dir)
     configure_aggregation(output_dir)
+    configure_project_api(output_dir, templates)
+    configure_scope(output_dir)
+    configure_risk(output_dir)
+    configure_team(output_dir)
     app.include_router(dashboard_router)
     app.include_router(chart_router)
     app.include_router(whatif_router)
@@ -152,6 +165,11 @@ def create_app(output_dir: Path | None = None) -> FastAPI:
     app.include_router(quality_htmx_router)
     app.include_router(developer_router)
     app.include_router(aggregation_router)
+    app.include_router(project_router)
+    app.include_router(project_htmx_router)
+    app.include_router(scope_router)
+    app.include_router(risk_router)
+    app.include_router(team_router)
 
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request) -> HTMLResponse:

@@ -1,0 +1,304 @@
+<!-- Team & Workload Tab -->
+<div class="p-6 space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-xl font-semibold text-ink-800">Team & Workload</h2>
+            <p class="text-sm text-ink-500 mt-1">Analyze team capacity, workload distribution, and task allocation</p>
+        </div>
+    </div>
+    <!-- Capacity Overview Cards -->
+    <div id="capacity-cards" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <div class="text-sm text-ink-500">Total Effort</div>
+            <div class="text-2xl font-bold text-ink-800" id="total-effort">--</div>
+            <div class="text-xs text-ink-400" id="total-effort-hours">-- hours</div>
+        </div>
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <div class="text-sm text-ink-500">Team Size</div>
+            <div class="text-2xl font-bold text-blue-600" id="team-size">--</div>
+            <div class="text-xs text-ink-400" id="team-hours">-- hrs/week effective</div>
+        </div>
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <div class="text-sm text-ink-500">Est. Duration (P50)</div>
+            <div class="text-2xl font-bold text-green-600" id="duration-p50">--</div>
+            <div class="text-xs text-ink-400" id="duration-p85">P85: --</div>
+        </div>
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <div class="text-sm text-ink-500">Focus Factor</div>
+            <div class="text-2xl font-bold text-amber-600" id="focus-factor">--</div>
+            <div class="text-xs text-ink-400">Productive time ratio</div>
+        </div>
+    </div>
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Workload by Team -->
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-ink-700 mb-3">Workload by Team</h3>
+            <div id="workload-chart" class="h-64"></div>
+        </div>
+        <!-- Task Distribution -->
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-ink-700 mb-3">Task Distribution</h3>
+            <div id="task-distribution-chart" class="h-64"></div>
+        </div>
+        <!-- Capacity Gauge -->
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-ink-700 mb-3">Capacity Utilization</h3>
+            <div id="capacity-gauge" class="h-64"></div>
+        </div>
+        <!-- Priority Breakdown -->
+        <div class="bg-white border border-ink-200 rounded-lg p-4">
+            <h3 class="text-sm font-medium text-ink-700 mb-3">Priority Breakdown</h3>
+            <div id="priority-chart" class="h-64"></div>
+        </div>
+    </div>
+    <!-- Team Details Table -->
+    <div class="bg-white border border-ink-200 rounded-lg">
+        <div class="px-4 py-3 border-b border-ink-200">
+            <h3 class="text-sm font-medium text-ink-700">Team Workload Details</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-ink-200">
+                <thead class="bg-ink-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase">Team</th>
+                        <th class="px-4 py-2 text-right text-xs font-medium text-ink-500 uppercase">Tasks</th>
+                        <th class="px-4 py-2 text-right text-xs font-medium text-ink-500 uppercase">Effort (days)</th>
+                        <th class="px-4 py-2 text-right text-xs font-medium text-ink-500 uppercase">Share</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase">Distribution</th>
+                    </tr>
+                </thead>
+                <tbody id="team-table-body" class="bg-white divide-y divide-ink-200">
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-ink-500">Loading team data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+(function() {
+    const execution = '{{ execution }}';
+    const projectName = execution.split('/').pop() || execution;
+
+    // Initialize charts
+    const workloadChart = echarts.init(document.getElementById('workload-chart'));
+    const taskDistChart = echarts.init(document.getElementById('task-distribution-chart'));
+    const capacityGauge = echarts.init(document.getElementById('capacity-gauge'));
+    const priorityChart = echarts.init(document.getElementById('priority-chart'));
+
+    // Fetch all data
+    Promise.all([
+        fetch(`/api/team/${projectName}/workload`).then(r => r.json()).catch(() => null),
+        fetch(`/api/team/${projectName}/capacity`).then(r => r.json()).catch(() => null),
+        fetch(`/api/team/${projectName}/task-distribution`).then(r => r.json()).catch(() => null),
+    ]).then(([workload, capacity, taskDist]) => {
+        renderCapacityCards(capacity, workload);
+        renderWorkloadChart(workload);
+        renderCapacityGauge(capacity);
+        renderTaskDistribution(taskDist);
+        renderPriorityChart(taskDist);
+        renderTeamTable(workload);
+    });
+
+    function renderCapacityCards(capacity, workload) {
+        if (workload) {
+            document.getElementById('total-effort').textContent = `${workload.total_effort_days} days`;
+            document.getElementById('total-effort-hours').textContent = `${workload.total_effort_hours} hours`;
+        }
+
+        if (capacity && capacity.team_config) {
+            const tc = capacity.team_config;
+            document.getElementById('team-size').textContent = `${tc.devs} devs`;
+            document.getElementById('team-hours').textContent = `${tc.effective_hours_per_week} hrs/week`;
+            document.getElementById('focus-factor').textContent = `${(tc.focus_factor * 100).toFixed(0)}%`;
+
+            if (capacity.capacity_analysis) {
+                const ca = capacity.capacity_analysis;
+                document.getElementById('duration-p50').textContent = `${ca.weeks_needed_p50} weeks`;
+                document.getElementById('duration-p85').textContent = `P85: ${ca.weeks_needed_p85} weeks`;
+            }
+        }
+    }
+
+    function renderWorkloadChart(data) {
+        if (!data || !data.teams || data.teams.length === 0) {
+            workloadChart.setOption({
+                title: { text: 'No workload data', left: 'center', top: 'center' }
+            });
+            return;
+        }
+
+        workloadChart.setOption({
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}: {c} days ({d}%)'
+            },
+            series: [{
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: true,
+                itemStyle: {
+                    borderRadius: 4,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                },
+                label: {
+                    show: true,
+                    formatter: '{b}\n{d}%'
+                },
+                data: data.teams.map(t => ({
+                    name: t.team,
+                    value: t.effort_days,
+                    itemStyle: { color: t.color }
+                }))
+            }]
+        });
+    }
+
+    function renderCapacityGauge(data) {
+        let utilization = 50;
+        if (data && data.capacity_analysis) {
+            utilization = Math.min(100, data.capacity_analysis.utilization_percentage);
+        }
+
+        const color = utilization < 70 ? '#10b981' : utilization < 90 ? '#f59e0b' : '#ef4444';
+
+        capacityGauge.setOption({
+            series: [{
+                type: 'gauge',
+                startAngle: 180,
+                endAngle: 0,
+                min: 0,
+                max: 100,
+                splitNumber: 5,
+                pointer: {
+                    show: true,
+                    length: '60%',
+                    width: 6
+                },
+                axisLine: {
+                    lineStyle: {
+                        width: 20,
+                        color: [
+                            [0.7, '#10b981'],
+                            [0.9, '#f59e0b'],
+                            [1, '#ef4444']
+                        ]
+                    }
+                },
+                axisTick: { show: false },
+                splitLine: { show: false },
+                axisLabel: {
+                    distance: -30,
+                    color: '#6b7280',
+                    fontSize: 10
+                },
+                detail: {
+                    valueAnimation: true,
+                    formatter: '{value}%',
+                    color: color,
+                    fontSize: 24,
+                    offsetCenter: [0, '40%']
+                },
+                data: [{ value: utilization.toFixed(0) }]
+            }]
+        });
+    }
+
+    function renderTaskDistribution(data) {
+        if (!data || !data.by_status) {
+            taskDistChart.setOption({
+                title: { text: 'No task data', left: 'center', top: 'center' }
+            });
+            return;
+        }
+
+        taskDistChart.setOption({
+            tooltip: { trigger: 'axis' },
+            xAxis: {
+                type: 'category',
+                data: data.by_status.map(s => s.status)
+            },
+            yAxis: { type: 'value' },
+            series: [{
+                type: 'bar',
+                data: data.by_status.map(s => ({
+                    value: s.count,
+                    itemStyle: { color: s.color }
+                })),
+                label: {
+                    show: true,
+                    position: 'top'
+                }
+            }]
+        });
+    }
+
+    function renderPriorityChart(data) {
+        if (!data || !data.by_priority) {
+            priorityChart.setOption({
+                title: { text: 'No priority data', left: 'center', top: 'center' }
+            });
+            return;
+        }
+
+        priorityChart.setOption({
+            tooltip: { trigger: 'item' },
+            legend: { bottom: 0 },
+            series: [{
+                type: 'pie',
+                radius: '60%',
+                data: data.by_priority.map(p => ({
+                    name: p.priority,
+                    value: p.count,
+                    itemStyle: { color: p.color }
+                }))
+            }]
+        });
+    }
+
+    function renderTeamTable(data) {
+        const tbody = document.getElementById('team-table-body');
+        if (!data || !data.teams || data.teams.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-ink-500">
+                        No team workload data available
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = data.teams.map(t => `
+            <tr class="hover:bg-ink-50">
+                <td class="px-4 py-2">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full" style="background-color: ${t.color}"></span>
+                        <span class="font-medium text-ink-800">${t.team}</span>
+                    </span>
+                </td>
+                <td class="px-4 py-2 text-right text-ink-600">${t.task_count}</td>
+                <td class="px-4 py-2 text-right text-ink-600">${t.effort_days.toFixed(1)}</td>
+                <td class="px-4 py-2 text-right text-ink-600">${t.effort_percentage.toFixed(1)}%</td>
+                <td class="px-4 py-2">
+                    <div class="w-full bg-ink-100 rounded-full h-2">
+                        <div class="h-2 rounded-full" style="width: ${t.effort_percentage}%; background-color: ${t.color}"></div>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Resize charts on window resize
+    window.addEventListener('resize', () => {
+        workloadChart.resize();
+        taskDistChart.resize();
+        capacityGauge.resize();
+        priorityChart.resize();
+    });
+})();
+</script>

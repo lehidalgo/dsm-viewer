@@ -5,6 +5,7 @@ Extracts complex data loading logic to keep route handlers lean.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,8 @@ from .utils import (
     load_json_file,
     load_projects_summary,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def prepare_overview_data(
@@ -80,6 +83,11 @@ def prepare_overview_data(
         execution_report, csv_counts, projects_summary, dsm_stats
     )
 
+    # Try to load cross-methodology data from unified ingestion module
+    # Use execution path name as the project identifier
+    project_name = execution_path.name if execution_path.name else None
+    cross_data = prepare_cross_methodology_data(output_dir, project_name)
+
     return {
         "summary": summary,
         "cost_data": cost_data,
@@ -96,6 +104,7 @@ def prepare_overview_data(
         "pert_totals": pert_totals,
         "dsm_stats": dsm_stats,
         "validation_status": validation_status,
+        "cross_methodology": cross_data,
     }
 
 
@@ -264,3 +273,156 @@ def _extract_report_data(
             )
 
     return project_info, validation_status
+
+
+# =============================================================================
+# Cross-Methodology Data Helpers
+# =============================================================================
+
+
+def prepare_cross_methodology_data(
+    output_dir: Path,
+    project_name: str | None = None,
+) -> dict[str, Any]:
+    """Prepare cross-methodology metrics using the unified ingestion module.
+
+    Args:
+        output_dir: Base output directory containing projects.
+        project_name: Optional project name to load. If None, tries to auto-detect.
+
+    Returns:
+        Dictionary with cross-methodology metrics and validation status.
+    """
+    try:
+        from dsm_viewer.ingestion import ProjectLoader, validate_project
+    except ImportError:
+        logger.warning("Ingestion module not available, skipping cross-methodology data")
+        return {"available": False, "error": "Ingestion module not available"}
+
+    try:
+        loader = ProjectLoader(output_dir)
+        projects = loader.list_projects()
+
+        if not projects:
+            return {"available": False, "error": "No projects found"}
+
+        # Use specified project or first available
+        target_project = project_name or projects[0].name
+        project = loader.load_project(target_project)
+
+        if project is None:
+            return {"available": False, "error": f"Project not found: {target_project}"}
+
+        # Build cross-methodology metrics
+        result: dict[str, Any] = {
+            "available": True,
+            "project_name": project.info.name,
+            "project_code": project.info.code,
+            "has_dsm_planning": project.info.has_dsm_planning,
+            "has_dacu": project.info.has_dacu,
+            "has_complete_data": project.has_complete_data,
+        }
+
+        # DSM Planning metrics
+        if project.dsm_data:
+            dsm = project.dsm_data
+            # Compute standard deviation from task variances
+            total_variance = sum(t.pert_variance for t in dsm.tasks)
+            pert_std = total_variance**0.5 if total_variance > 0 else 0.0
+            result["dsm_metrics"] = {
+                "feature_count": len(dsm.features),
+                "mvp_feature_count": len(dsm.mvp_features),
+                "task_count": len(dsm.tasks),
+                "story_count": len(dsm.stories),
+                "persona_count": len(dsm.personas),
+                "test_count": len(dsm.tests),
+                "question_count": len(dsm.questions),
+                "metric_count": len(dsm.metrics),
+                "total_pert_days": dsm.total_pert_expected,
+                "pert_std": pert_std,
+            }
+
+        # DACU metrics
+        if project.dacu_data:
+            dacu = project.dacu_data
+            safe_discounts = [d for d in dacu.discount_viability if d.is_safe]
+            result["dacu_metrics"] = {
+                "slot_count": len(dacu.cost_analysis),
+                "node_count": len(dacu.dsm_graph.nodes),
+                "dependency_count": dacu.dsm_graph.stats.total_dependencies,
+                "feedback_loop_count": dacu.dsm_graph.stats.feedback_loops,
+                "cluster_count": dacu.dsm_graph.stats.clusters_count,
+                "coupling_density": dacu.dsm_graph.stats.coupling_density,
+                "discount_scenario_count": len(dacu.discount_viability),
+                "safe_discount_count": len(safe_discounts),
+                "max_safe_discount": max(
+                    (d.discount_pct for d in safe_discounts),
+                    default=0,
+                ),
+            }
+
+        # Cross-methodology consistency metrics (when both available)
+        if project.has_complete_data and project.dsm_data and project.dacu_data:
+            dsm_task_count = len(project.dsm_data.tasks)
+            dacu_node_count = len(project.dacu_data.dsm_graph.nodes)
+
+            result["cross_metrics"] = {
+                "task_coverage": min(dacu_node_count / dsm_task_count, 1.0)
+                if dsm_task_count > 0
+                else 0.0,
+                "dsm_tasks": dsm_task_count,
+                "dacu_nodes": dacu_node_count,
+                "data_consistent": dsm_task_count == dacu_node_count,
+            }
+
+        # Validation status
+        validation_result = validate_project(project)
+        result["validation"] = {
+            "is_valid": validation_result.is_valid,
+            "error_count": len(validation_result.errors),
+            "warning_count": len(validation_result.warnings),
+            "errors": [
+                {"category": i.category, "message": i.message} for i in validation_result.errors[:5]
+            ],
+            "warnings": [
+                {"category": i.category, "message": i.message}
+                for i in validation_result.warnings[:5]
+            ],
+        }
+
+        return result
+
+    except Exception as e:
+        logger.exception("Error preparing cross-methodology data")
+        return {"available": False, "error": str(e)}
+
+
+def get_available_projects(output_dir: Path) -> list[dict[str, Any]]:
+    """Get list of available projects with their data availability status.
+
+    Args:
+        output_dir: Base output directory containing projects.
+
+    Returns:
+        List of project summaries with data availability flags.
+    """
+    try:
+        from dsm_viewer.ingestion import ProjectLoader
+    except ImportError:
+        return []
+
+    try:
+        loader = ProjectLoader(output_dir)
+        projects = loader.list_projects()
+        return [
+            {
+                "name": p.name,
+                "has_dsm_planning": p.has_dsm_planning,
+                "has_dacu": p.has_dacu,
+                "has_complete_data": p.has_dsm_planning and p.has_dacu,
+            }
+            for p in projects
+        ]
+    except Exception:
+        logger.exception("Error listing projects")
+        return []

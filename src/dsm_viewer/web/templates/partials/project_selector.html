@@ -1,0 +1,42 @@
+<div class="project-selector-container">
+    <label for="project-select"
+           class="block text-sm font-medium text-gray-700 mb-1">Select Project</label>
+    <select id="project-select"
+            name="project"
+            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            hx-get="/htmx/projects/{selected}/summary"
+            hx-target="#project-summary"
+            hx-trigger="change"
+            hx-swap="innerHTML">
+        <option value="">-- Select a project --</option>
+        {% for project in projects %}
+            <option value="{{ project.name }}"
+                    {% if current_project == project.name %}selected{% endif %}
+                    data-has-dsm="{{ project.has_dsm_planning | lower }}"
+                    data-has-dacu="{{ project.has_dacu | lower }}">
+                {{ project.name }}
+                {% if project.has_dsm_planning and project.has_dacu %}
+                    (Complete)
+                {% elif project.has_dsm_planning %}
+                    (DSM only)
+                {% elif project.has_dacu %}
+                    (DACU only)
+                {% endif %}
+            </option>
+        {% endfor %}
+    </select>
+    <div class="mt-2 flex gap-2">
+        {% for project in projects %}
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {% if project.has_dsm_planning and project.has_dacu %} bg-green-100 text-green-800 {% elif project.has_dsm_planning or project.has_dacu %} bg-yellow-100 text-yellow-800 {% else %} bg-gray-100 text-gray-800 {% endif %}"
+                  title="{{ project.name }}">
+                {% if project.has_dsm_planning and project.has_dacu %}
+                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                {% endif %}
+                {{ project.name[:12] }}
+                {% if project.name|length > 12 %}...{% endif %}
+            </span>
+        {% endfor %}
+    </div>
+</div>
