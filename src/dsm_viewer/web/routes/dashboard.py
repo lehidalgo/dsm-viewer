@@ -114,23 +114,48 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
             ("dsm_torn_matrix_clusters_tarjans_dfs.html", "Torn Matrix (Tarjan's DFS)"),
         ]
 
-        for filename, label in dsm_files:
-            filepath = base_path / filename
-            if filepath.exists():
-                # Use the /view/ endpoint to serve the HTML file
-                dsm_views.append(
-                    {
-                        "key": filename.replace(".html", ""),
-                        "label": label,
-                        "url": f"/view/{execution}/{filename}",
-                    }
-                )
+        # Build list of search paths (base_path + methodology subfolders)
+        search_paths: list[tuple[Path, str]] = [(base_path, "")]
+        for subdir in sorted(base_path.iterdir()):
+            if subdir.is_dir() and not subdir.name.startswith("."):
+                search_paths.append((subdir, subdir.name))
 
-        # Try to load relations JSON for statistics
-        relations_file = base_path / "dsm_relations_clusters.json"
-        if relations_file.exists():
+        # Search for DSM files in all paths
+        found_files: set[str] = set()
+        for search_path, subdir_name in search_paths:
+            for filename, label in dsm_files:
+                if filename in found_files:
+                    continue  # Already found
+                filepath = search_path / filename
+                if filepath.exists():
+                    found_files.add(filename)
+                    # Build URL with subdir if needed
+                    url_path = (
+                        f"{execution}/{subdir_name}/{filename}"
+                        if subdir_name
+                        else f"{execution}/{filename}"
+                    )
+                    dsm_views.append(
+                        {
+                            "key": filename.replace(".html", ""),
+                            "label": label,
+                            "url": f"/view/{url_path}",
+                        }
+                    )
+
+        # Try to load relations JSON for statistics (search in subfolders too)
+        relations_data = None
+        for search_path, _ in search_paths:
+            relations_file = search_path / "dsm_relations_clusters.json"
+            if relations_file.exists():
+                try:
+                    relations_data = json.loads(relations_file.read_text(encoding="utf-8"))
+                    break
+                except (json.JSONDecodeError, OSError):
+                    continue
+
+        if relations_data:
             try:
-                relations_data = json.loads(relations_file.read_text(encoding="utf-8"))
                 # Extract stats from relations data
                 stories = relations_data.get("stories", [])
                 if isinstance(stories, list):
@@ -156,7 +181,7 @@ async def dashboard_timeline(request: Request, execution: str) -> HTMLResponse:
                         "clusters": len(clusters) if clusters else 0,
                         "feedback_loops": feedback_count,
                     }
-            except (json.JSONDecodeError, OSError, KeyError, TypeError):
+            except (KeyError, TypeError):
                 pass
 
     # Load task execution sequence
