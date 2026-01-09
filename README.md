@@ -46,20 +46,24 @@ uv sync
 
 ### 2. Prepare Your Data
 
-Create a project folder with your planning data:
+You need project data in this structure:
 
 ```
 output/
 └── my-project/
-    ├── E5_Tasks.csv           # Tasks with PERT estimates (required)
-    ├── E3_Features.csv        # Features/epics (optional)
-    ├── E4_Stories.csv         # User stories (optional)
-    └── cost_analysis.json     # Monte Carlo results (optional)
+    ├── DSM_Planning/          # Your scope definition
+    │   ├── E5_Tasks.csv       # Required: tasks with estimates
+    │   ├── E3_Features.csv    # Optional: features
+    │   └── ...                # Other E1-E7 files
+    │
+    └── DACU/                  # Your cost simulation
+        ├── cost_analysis.json # Required: Monte Carlo results
+        └── ...
 ```
 
-**Minimum requirement:** Just `E5_Tasks.csv` with these columns:
-- `id`, `name`, `feature_id`
-- `optimistic`, `most_likely`, `pessimistic` (estimates in days)
+**Minimum required files:**
+- `E5_Tasks.csv` - Tasks with optimistic/most_likely/pessimistic estimates
+- `cost_analysis.json` - Simulation results (or run DACU tool to generate)
 
 ### 3. Create Config
 
@@ -87,9 +91,32 @@ Go to **http://localhost:8000** and select your project.
 
 ---
 
-**Using Google Drive?** See [Data Sources](#data-sources) for setup instructions.
+**That's it!** You'll see a dashboard with tabs for:
+- **Overview** - Project summary
+- **Scope** - Feature hierarchy
+- **Risk** - Dependencies
+- **Team** - Workload
+- **Cost** - Simulations
+- **Pricing** - Discount analysis
 
-**Need sample data?** Check `config/sample.yaml` for an example configuration.
+---
+
+### Optional: Use Google Drive
+
+If your data is on Google Drive:
+
+```bash
+# Authenticate first
+uv run dsm-viewer auth login
+```
+
+Then update your config:
+
+```yaml
+data_source:
+  type: gdrive
+  gdrive_folder_id: "your-folder-id-here"
+```
 
 ## Features
 
