@@ -236,16 +236,26 @@ def aggregate_tasks_by_level(
     has_feature = schema.feature_id in df.columns
     has_story = schema.story_id in df.columns
 
-    for _, row in df.iterrows():
-        task_id = str(row.get(schema.id, ""))
+    # Use itertuples for ~10-100x speedup over iterrows
+    # Pre-compute column attr names for getattr access
+    col_id = schema.id
+    col_optimistic = schema.optimistic
+    col_likely = schema.most_likely
+    col_pessimistic = schema.pessimistic
+    col_phase = schema.phase
+    col_feature = schema.feature_id
+    col_story = schema.story_id
+
+    for row in df.itertuples(index=False):
+        task_id = str(getattr(row, col_id, "") or "")
         if not task_id:
             continue
 
         # Parse PERT values
         try:
-            optimistic = float(row.get(schema.optimistic, 0) or 0)
-            likely = float(row.get(schema.most_likely, 0) or 0)
-            pessimistic = float(row.get(schema.pessimistic, 0) or 0)
+            optimistic = float(getattr(row, col_optimistic, 0) or 0)
+            likely = float(getattr(row, col_likely, 0) or 0)
+            pessimistic = float(getattr(row, col_pessimistic, 0) or 0)
         except (ValueError, TypeError):
             continue
 
@@ -253,9 +263,13 @@ def aggregate_tasks_by_level(
         result.total_tasks += 1
         result.total_hours_pert += pert_hours
 
-        phase = str(row.get(schema.phase, "Unassigned")) if has_phase else "Unassigned"
-        feature_id = str(row.get(schema.feature_id, "")) if has_feature else ""
-        story_id = str(row.get(schema.story_id, "")) if has_story else ""
+        phase = (
+            str(getattr(row, col_phase, "Unassigned") or "Unassigned")
+            if has_phase
+            else "Unassigned"
+        )
+        feature_id = str(getattr(row, col_feature, "") or "") if has_feature else ""
+        story_id = str(getattr(row, col_story, "") or "") if has_story else ""
 
         # Aggregate by phase
         if phase not in result.by_phase:
