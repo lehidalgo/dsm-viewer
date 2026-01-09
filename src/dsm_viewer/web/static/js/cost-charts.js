@@ -1,8 +1,8 @@
 /**
- * Cost Charts - Dynamic Visualization for Cost Analysis Dashboard
+ * Cost Charts - Supplementary Visualizations for Cost Analysis
  *
- * This module provides interactive ECharts visualizations for cost analysis
- * including cost distribution, margin analysis, and waterfall charts.
+ * This module provides margin analysis and waterfall charts.
+ * Primary profitability visualizations are in profitability-charts.js
  */
 
 // Module state (prefixed to avoid conflicts with other chart modules)
@@ -11,11 +11,9 @@ let costCurrentExecution = null;
 let costCurrentSlot = null;
 let costCurrentDiscount = null;
 
-// Chart instances
-let costDistributionChart = null;
+// Chart instances (simplified - only margin and waterfall)
 let costMarginChart = null;
 let costWaterfallChart = null;
-let costSlotComparisonChart = null;
 
 /**
  * Load cost analysis data from API and render all charts
@@ -46,7 +44,6 @@ function loadCostCharts(execution, slot = null, discount = null) {
             }
             costChartData = data;
             renderAllCostCharts(data, slot, discount);
-            renderCostKPICards(data, slot, discount);
         })
         .catch(error => {
             console.error('Cost chart error:', error);
@@ -60,10 +57,8 @@ function loadCostCharts(execution, slot = null, discount = null) {
  */
 function showCostError(message) {
     const containers = [
-        'cost-distribution-chart',
         'margin-analysis-chart',
-        'cost-waterfall-chart',
-        'slot-comparison-chart'
+        'cost-waterfall-chart'
     ];
     containers.forEach(id => {
         const el = document.getElementById(id);
@@ -76,7 +71,7 @@ function showCostError(message) {
 }
 
 /**
- * Render all cost charts
+ * Render all cost charts (margin analysis and waterfall)
  * @param {Object} data - Cost analysis data from API
  * @param {string|null} selectedSlot - Selected slot key for detail charts
  * @param {number|null} discount - Selected discount percentage
@@ -88,93 +83,12 @@ function renderAllCostCharts(data, selectedSlot, discount) {
     const slotData = data.slots[slotKey];
 
     if (slotData) {
-        renderCostDistribution(slotData);
         renderCostWaterfall(slotData);
     }
 
     if (data.margin_curve && data.margin_curve.length > 0) {
         renderMarginAnalysis(data.margin_curve, discount);
     }
-
-    // Always render slot comparison when we have 2+ slots
-    if (slotKeys.length >= 2) {
-        renderSlotComparison(data.slots, slotKey);
-    }
-}
-
-/**
- * Render cost distribution bar chart (P50/P85/P95)
- * @param {Object} slotData - Slot cost data
- */
-function renderCostDistribution(slotData) {
-    const container = document.getElementById('cost-distribution-chart');
-    if (!container || typeof echarts === 'undefined') return;
-
-    container.innerHTML = '';
-    costDistributionChart = echarts.init(container);
-
-    const option = {
-        tooltip: {
-            trigger: 'axis',
-            backgroundColor: 'rgba(255, 255, 255, 0.98)',
-            borderColor: '#e5e7eb',
-            borderWidth: 1,
-            textStyle: { color: '#374151' },
-            formatter: function(params) {
-                const p = params[0];
-                return `<div class="p-1">
-                    <div class="font-medium text-ink-800">${p.name}</div>
-                    <div class="text-sm mt-1">
-                        <span class="text-ink-500">Cost:</span>
-                        <span class="font-mono font-medium">$${p.value.toLocaleString()}</span>
-                    </div>
-                </div>`;
-            }
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '3%',
-            top: '15%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: ['P50 (Median)', 'P85 (Planning)', 'P95 (Worst Case)'],
-            axisLine: { lineStyle: { color: '#e5e7eb' } },
-            axisLabel: { color: '#374151' }
-        },
-        yAxis: {
-            type: 'value',
-            name: 'Cost ($)',
-            nameTextStyle: { color: '#6b7280' },
-            axisLine: { lineStyle: { color: '#e5e7eb' } },
-            axisLabel: {
-                color: '#374151',
-                formatter: v => '$' + (v / 1000).toFixed(0) + 'k'
-            },
-            splitLine: { lineStyle: { color: '#f3f4f6', type: 'dashed' } }
-        },
-        series: [{
-            type: 'bar',
-            data: [
-                { value: slotData.cost.p50, itemStyle: { color: '#22c55e' } },
-                { value: slotData.cost.p85, itemStyle: { color: '#f59e0b' } },
-                { value: slotData.cost.p95, itemStyle: { color: '#ef4444' } }
-            ],
-            barWidth: '50%',
-            label: {
-                show: true,
-                position: 'top',
-                formatter: p => '$' + (p.value / 1000).toFixed(1) + 'k',
-                color: '#374151',
-                fontWeight: 'bold'
-            }
-        }]
-    };
-
-    costDistributionChart.setOption(option);
-    window.addEventListener('resize', () => costDistributionChart?.resize());
 }
 
 /**
@@ -430,214 +344,6 @@ function renderCostWaterfall(slotData) {
 }
 
 /**
- * Render slot comparison chart
- * @param {Object} slots - All slots data
- * @param {string|null} selectedSlot - Currently selected slot to highlight
- */
-function renderSlotComparison(slots, selectedSlot = null) {
-    const container = document.getElementById('slot-comparison-chart');
-    if (!container || typeof echarts === 'undefined') return;
-
-    container.innerHTML = '';
-    costSlotComparisonChart = echarts.init(container);
-
-    const slotKeys = Object.keys(slots).sort((a, b) => parseInt(a) - parseInt(b));
-    const categories = slotKeys.map(k => `Slot ${k}`);
-
-    // Create data with highlighting for selected slot
-    const p50Data = slotKeys.map(k => ({
-        value: slots[k].cost.p50,
-        itemStyle: {
-            color: k === selectedSlot ? '#16a34a' : '#22c55e',
-            borderColor: k === selectedSlot ? '#14532d' : 'transparent',
-            borderWidth: k === selectedSlot ? 2 : 0
-        }
-    }));
-    const p85Data = slotKeys.map(k => ({
-        value: slots[k].cost.p85,
-        itemStyle: {
-            color: k === selectedSlot ? '#d97706' : '#f59e0b',
-            borderColor: k === selectedSlot ? '#78350f' : 'transparent',
-            borderWidth: k === selectedSlot ? 2 : 0
-        }
-    }));
-
-    const option = {
-        tooltip: {
-            trigger: 'axis',
-            backgroundColor: 'rgba(255, 255, 255, 0.98)',
-            borderColor: '#e5e7eb',
-            textStyle: { color: '#374151' },
-            formatter: function(params) {
-                const slotNum = params[0].axisValue.replace('Slot ', '');
-                const isSelected = slotNum === selectedSlot;
-                const p50 = params[0]?.value || 0;
-                const p85 = params[1]?.value || 0;
-                return `<div class="p-1">
-                    <div class="font-medium text-ink-800">${params[0].axisValue}${isSelected ? ' (Selected)' : ''}</div>
-                    <div class="space-y-1 text-sm mt-1">
-                        <div class="flex justify-between gap-4">
-                            <span style="color:#22c55e">●</span> P50 Cost:
-                            <span class="font-mono">$${(p50/1000).toFixed(1)}k</span>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <span style="color:#f59e0b">●</span> P85 Cost:
-                            <span class="font-mono">$${(p85/1000).toFixed(1)}k</span>
-                        </div>
-                    </div>
-                </div>`;
-            }
-        },
-        legend: {
-            data: ['P50 Cost', 'P85 Cost'],
-            bottom: 0,
-            textStyle: { color: '#6b7280' }
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '15%',
-            top: '10%',
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: categories,
-            axisLine: { lineStyle: { color: '#e5e7eb' } },
-            axisLabel: {
-                color: '#374151',
-                formatter: function(value) {
-                    const slotNum = value.replace('Slot ', '');
-                    return slotNum === selectedSlot ? `{selected|${value}}` : value;
-                },
-                rich: {
-                    selected: {
-                        fontWeight: 'bold',
-                        color: '#1f2937'
-                    }
-                }
-            }
-        },
-        yAxis: {
-            type: 'value',
-            name: 'Cost ($)',
-            nameTextStyle: { color: '#6b7280' },
-            axisLabel: {
-                color: '#374151',
-                formatter: v => '$' + (v / 1000).toFixed(0) + 'k'
-            },
-            splitLine: { lineStyle: { color: '#f3f4f6', type: 'dashed' } }
-        },
-        series: [
-            {
-                name: 'P50 Cost',
-                type: 'bar',
-                data: p50Data
-            },
-            {
-                name: 'P85 Cost',
-                type: 'bar',
-                data: p85Data
-            }
-        ]
-    };
-
-    costSlotComparisonChart.setOption(option);
-    window.addEventListener('resize', () => costSlotComparisonChart?.resize());
-}
-
-/**
- * Render KPI cards with business explanations
- * @param {Object} data - Cost analysis data
- * @param {string|null} selectedSlot - Selected slot for KPIs
- * @param {number|null} discount - Selected discount
- */
-function renderCostKPICards(data, selectedSlot, discount) {
-    const container = document.getElementById('cost-kpi-cards');
-    if (!container) return;
-
-    // Use selected slot or first available
-    const slotKeys = Object.keys(data.slots);
-    const slotKey = selectedSlot && data.slots[selectedSlot] ? selectedSlot : slotKeys[0];
-    const slotData = data.slots[slotKey];
-
-    if (!slotData) {
-        container.innerHTML = '<p class="text-ink-400">No cost data available</p>';
-        return;
-    }
-
-    // Find discount data if available
-    const discountData = discount !== null && data.margin_curve
-        ? data.margin_curve.find(d => d.discount_pct === discount)
-        : data.margin_curve?.[0];
-
-    const effectiveRate = discountData?.effective_rate || 50;
-    // profit_probability is 0-1 decimal, convert to percentage
-    const profitProb = (discountData?.profit_probability || 0) * 100;
-    const marginP85 = discountData?.margin_p85 || 0;
-    const breakEvenRate = slotData.break_even_rate || 0;
-
-    container.innerHTML = `
-        <div class="bg-white border border-ink-200 p-4 rounded-lg">
-            <div class="flex items-center gap-2 mb-2">
-                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
-                <span class="text-xs text-ink-500 uppercase tracking-wider">Effective Rate</span>
-            </div>
-            <p class="text-2xl font-light text-ink-900">$${effectiveRate.toFixed(0)}<span class="text-sm text-ink-400">/hr</span></p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Hourly rate after discount. This is what you effectively charge the client per hour of work.
-            </p>
-        </div>
-
-        <div class="bg-white border border-ink-200 p-4 rounded-lg">
-            <div class="flex items-center gap-2 mb-2">
-                <div class="w-2 h-2 rounded-full bg-amber-500"></div>
-                <span class="text-xs text-ink-500 uppercase tracking-wider">Cost P85</span>
-            </div>
-            <p class="text-2xl font-light text-ink-900">$${(slotData.cost.p85 / 1000).toFixed(1)}<span class="text-sm text-ink-400">k</span></p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Expected cost at 85% confidence. Use this for budgeting - 85% of simulations cost less than this.
-            </p>
-        </div>
-
-        <div class="bg-white border border-ink-200 p-4 rounded-lg">
-            <div class="flex items-center gap-2 mb-2">
-                <div class="w-2 h-2 rounded-full ${marginP85 >= 0 ? 'bg-green-500' : 'bg-red-500'}"></div>
-                <span class="text-xs text-ink-500 uppercase tracking-wider">Margin P85</span>
-            </div>
-            <p class="text-2xl font-light ${marginP85 >= 0 ? 'text-green-600' : 'text-red-600'}">
-                ${marginP85 >= 0 ? '+' : ''}$${(marginP85 / 1000).toFixed(1)}<span class="text-sm text-ink-400">k</span>
-            </p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Expected profit after costs. ${marginP85 < 0 ? 'Negative means loss risk at this discount.' : 'Positive indicates healthy margin.'}
-            </p>
-        </div>
-
-        <div class="bg-white border border-ink-200 p-4 rounded-lg">
-            <div class="flex items-center gap-2 mb-2">
-                <div class="w-2 h-2 rounded-full ${profitProb >= 85 ? 'bg-green-500' : profitProb >= 50 ? 'bg-amber-500' : 'bg-red-500'}"></div>
-                <span class="text-xs text-ink-500 uppercase tracking-wider">Profit Probability</span>
-            </div>
-            <p class="text-2xl font-light text-ink-900">${profitProb.toFixed(0)}<span class="text-sm text-ink-400">%</span></p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Chance of profit at this discount. ${profitProb < 85 ? 'Below 85% is considered risky.' : 'Above 85% is safe for planning.'}
-            </p>
-        </div>
-
-        <div class="bg-white border border-ink-200 p-4 rounded-lg">
-            <div class="flex items-center gap-2 mb-2">
-                <div class="w-2 h-2 rounded-full bg-purple-500"></div>
-                <span class="text-xs text-ink-500 uppercase tracking-wider">Break-Even Rate</span>
-            </div>
-            <p class="text-2xl font-light text-ink-900">$${breakEvenRate.toFixed(0)}<span class="text-sm text-ink-400">/hr</span></p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Minimum rate to cover costs. Charging below this guarantees a loss on the project.
-            </p>
-        </div>
-    `;
-}
-
-/**
  * Update cost charts when parameters change
  * @param {string} execution - Execution path
  * @param {string|null} slot - New slot value
@@ -651,13 +357,11 @@ function updateCostCharts(execution, slot, discount) {
  * Dispose all chart instances
  */
 function disposeCostCharts() {
-    [costDistributionChart, costMarginChart, costWaterfallChart, costSlotComparisonChart].forEach(chart => {
+    [costMarginChart, costWaterfallChart].forEach(chart => {
         if (chart) chart.dispose();
     });
-    costDistributionChart = null;
     costMarginChart = null;
     costWaterfallChart = null;
-    costSlotComparisonChart = null;
 }
 
 // Export for use in templates

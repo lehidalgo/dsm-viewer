@@ -1,7 +1,10 @@
-<!-- Cost Analysis Dashboard -->
+<!-- Profitability Analysis Dashboard -->
 <div class="p-6">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-lg font-medium text-ink-900">Cost Analysis</h2>
+        <div>
+            <h2 class="text-lg font-medium text-ink-900">Profitability Analysis</h2>
+            <p class="text-sm text-ink-500 mt-1">What discount is safe for this project?</p>
+        </div>
         <div class="flex items-center gap-3 text-sm text-ink-500">
             {% if selected_discount is not none %}
                 <span>{{ selected_discount }}% discount</span>
@@ -13,29 +16,20 @@
         </div>
     </div>
     {% if has_cost_data %}
-        <!-- KPI Cards with Business Explanations -->
-        <div id="cost-kpi-cards"
-             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <!-- KPI Cards (4 focused metrics from profitability-charts.js) -->
+        <div id="profitability-kpi-cards"
+             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div class="flex items-center justify-center h-24 text-ink-300">Loading...</div>
         </div>
-        <!-- Charts Grid -->
+        <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <!-- Cost Distribution Chart -->
+            <!-- Break-Even Analysis Chart -->
             <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Distribution (P50 / P85 / P95)</h3>
-                <div id="cost-distribution-chart" style="height: 280px;">
+                <h3 class="text-sm font-medium text-ink-600 mb-4">Break-Even Analysis</h3>
+                <div id="break-even-chart" style="height: 280px;">
                     <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
                 </div>
             </div>
-            <!-- Margin Analysis Chart -->
-            <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Margin Analysis (Profit Probability vs Discount)</h3>
-                <div id="margin-analysis-chart" style="height: 280px;">
-                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
-                </div>
-            </div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <!-- Cost Waterfall Chart -->
             <div class="bg-white border border-ink-200 p-5">
                 <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Breakdown (P85 Estimate)</h3>
@@ -43,147 +37,46 @@
                     <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
                 </div>
             </div>
-            <!-- Slot Comparison Chart -->
-            <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Slot Configuration Comparison</h3>
-                <div id="slot-comparison-chart" style="height: 280px;">
-                    <div class="flex items-center justify-center h-full text-ink-300">Select "All Slots" to compare configurations</div>
-                </div>
+        </div>
+        <!-- Tertiary: Margin Analysis (moved down) -->
+        <div class="bg-white border border-ink-200 p-5 mb-6">
+            <h3 class="text-sm font-medium text-ink-600 mb-4">Margin Analysis (Profit Probability vs Discount)</h3>
+            <div id="margin-analysis-chart" style="height: 280px;">
+                <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
             </div>
         </div>
-        <!-- Cost Details Table -->
+        <!-- Simplified Cost Details Table -->
         <div class="bg-white border border-ink-200 overflow-hidden mb-6">
             <div class="px-5 py-4 border-b border-ink-100">
-                <h3 class="text-sm font-medium text-ink-600">Cost Details by Configuration</h3>
+                <h3 class="text-sm font-medium text-ink-600">Configuration Summary</h3>
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full">
                     <thead class="bg-ink-50">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Config</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Duration P50</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Duration P85</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Cost P50</th>
                             <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Cost P85</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Break-Even</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Max Discount</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Break-Even Rate</th>
+                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Max Safe Discount</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-ink-100">
                         {% for slot_key, slot_data in cost_data.items() %}
                             <tr class="hover:bg-ink-50">
-                                <td class="px-4 py-3 text-sm font-medium text-ink-900">{{ slot_key }}</td>
-                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "%.0f"|format(slot_data.duration.p50) }} days</td>
-                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "%.0f"|format(slot_data.duration.p85) }} days</td>
-                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "{:,.0f}".format(slot_data.cost.p50) }} EUR</td>
+                                <td class="px-4 py-3 text-sm font-medium text-ink-900">{{ slot_key }} developers</td>
                                 <td class="px-4 py-3 text-sm text-ink-800 text-right font-medium">{{ "{:,.0f}".format(slot_data.cost.p85) }} EUR</td>
                                 <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "%.2f"|format(slot_data.break_even_rate.p50) }} EUR/h</td>
-                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ slot_data.max_safe_discount }}%</td>
+                                <td class="px-4 py-3 text-sm text-right">
+                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded {% if slot_data.max_safe_discount >= 70 %}bg-green-100 text-green-800 {% elif slot_data.max_safe_discount >= 50 %}bg-amber-100 text-amber-800 {% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ slot_data.max_safe_discount }}%
+                                    </span>
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
-        <!-- Pre-generated Visualizations (legacy iframe support) -->
-        {% if cost_distributions or break_evens or other_charts %}
-            <div class="bg-white border border-ink-200 overflow-hidden">
-                <div class="px-5 py-4 border-b border-ink-100">
-                    <h3 class="text-sm font-medium text-ink-600">Monte Carlo Simulation Visualizations</h3>
-                </div>
-                <div class="border-b border-ink-100">
-                    <nav class="flex gap-1 px-4 pt-2" id="viz-tabs">
-                        {% if cost_distributions %}
-                            <button onclick="showVizTab('cost-dist')"
-                                    class="viz-tab-btn px-4 py-2 text-sm font-medium text-ink-800 border-b-2 border-ink-800"
-                                    data-tab="cost-dist">Cost Distribution</button>
-                        {% endif %}
-                        {% if break_evens %}
-                            <button onclick="showVizTab('break-even')"
-                                    class="viz-tab-btn px-4 py-2 text-sm font-medium text-ink-400 border-b-2 border-transparent hover:text-ink-600"
-                                    data-tab="break-even">Break-Even Analysis</button>
-                        {% endif %}
-                        {% if other_charts %}
-                            <button onclick="showVizTab('other')"
-                                    class="viz-tab-btn px-4 py-2 text-sm font-medium text-ink-400 border-b-2 border-transparent hover:text-ink-600"
-                                    data-tab="other">Additional Charts</button>
-                        {% endif %}
-                    </nav>
-                </div>
-                <div class="p-4">
-                    {% if cost_distributions %}
-                        <div id="viz-cost-dist" class="viz-tab-content">
-                            <div class="mb-3 flex items-center gap-3">
-                                <a id="cost-dist-link"
-                                   href="{{ cost_distributions[0].url if cost_distributions else '#' }}"
-                                   target="_blank"
-                                   class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
-                            </div>
-                            <div class="bg-ink-50 overflow-hidden" style="height: 500px;">
-                                <iframe id="cost-dist-iframe"
-                                        src="{{ cost_distributions[0].url if cost_distributions else '' }}"
-                                        class="w-full h-full border-0"
-                                        sandbox="allow-scripts allow-same-origin"></iframe>
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if break_evens %}
-                        <div id="viz-break-even" class="viz-tab-content hidden">
-                            <div class="mb-3 flex items-center gap-3">
-                                <a id="break-even-link"
-                                   href="{{ break_evens[0].url if break_evens else '#' }}"
-                                   target="_blank"
-                                   class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
-                            </div>
-                            <div class="bg-ink-50 overflow-hidden" style="height: 500px;">
-                                <iframe id="break-even-iframe"
-                                        src="{{ break_evens[0].url if break_evens else '' }}"
-                                        class="w-full h-full border-0"
-                                        sandbox="allow-scripts allow-same-origin"></iframe>
-                            </div>
-                        </div>
-                    {% endif %}
-                    {% if other_charts %}
-                        <div id="viz-other" class="viz-tab-content hidden">
-                            <div class="mb-3 flex items-center gap-3">
-                                <label class="text-sm text-ink-500">Select Chart:</label>
-                                <select id="other-select"
-                                        class="text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700"
-                                        onchange="updateVizIframe('other')">
-                                    {% for viz in other_charts %}<option value="{{ viz.url }}">{{ viz.label }}</option>{% endfor %}
-                                </select>
-                                <a id="other-link"
-                                   href="{{ other_charts[0].url if other_charts else '#' }}"
-                                   target="_blank"
-                                   class="text-sm text-accent-600 hover:text-accent-800">Open in new tab</a>
-                            </div>
-                            <div class="bg-ink-50 overflow-hidden" style="height: 500px;">
-                                <iframe id="other-iframe"
-                                        src="{{ other_charts[0].url if other_charts else '' }}"
-                                        class="w-full h-full border-0"
-                                        sandbox="allow-scripts allow-same-origin"></iframe>
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-            <script>
-            function showVizTab(tab) {
-                document.querySelectorAll('.viz-tab-content').forEach(el => el.classList.add('hidden'));
-                document.querySelectorAll('.viz-tab-btn').forEach(el => {
-                    el.classList.remove('text-ink-800', 'border-ink-800');
-                    el.classList.add('text-ink-400', 'border-transparent');
-                });
-                const content = document.getElementById('viz-' + tab);
-                if (content) content.classList.remove('hidden');
-                const btn = document.querySelector(`.viz-tab-btn[data-tab="${tab}"]`);
-                if (btn) {
-                    btn.classList.remove('text-ink-400', 'border-transparent');
-                    btn.classList.add('text-ink-800', 'border-ink-800');
-                }
-            }
-            </script>
-        {% endif %}
         <!-- Initialize Charts -->
         <script>
         (function() {
@@ -199,9 +92,16 @@
             const discount = null;
             {% endif %}
 
-            console.log('Cost charts init:', { execution, slot, discount });
+            console.log('Profitability charts init:', { execution, slot, discount });
 
-            // Load charts
+            // Load profitability charts (heatmap, break-even, KPIs)
+            if (typeof loadProfitabilityCharts === 'function') {
+                loadProfitabilityCharts(execution);
+            } else {
+                console.error('loadProfitabilityCharts function not found');
+            }
+
+            // Load supplementary cost charts (waterfall, margin)
             if (typeof loadCostCharts === 'function') {
                 loadCostCharts(execution, slot, discount);
             } else {
@@ -212,7 +112,7 @@
     {% else %}
         <!-- No Cost Data State -->
         <div class="bg-white border border-ink-200 p-12 text-center">
-            <p class="text-ink-400 mb-4">No cost analysis data available</p>
+            <p class="text-ink-400 mb-4">No profitability analysis data available</p>
             <p class="text-sm text-ink-500">
                 Add a <code class="bg-ink-100 px-2 py-1 text-xs text-ink-600">costing:</code> section to your config file.
             </p>

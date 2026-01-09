@@ -426,3 +426,123 @@ async def chart_cost_analysis(
             "max_duration_p85": max(all_durations) if all_durations else 0,
         },
     }
+
+
+@router.get("/profitability-matrix/{execution:path}")
+async def chart_profitability_matrix(
+    execution: str,
+    input_dir: Path = Depends(get_input_dir),
+) -> dict[str, Any]:
+    """Load profitability matrix for heatmap visualization.
+
+    Returns slot × discount matrix with profit probability for each cell.
+    Used for the Discount Viability Heatmap visualization.
+
+    Args:
+        execution: Execution path.
+        input_dir: Injected input directory.
+
+    Returns:
+        JSON with heatmap data, break-even curves, and summary metrics.
+    """
+    from .utils import load_discount_viability, load_json_file
+
+    execution_path = Path(execution)
+
+    # Load all discount viability data (no slot filter)
+    discount_data = load_discount_viability(execution_path, input_dir, slot=None)
+
+    if not discount_data:
+        return {"error": "No discount viability data found", "heatmap": {}, "summary": {}}
+
+    # Load cost analysis for break-even rates
+    cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
+
+    # Extract unique slots and discounts
+    slots = sorted({str(d.get("slot_config", "")) for d in discount_data if d.get("slot_config")})
+    discounts = sorted({int(d.get("discount_pct", 0)) for d in discount_data})
+
+    # Build heatmap data matrix
+    heatmap_data: list[dict[str, Any]] = []
+    for d in discount_data:
+        slot_config = str(d.get("slot_config", ""))
+        discount_pct = int(d.get("discount_pct", 0))
+
+        if slot_config not in slots or discount_pct not in discounts:
+            continue
+
+        x_idx = discounts.index(discount_pct)
+        y_idx = slots.index(slot_config)
+
+        # Get profit probability (stored as 0-1 decimal)
+        profit_prob = float(d.get("profit_probability", 0))
+        margin_p85 = float(d.get("margin_p85", 0))
+        is_safe = d.get("is_safe", False)
+        if isinstance(is_safe, str):
+            is_safe = is_safe.lower() == "true"
+
+        heatmap_data.append(
+            {
+                "x": x_idx,
+                "y": y_idx,
+                "slot": slot_config,
+                "discount": discount_pct,
+                "profit_prob": profit_prob,
+                "margin_p85": margin_p85,
+                "is_safe": is_safe,
+            }
+        )
+
+    # Build break-even curves per slot
+    break_even_curves: dict[str, dict[str, Any]] = {}
+    for slot in slots:
+        slot_rows = [d for d in discount_data if str(d.get("slot_config")) == slot]
+        slot_rows.sort(key=lambda x: int(x.get("discount_pct", 0)))
+
+        probs = [float(d.get("profit_probability", 0)) for d in slot_rows]
+        slot_discounts = [int(d.get("discount_pct", 0)) for d in slot_rows]
+
+        # Find break-even discount (first where prob drops below 85%)
+        break_even_idx = next((i for i, p in enumerate(probs) if p < 0.85), len(probs))
+        break_even_discount = (
+            slot_discounts[break_even_idx - 1] if break_even_idx > 0 else slot_discounts[0]
+        )
+
+        # Find loss zone start (first where prob drops below 50%)
+        loss_idx = next((i for i, p in enumerate(probs) if p < 0.5), len(probs))
+        loss_zone_start = slot_discounts[loss_idx] if loss_idx < len(slot_discounts) else None
+
+        # Get break-even rate from cost analysis
+        break_even_rate = 0.0
+        if cost_data and slot in cost_data:
+            be_rate = cost_data[slot].get("break_even_rate", {})
+            break_even_rate = be_rate.get("p50", 0) if isinstance(be_rate, dict) else 0
+
+        break_even_curves[slot] = {
+            "discounts": slot_discounts,
+            "probabilities": probs,
+            "break_even_discount": break_even_discount,
+            "loss_zone_start": loss_zone_start,
+            "break_even_rate": break_even_rate,
+        }
+
+    # Calculate summary metrics
+    safe_discounts = [d["discount"] for d in heatmap_data if d["is_safe"]]
+    unsafe_discounts = [d["discount"] for d in heatmap_data if not d["is_safe"]]
+
+    return {
+        "heatmap": {
+            "x_axis": [f"{d}%" for d in discounts],
+            "y_axis": [f"{s} devs" for s in slots],
+            "data": heatmap_data,
+        },
+        "break_even_curves": break_even_curves,
+        "summary": {
+            "slots_count": len(slots),
+            "discounts_count": len(discounts),
+            "universal_max_safe_discount": max(safe_discounts) if safe_discounts else 0,
+            "loss_zone_starts_at": min(unsafe_discounts) if unsafe_discounts else None,
+            "total_cells": len(heatmap_data),
+            "safe_cells": len([d for d in heatmap_data if d["is_safe"]]),
+        },
+    }
