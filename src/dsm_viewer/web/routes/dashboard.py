@@ -218,6 +218,7 @@ async def dashboard_costs(
     discount: str | None = None,
     input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
+    stakeholder_mode: bool = Depends(get_stakeholder_mode),
 ) -> HTMLResponse:
     """Render the Costs tab - cost analysis dashboard."""
     execution_path = Path(execution)
@@ -255,6 +256,7 @@ async def dashboard_costs(
             "break_evens": html_viz.get("break_even", []),
             "other_charts": html_viz.get("other", []),
             "selected_slot": slot,
+            "stakeholder_mode": stakeholder_mode,
         },
     )
 

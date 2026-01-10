@@ -321,23 +321,138 @@ const TabInfo = {
     },
 
     costs: {
-      title: 'Costs (Internal Cost Analysis)',
+      title: 'Costs (Project Investment Analysis)',
       html: `
-        <h3 class="text-sm font-medium text-ink-700 mb-2">What This Tab Shows</h3>
-        <p class="text-ink-600 mb-4">
-          Monte Carlo simulation results for internal delivery costs, showing the probability
-          distribution and breakdown of cost components.
-        </p>
+        <!-- DUAL NARRATIVE TAGLINES -->
+        <div class="mb-4 p-3 bg-gradient-to-r from-ink-50 to-white border-l-2 border-blue-400">
+          <p class="text-ink-700 font-medium">
+            "Controlled, defensible investment: phased delivery, clear cost drivers, and separated operating variables."
+          </p>
+          <p class="text-ink-500 text-xs mt-1">
+            Executive view: Investment transparency | Finance view: Cost structure accountability
+          </p>
+        </div>
 
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Questions This Answers</h3>
-        <ul class="list-disc list-inside text-ink-600 mb-4 space-y-1">
-          <li>What will it cost us to deliver this project?</li>
-          <li>What's the split between labor and fixed costs?</li>
-          <li>What discount levels are financially safe?</li>
-          <li>What's our cost at different confidence levels?</li>
-        </ul>
+        <!-- VALUE CRITERIA -->
+        <h3 class="text-sm font-medium text-ink-700 mb-2">Five Value Criteria</h3>
+        <div class="bg-ink-50 p-3 mb-4 text-sm">
+          <ol class="list-decimal list-inside text-ink-600 space-y-1">
+            <li><strong>Phased investment</strong> – see exactly where money goes in each project phase</li>
+            <li><strong>Separated cost types</strong> – fixed delivery vs. variable operating costs clearly distinguished</li>
+            <li><strong>Cost driver transparency</strong> – understand what factors drive the total investment</li>
+            <li><strong>Optimization levers</strong> – know what trade-offs exist to reduce costs if needed</li>
+            <li><strong>ROI justification</strong> – compare investment against manual alternatives</li>
+          </ol>
+        </div>
 
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Key Metrics Explained</h3>
+        <!-- 6 PRIORITIZED ELEMENTS -->
+        <h3 class="text-sm font-medium text-ink-700 mb-2">Six Elements That Answer Cost Questions</h3>
+        <div class="space-y-3 mb-4">
+
+          <!-- Element 1: Cost by Phase -->
+          <div class="border-l-2 border-blue-400 pl-3">
+            <p class="text-ink-700 font-medium">1. Cost by Phase (Discovery → MVP → Hardening → Deploy)</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Shows budget allocation across delivery phases – where is the investment concentrated?
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Horizontal stacked bar chart showing phase contributions
+            </p>
+          </div>
+
+          <!-- Element 2: Fixed vs Variable -->
+          <div class="border-l-2 border-green-400 pl-3">
+            <p class="text-ink-700 font-medium">2. Fixed vs. Variable Costs (CAPEX vs OPEX)</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Separates one-time delivery investment from ongoing operating costs
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Two-column comparison showing "you pay once" vs. "you pay monthly"
+            </p>
+          </div>
+
+          <!-- Element 3: Cost Drivers Waterfall -->
+          <div class="border-l-2 border-amber-400 pl-3">
+            <p class="text-ink-700 font-medium">3. Cost Drivers Waterfall</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Shows the build-up from effort to total cost – what drives the investment
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Waterfall chart: Effort Hours → Labor Cost → Infrastructure → Total
+            </p>
+          </div>
+
+          <!-- Element 4: Optimization Options -->
+          <div class="border-l-2 border-purple-400 pl-3">
+            <p class="text-ink-700 font-medium">4. Optimization Options (−10%, −20% with trade-offs)</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Shows concrete levers to reduce cost if budget is constrained
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Table with optimization scenarios, savings, and trade-off warnings
+            </p>
+          </div>
+
+          <!-- Element 5: ROI Comparison -->
+          <div class="border-l-2 border-red-400 pl-3">
+            <p class="text-ink-700 font-medium">5. ROI Comparison (Manual Cost vs. Project Investment)</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Justifies the investment by comparing to status quo manual effort
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Side-by-side comparison with payback period calculation
+            </p>
+          </div>
+
+          <!-- Element 6: Assumptions -->
+          <div class="border-l-2 border-ink-300 pl-3">
+            <p class="text-ink-700 font-medium">6. Key Assumptions (Collapsible)</p>
+            <p class="text-ink-600 text-xs">
+              <strong>Why:</strong> Provides transparency on calculation basis without cluttering the view
+            </p>
+            <p class="text-ink-500 text-xs mt-1">
+              <strong>Visual:</strong> Expandable section with rate assumptions, phase distribution ratios
+            </p>
+          </div>
+        </div>
+
+        <!-- PRIMARY VS DRILL-DOWN -->
+        <h3 class="text-sm font-medium text-ink-700 mb-2">Primary vs. Drill-Down</h3>
+        <div class="overflow-x-auto mb-4">
+          <table class="min-w-full text-sm">
+            <thead class="bg-ink-50">
+              <tr>
+                <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Primary (Stakeholder)</th>
+                <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Drill-Down (Developer)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100">
+              <tr>
+                <td class="px-3 py-2 text-ink-600">Total Investment (P85)</td>
+                <td class="px-3 py-2 text-ink-600">Monte Carlo cost distribution</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 text-ink-600">Phase breakdown chart</td>
+                <td class="px-3 py-2 text-ink-600">Break-even analysis</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 text-ink-600">Fixed vs. Variable split</td>
+                <td class="px-3 py-2 text-ink-600">Margin analysis curves</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 text-ink-600">Optimization table</td>
+                <td class="px-3 py-2 text-ink-600">Discount viability tables</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 text-ink-600">ROI comparison</td>
+                <td class="px-3 py-2 text-ink-600">Cost calculation formulas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- KEY METRICS -->
+        <h3 class="text-sm font-medium text-ink-700 mb-2">Key Metrics Reference</h3>
         <div class="overflow-x-auto mb-4">
           <table class="min-w-full text-sm">
             <thead class="bg-ink-50">
@@ -347,49 +462,50 @@ const TabInfo = {
               </tr>
             </thead>
             <tbody class="divide-y divide-ink-100">
-              <tr><td class="px-3 py-2 text-ink-700">Cost P50</td><td class="px-3 py-2 text-ink-600">Expected cost (aggressive target)</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Cost P85</td><td class="px-3 py-2 text-ink-600">Commitment baseline (85% confidence)</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Cost P95</td><td class="px-3 py-2 text-ink-600">Worst-case budget (contingency)</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Max Safe Discount</td><td class="px-3 py-2 text-ink-600">Highest discount maintaining profitability</td></tr>
+              <tr><td class="px-3 py-2 text-ink-700">Investment P50</td><td class="px-3 py-2 text-ink-600">Expected cost (50% of simulations below this)</td></tr>
+              <tr><td class="px-3 py-2 text-ink-700">Investment P85</td><td class="px-3 py-2 text-ink-600">Budget commitment (85% confidence)</td></tr>
+              <tr><td class="px-3 py-2 text-ink-700">Fixed Delivery</td><td class="px-3 py-2 text-ink-600">One-time project cost (CAPEX)</td></tr>
+              <tr><td class="px-3 py-2 text-ink-700">Variable Operating</td><td class="px-3 py-2 text-ink-600">Ongoing monthly cost (OPEX)</td></tr>
+              <tr><td class="px-3 py-2 text-ink-700">Payback Period</td><td class="px-3 py-2 text-ink-600">Months until investment is recovered vs. manual</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3 class="text-sm font-medium text-ink-700 mb-2">How to Read the Charts</h3>
-        <div class="bg-ink-50 p-3 mb-4 text-sm">
-          <p class="mb-2"><strong class="text-ink-700">Cost Distribution:</strong> <span class="text-ink-600">Histogram showing frequency of cost outcomes from 10,000 simulations</span></p>
-          <p class="mb-2"><strong class="text-ink-700">Break-Even Chart:</strong> <span class="text-ink-600">Shows profit probability at different price points</span></p>
-          <p><strong class="text-ink-700">Discount Viability Table:</strong> <span class="text-ink-600">Margin and risk at each discount tier</span></p>
-        </div>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Cost Calculation</h3>
-        <div class="bg-ink-50 p-3 mb-4 text-sm font-mono text-xs">
-          <p>Labor Cost = Duration (hours) &times; Labor Rate</p>
-          <p>Fixed Cost = Duration (months) &times; Fixed Monthly</p>
-          <p>Total Cost = Labor Cost + Fixed Cost</p>
-        </div>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">What to Look For</h3>
-        <ul class="list-disc list-inside text-ink-600 mb-4 space-y-1">
-          <li><span class="text-green-600">Healthy:</span> Narrow distribution, good margins at target discount</li>
-          <li><span class="text-amber-600">Caution:</span> Wide distribution, thin margins</li>
-          <li><span class="text-red-600">Risk:</span> Long tail to the right, discount erodes all margin</li>
-        </ul>
-
+        <!-- TALK TRACK -->
         <h3 class="text-sm font-medium text-ink-700 mb-2">Talk Track</h3>
-        <blockquote class="border-l-2 border-ink-300 pl-4 text-ink-600 italic mb-4">
-          "Running 10,000 Monte Carlo simulations, we estimate [X] EUR internal cost at
-          P85 confidence. This breaks down into labor costs and fixed overhead. The cost
-          distribution shows the range of possible outcomes. We can safely offer up to
-          [Y]% discount while maintaining profitability."
+        <blockquote class="border-l-2 border-blue-400 pl-4 text-ink-600 italic mb-4">
+          "The total project investment is [X] EUR at P85 confidence. This breaks down across
+          four phases: Discovery accounts for [Y]%, MVP delivery [Z]%, hardening [A]%, and
+          deployment [B]%. The investment separates into [fixed] EUR one-time delivery cost
+          versus [variable] EUR monthly operating budget. If budget is constrained, we have
+          optimization options that could reduce investment by 10-20% with defined trade-offs.
+          Compared to the manual alternative costing [manual] EUR annually, this investment
+          pays back in [N] months."
         </blockquote>
 
+        <!-- HOW THIS FITS -->
         <h3 class="text-sm font-medium text-ink-700 mb-2">How This Fits the Story</h3>
-        <p class="text-ink-600">
+        <p class="text-ink-600 mb-4">
           <strong>Previous:</strong> <em>Timeline</em> showed structure and schedule.<br/>
-          <strong>This tab:</strong> Shows what it will cost internally.<br/>
-          <strong>Next:</strong> <em>Pricing</em> shows what to charge &rarr;
+          <strong>This tab:</strong> Shows what the investment buys and how it's structured.<br/>
+          <strong>Next:</strong> <em>Pricing</em> shows commercial terms &rarr;
         </p>
+
+        <!-- THE COST TAB THAT WINS APPROVAL -->
+        <h3 class="text-sm font-medium text-ink-700 mb-2">The Cost Tab That Wins Budget Approval</h3>
+        <div class="bg-gradient-to-r from-blue-50 to-green-50 p-3 text-sm mb-4">
+          <ol class="list-decimal list-inside text-ink-600 space-y-1">
+            <li><strong>Phase Breakdown</strong> – see where investment goes in each delivery phase</li>
+            <li><strong>Fixed vs. Variable</strong> – understand one-time vs. ongoing costs</li>
+            <li><strong>Cost Drivers</strong> – transparency on what builds up to total investment</li>
+            <li><strong>Optimization Options</strong> – concrete levers if budget is constrained</li>
+            <li><strong>ROI Comparison</strong> – justify investment against manual alternative</li>
+            <li><strong>Assumptions</strong> – calculation basis for audit trail</li>
+          </ol>
+          <p class="text-ink-500 mt-2 text-xs">
+            Procurement &amp; Finance get full cost transparency; Executives get investment justification.
+          </p>
+        </div>
       `
     },
 

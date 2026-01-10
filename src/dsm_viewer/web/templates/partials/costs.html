@@ -1,86 +1,140 @@
-<!-- Profitability Analysis Dashboard -->
+<!-- Costs Tab - Investment Analysis Dashboard -->
 <div class="p-6">
+    <!-- Header with View Toggle -->
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h2 class="text-lg font-medium text-ink-900">Profitability Analysis</h2>
-            <p class="text-sm text-ink-500 mt-1">What discount is safe for this project?</p>
+            <h2 class="text-lg font-medium text-ink-900">Investment Analysis</h2>
+            <p class="text-sm text-ink-500 mt-1">Controlled, defensible cost: phased delivery and clear cost drivers</p>
         </div>
-        <div class="flex items-center gap-3 text-sm text-ink-500">
-            {% if selected_discount is not none %}
-                <span>{{ selected_discount }}% discount</span>
+        <div class="flex items-center gap-3">
+            {% if not stakeholder_mode %}
+                <!-- View Toggle (hidden in stakeholder mode) -->
+                <div class="flex border border-ink-200 rounded-sm overflow-hidden">
+                    <button type="button"
+                            id="stakeholder-cost-btn"
+                            onclick="switchCostView('stakeholder')"
+                            class="px-3 py-1.5 text-xs font-medium bg-accent-600 text-white">Stakeholder</button>
+                    <button type="button"
+                            id="developer-cost-btn"
+                            onclick="switchCostView('developer')"
+                            class="px-3 py-1.5 text-xs font-medium bg-white text-ink-600 hover:bg-ink-50">
+                        Developer
+                    </button>
+                </div>
             {% endif %}
-            {% if selected_slot %}
-                <span class="text-ink-400">·</span>
-                <span>Slot {{ selected_slot }}</span>
-            {% endif %}
+            {% if selected_slot %}<span class="text-sm text-ink-500">{{ selected_slot }} developers</span>{% endif %}
         </div>
     </div>
     {% if has_cost_data %}
-        <!-- KPI Cards (4 focused metrics from profitability-charts.js) -->
-        <div id="profitability-kpi-cards"
-             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div class="flex items-center justify-center h-24 text-ink-300">Loading...</div>
-        </div>
-        <!-- Charts Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <!-- Break-Even Analysis Chart -->
-            <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Break-Even Analysis</h3>
-                <div id="break-even-chart" style="height: 280px;">
-                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+        <!-- Stakeholder View (Default) -->
+        <div id="stakeholder-cost-view" class="space-y-6">
+            <!-- Loading State -->
+            <div id="cost-stakeholder-loading"
+                 class="flex items-center justify-center py-12">
+                <svg class="w-8 h-8 animate-spin text-ink-400"
+                     fill="none"
+                     viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+            </div>
+            <!-- Content (populated by JS) -->
+            <div id="cost-stakeholder-content" class="hidden space-y-6">
+                <!-- Hero: Total Investment + Key Metrics -->
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                    <div id="cost-hero-investment"
+                         class="lg:col-span-2 bg-white border border-ink-200 p-6">
+                        <!-- Total Investment card - populated by JS -->
+                    </div>
+                    <div id="cost-hero-metrics" class="lg:col-span-2 grid grid-cols-2 gap-4">
+                        <!-- Duration and Team metrics - populated by JS -->
+                    </div>
                 </div>
-            </div>
-            <!-- Cost Waterfall Chart -->
-            <div class="bg-white border border-ink-200 p-5">
-                <h3 class="text-sm font-medium text-ink-600 mb-4">Cost Breakdown (P85 Estimate)</h3>
-                <div id="cost-waterfall-chart" style="height: 280px;">
-                    <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
+                <!-- Row 1: Phase Breakdown + Cost Drivers -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Cost by Phase -->
+                    <div class="bg-white border border-ink-200">
+                        <div class="px-4 py-3 border-b border-ink-100">
+                            <h3 class="text-sm font-medium text-ink-700">Investment by Phase</h3>
+                            <p class="text-xs text-ink-500 mt-0.5">Pay-for-progress: commit phase by phase</p>
+                        </div>
+                        <div id="phase-breakdown-chart" class="p-4" style="height: 280px;">
+                            <!-- Stacked bar chart - populated by JS -->
+                        </div>
+                    </div>
+                    <!-- Cost Drivers Waterfall -->
+                    <div class="bg-white border border-ink-200">
+                        <div class="px-4 py-3 border-b border-ink-100">
+                            <h3 class="text-sm font-medium text-ink-700">What Drives the Cost</h3>
+                            <p class="text-xs text-ink-500 mt-0.5">Why it costs what it costs</p>
+                        </div>
+                        <div id="cost-drivers-chart" class="p-4" style="height: 280px;">
+                            <!-- Waterfall chart - populated by JS -->
+                        </div>
+                    </div>
                 </div>
+                <!-- Row 2: Fixed vs Variable + ROI -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Fixed vs Variable -->
+                    <div class="bg-white border border-ink-200">
+                        <div class="px-4 py-3 border-b border-ink-100">
+                            <h3 class="text-sm font-medium text-ink-700">Delivery vs Operating Cost</h3>
+                            <p class="text-xs text-ink-500 mt-0.5">CAPEX (build) vs OPEX (run)</p>
+                        </div>
+                        <div id="fixed-variable-section" class="p-4">
+                            <!-- Bar chart + assumptions - populated by JS -->
+                        </div>
+                    </div>
+                    <!-- ROI Comparison -->
+                    <div class="bg-white border border-ink-200">
+                        <div class="px-4 py-3 border-b border-ink-100">
+                            <h3 class="text-sm font-medium text-ink-700">Return on Investment</h3>
+                            <p class="text-xs text-ink-500 mt-0.5">Manual cost vs automation investment</p>
+                        </div>
+                        <div id="roi-comparison-section" class="p-4">
+                            <!-- ROI bars + payback - populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                <!-- Row 3: Optimization Options -->
+                <div class="bg-white border border-ink-200">
+                    <div class="px-4 py-3 border-b border-ink-100">
+                        <h3 class="text-sm font-medium text-ink-700">Budget Optimization Options</h3>
+                        <p class="text-xs text-ink-500 mt-0.5">Trade-offs to reduce cost with explicit impact</p>
+                    </div>
+                    <div id="optimization-table" class="overflow-x-auto">
+                        <!-- Table - populated by JS -->
+                    </div>
+                </div>
+                <!-- Row 4: Assumptions (collapsible) -->
+                <details class="bg-white border border-ink-200">
+                    <summary class="px-4 py-3 cursor-pointer hover:bg-ink-50 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-medium text-ink-700">Assumptions & Disclaimers</h3>
+                            <p class="text-xs text-ink-500 mt-0.5">Baseline validation and key assumptions</p>
+                        </div>
+                        <svg class="w-4 h-4 text-ink-400 transform transition-transform"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </summary>
+                    <div id="assumptions-section" class="px-4 py-4 border-t border-ink-100">
+                        <!-- Assumptions list - populated by JS -->
+                    </div>
+                </details>
             </div>
         </div>
-        <!-- Tertiary: Margin Analysis (moved down) -->
-        <div class="bg-white border border-ink-200 p-5 mb-6">
-            <h3 class="text-sm font-medium text-ink-600 mb-4">Margin Analysis (Profit Probability vs Discount)</h3>
-            <div id="margin-analysis-chart" style="height: 280px;">
-                <div class="flex items-center justify-center h-full text-ink-300">Loading...</div>
-            </div>
-        </div>
-        <!-- Simplified Cost Details Table -->
-        <div class="bg-white border border-ink-200 overflow-hidden mb-6">
-            <div class="px-5 py-4 border-b border-ink-100">
-                <h3 class="text-sm font-medium text-ink-600">Configuration Summary</h3>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full">
-                    <thead class="bg-ink-50">
-                        <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">Config</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Cost P85</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Break-Even Rate</th>
-                            <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase tracking-wider">Max Safe Discount</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-ink-100">
-                        {% for slot_key, slot_data in cost_data.items() %}
-                            <tr class="hover:bg-ink-50">
-                                <td class="px-4 py-3 text-sm font-medium text-ink-900">{{ slot_key }} developers</td>
-                                <td class="px-4 py-3 text-sm text-ink-800 text-right font-medium">{{ "{:,.0f}".format(slot_data.cost.p85) }} EUR</td>
-                                <td class="px-4 py-3 text-sm text-ink-600 text-right">{{ "%.2f"|format(slot_data.break_even_rate.p50) }} EUR/h</td>
-                                <td class="px-4 py-3 text-sm text-right">
-                                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded {% if slot_data.max_safe_discount >= 70 %}bg-green-100 text-green-800 {% elif slot_data.max_safe_discount >= 50 %}bg-amber-100 text-amber-800 {% else %}bg-red-100 text-red-800{% endif %}">
-                                        {{ slot_data.max_safe_discount }}%
-                                    </span>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <!-- Initialize Charts -->
+        {% if not stakeholder_mode %}
+            <!-- Developer View (Hidden by default, not rendered in stakeholder mode) -->
+            <div id="developer-cost-view" class="hidden">{% include "partials/costs/developer_view.html" %}</div>
+        {% endif %}
+        <!-- Initialize -->
         <script>
         (function() {
             const execution = '{{ execution }}';
+            const projectName = execution.split('/').pop() || execution;
             {% if selected_slot %}
             const slot = '{{ selected_slot }}';
             {% else %}
@@ -92,27 +146,416 @@
             const discount = null;
             {% endif %}
 
-            console.log('Profitability charts init:', { execution, slot, discount });
+            let currentView = 'stakeholder';
+            let stakeholderDataLoaded = false;
+            let developerViewLoaded = false;
 
-            // Load profitability charts (heatmap, break-even, KPIs)
-            if (typeof loadProfitabilityCharts === 'function') {
-                loadProfitabilityCharts(execution);
-            } else {
-                console.error('loadProfitabilityCharts function not found');
+            // View toggle function
+            window.switchCostView = function(view) {
+                currentView = view;
+                const stakeholderView = document.getElementById('stakeholder-cost-view');
+                const developerView = document.getElementById('developer-cost-view');
+                const stakeholderBtn = document.getElementById('stakeholder-cost-btn');
+                const developerBtn = document.getElementById('developer-cost-btn');
+
+                if (view === 'stakeholder') {
+                    stakeholderView.classList.remove('hidden');
+                    if (developerView) developerView.classList.add('hidden');
+                    stakeholderBtn.classList.add('bg-accent-600', 'text-white');
+                    stakeholderBtn.classList.remove('bg-white', 'text-ink-600');
+                    developerBtn.classList.remove('bg-accent-600', 'text-white');
+                    developerBtn.classList.add('bg-white', 'text-ink-600');
+                } else {
+                    stakeholderView.classList.add('hidden');
+                    if (developerView) {
+                        developerView.classList.remove('hidden');
+                        // Lazy load developer view
+                        if (!developerViewLoaded && typeof window.initCostsDeveloperView === 'function') {
+                            window.initCostsDeveloperView(execution, slot, discount);
+                            developerViewLoaded = true;
+                        }
+                    }
+                    developerBtn.classList.add('bg-accent-600', 'text-white');
+                    developerBtn.classList.remove('bg-white', 'text-ink-600');
+                    stakeholderBtn.classList.remove('bg-accent-600', 'text-white');
+                    stakeholderBtn.classList.add('bg-white', 'text-ink-600');
+                }
+            };
+
+            // Load stakeholder data
+            async function loadStakeholderCostData() {
+                try {
+                    const url = `/api/costs/${projectName}/stakeholder-summary` + (slot ? `?slot=${slot}` : '');
+                    const resp = await fetch(url);
+                    if (!resp.ok) throw new Error('Failed to load cost data');
+                    const data = await resp.json();
+                    renderStakeholderCostView(data);
+                    stakeholderDataLoaded = true;
+                } catch (error) {
+                    console.error('Stakeholder cost data error:', error);
+                    document.getElementById('cost-stakeholder-loading').classList.add('hidden');
+                    document.getElementById('cost-stakeholder-content').innerHTML = `
+                        <div class="bg-white border border-ink-200 p-12 text-center">
+                            <p class="text-ink-400 mb-2">Unable to load investment analysis</p>
+                            <p class="text-sm text-ink-500">${error.message}</p>
+                        </div>
+                    `;
+                    document.getElementById('cost-stakeholder-content').classList.remove('hidden');
+                }
             }
 
-            // Load supplementary cost charts (waterfall, margin)
-            if (typeof loadCostCharts === 'function') {
-                loadCostCharts(execution, slot, discount);
-            } else {
-                console.error('loadCostCharts function not found');
+            function renderStakeholderCostView(data) {
+                // Render hero investment card
+                renderHeroInvestment(data.summary);
+
+                // Render hero metrics
+                renderHeroMetrics(data.summary);
+
+                // Render phase breakdown chart
+                renderPhaseChart(data.phase_costs);
+
+                // Render cost drivers waterfall
+                renderDriversWaterfall(data.cost_drivers);
+
+                // Render fixed vs variable
+                renderFixedVariable(data.fixed_variable);
+
+                // Render ROI comparison
+                renderROIComparison(data.roi_comparison);
+
+                // Render optimization table
+                renderOptimizationTable(data.optimization_options, data.summary.total_p85);
+
+                // Render assumptions
+                renderAssumptions(data);
+
+                // Show content
+                document.getElementById('cost-stakeholder-loading').classList.add('hidden');
+                document.getElementById('cost-stakeholder-content').classList.remove('hidden');
             }
+
+            function renderHeroInvestment(summary) {
+                const container = document.getElementById('cost-hero-investment');
+                const formatCurrency = (val) => val ? val.toLocaleString('en-EU') : '0';
+
+                container.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs text-ink-400 uppercase tracking-wider">Total Investment (P85)</p>
+                            <p class="text-4xl font-light text-ink-900 mt-2">${formatCurrency(summary.total_p85)} <span class="text-lg text-ink-400">EUR</span></p>
+                            <p class="text-sm text-ink-500 mt-2">
+                                Range: ${formatCurrency(summary.total_p50)} - ${formatCurrency(summary.total_p95 || summary.total_p85 * 1.15)} EUR
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            ${summary.max_safe_discount > 0 ? `
+                                <p class="text-xs text-ink-400 uppercase">Max Safe Discount</p>
+                                <p class="text-2xl font-light ${summary.max_safe_discount >= 50 ? 'text-positive' : 'text-caution'} mt-1">${summary.max_safe_discount}%</p>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderHeroMetrics(summary) {
+                const container = document.getElementById('cost-hero-metrics');
+
+                container.innerHTML = `
+                    <div class="bg-white border border-ink-200 p-4">
+                        <p class="text-xs text-ink-400 uppercase tracking-wider">Duration (P85)</p>
+                        <p class="text-2xl font-light text-ink-900 mt-2">${Math.round(summary.duration_p85)} <span class="text-sm text-ink-400">days</span></p>
+                        <p class="text-xs text-ink-500 mt-1">~${Math.round(summary.duration_p85 / 5)} weeks</p>
+                    </div>
+                    <div class="bg-white border border-ink-200 p-4">
+                        <p class="text-xs text-ink-400 uppercase tracking-wider">Team Size</p>
+                        <p class="text-2xl font-light text-ink-900 mt-2">${summary.team_size} <span class="text-sm text-ink-400">developers</span></p>
+                        <p class="text-xs text-ink-500 mt-1">Break-even: ${summary.break_even_rate?.toFixed(1) || 'N/A'} EUR/h</p>
+                    </div>
+                `;
+            }
+
+            function renderPhaseChart(phases) {
+                const container = document.getElementById('phase-breakdown-chart');
+                if (!phases || phases.length === 0) {
+                    container.innerHTML = '<div class="flex items-center justify-center h-full text-ink-400">No phase data available</div>';
+                    return;
+                }
+
+                const chart = echarts.init(container);
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: { type: 'shadow' },
+                        formatter: function(params) {
+                            const p = params[0];
+                            const phase = phases.find(ph => ph.name === p.name);
+                            return `<strong>${p.name}</strong><br />
+                                    P85: ${p.value.toLocaleString()} EUR (${phase?.percentage || 0}%)<br />
+                                    <span class="text-xs">${phase?.description || ''}</span>`;
+                        }
+                    },
+                    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
+                    xAxis: {
+                        type: 'category',
+                        data: phases.map(p => p.name),
+                        axisLabel: { fontSize: 10, interval: 0, rotate: 15 }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: { formatter: (v) => (v / 1000) + 'k' }
+                    },
+                    series: [{
+                        type: 'bar',
+                        data: phases.map(p => ({
+                            value: p.cost_p85,
+                            itemStyle: {
+                                color: p.status === 'complete' ? '#22c55e' :
+                                       p.status === 'in_progress' ? '#3b82f6' : '#94a3b8'
+                            }
+                        })),
+                        barWidth: '60%',
+                        label: {
+                            show: true,
+                            position: 'top',
+                            formatter: (p) => p.value > 1000 ? Math.round(p.value/1000) + 'k' : p.value,
+                            fontSize: 10
+                        }
+                    }]
+                };
+                chart.setOption(option);
+                window.addEventListener('resize', () => chart.resize());
+            }
+
+            function renderDriversWaterfall(drivers) {
+                const container = document.getElementById('cost-drivers-chart');
+                if (!drivers || drivers.length === 0) {
+                    container.innerHTML = '<div class="flex items-center justify-center h-full text-ink-400">No driver data available</div>';
+                    return;
+                }
+
+                const chart = echarts.init(container);
+
+                // Build waterfall data
+                let cumulative = 0;
+                const data = drivers.map((d, i) => {
+                    if (d.type === 'base') {
+                        cumulative = d.value;
+                        return { value: d.value, itemStyle: { color: '#3b82f6' } };
+                    } else if (d.type === 'total') {
+                        return { value: d.value, itemStyle: { color: '#1e40af' } };
+                    } else {
+                        const prev = cumulative;
+                        cumulative += d.value;
+                        return { value: [prev, cumulative], itemStyle: { color: '#60a5fa' } };
+                    }
+                });
+
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: function(params) {
+                            const p = params[0];
+                            const driver = drivers[p.dataIndex];
+                            const val = Array.isArray(p.value) ? p.value[1] - p.value[0] : p.value;
+                            return `<strong>${driver.name}</strong><br />
+                                    ${val.toLocaleString()} EUR<br />
+                                    <span class="text-xs">${driver.description || ''}</span>`;
+                        }
+                    },
+                    grid: { left: '3%', right: '4%', bottom: '3%', top: '10%', containLabel: true },
+                    xAxis: {
+                        type: 'category',
+                        data: drivers.map(d => d.name),
+                        axisLabel: { fontSize: 9, interval: 0, rotate: 20 }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: { formatter: (v) => (v / 1000) + 'k' }
+                    },
+                    series: [{
+                        type: 'bar',
+                        data: data,
+                        barWidth: '50%'
+                    }]
+                };
+                chart.setOption(option);
+                window.addEventListener('resize', () => chart.resize());
+            }
+
+            function renderFixedVariable(fv) {
+                const container = document.getElementById('fixed-variable-section');
+                if (!fv) {
+                    container.innerHTML = '<div class="text-ink-400 text-center py-8">No cost breakdown available</div>';
+                    return;
+                }
+
+                const total = fv.total || 1;
+                const fixedPct = Math.round(((fv.fixed_delivery + fv.fixed_operations) / total) * 100);
+                const variablePct = 100 - fixedPct;
+
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <!-- Visual bar -->
+                        <div class="flex h-8 rounded overflow-hidden">
+                            <div class="bg-blue-500 flex items-center justify-center text-white text-xs font-medium" style="width: ${fixedPct}%">
+                                Fixed ${fixedPct}%
+                            </div>
+                            <div class="bg-amber-500 flex items-center justify-center text-white text-xs font-medium" style="width: ${variablePct}%">
+                                Variable ${variablePct}%
+                            </div>
+                        </div>
+                        <!-- Breakdown -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                            <div class="p-3 bg-blue-50 border border-blue-200 rounded">
+                                <p class="text-blue-800 font-medium">Labor (Delivery)</p>
+                                <p class="text-blue-600 text-lg">${fv.fixed_delivery?.toLocaleString() || 0} EUR</p>
+                                <p class="text-blue-500 text-xs">One-time build cost</p>
+                            </div>
+                            <div class="p-3 bg-blue-50 border border-blue-200 rounded">
+                                <p class="text-blue-800 font-medium">Infrastructure</p>
+                                <p class="text-blue-600 text-lg">${fv.fixed_operations?.toLocaleString() || 0} EUR</p>
+                                <p class="text-blue-500 text-xs">Tools & hosting</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 border border-amber-200 rounded">
+                                <p class="text-amber-800 font-medium">AI Services</p>
+                                <p class="text-amber-600 text-lg">${fv.variable_ai?.toLocaleString() || 0} EUR</p>
+                                <p class="text-amber-500 text-xs">Usage-dependent</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderROIComparison(roi) {
+                const container = document.getElementById('roi-comparison-section');
+                if (!roi || !roi.investment) {
+                    container.innerHTML = '<div class="text-ink-400 text-center py-8">No ROI data available</div>';
+                    return;
+                }
+
+                const paybackText = roi.payback_months
+                    ? `${roi.payback_months} months`
+                    : 'N/A';
+
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <!-- Comparison bars -->
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs text-ink-500 mb-1">
+                                    <span>Annual Manual Cost (estimate)</span>
+                                    <span>${roi.manual_annual?.toLocaleString() || 0} EUR/year</span>
+                                </div>
+                                <div class="h-6 bg-red-100 rounded overflow-hidden">
+                                    <div class="h-full bg-red-400" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-ink-500 mb-1">
+                                    <span>Project Investment (one-time)</span>
+                                    <span>${roi.investment?.toLocaleString() || 0} EUR</span>
+                                </div>
+                                <div class="h-6 bg-blue-100 rounded overflow-hidden">
+                                    <div class="h-full bg-blue-400" style="width: ${Math.min(100, (roi.investment / roi.manual_annual) * 100)}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-ink-500 mb-1">
+                                    <span>Annual Operating Cost</span>
+                                    <span>${roi.operating_annual?.toLocaleString() || 0} EUR/year</span>
+                                </div>
+                                <div class="h-6 bg-green-100 rounded overflow-hidden">
+                                    <div class="h-full bg-green-400" style="width: ${Math.min(100, (roi.operating_annual / roi.manual_annual) * 100)}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Payback -->
+                        <div class="flex items-center justify-between p-3 bg-ink-50 rounded">
+                            <div>
+                                <p class="text-sm font-medium text-ink-700">Estimated Payback</p>
+                                <p class="text-xs text-ink-500">Time to recover investment</p>
+                            </div>
+                            <p class="text-xl font-light ${roi.payback_months && roi.payback_months < 18 ? 'text-positive' : 'text-ink-600'}">${paybackText}</p>
+                        </div>
+                        <!-- Disclaimer -->
+                        <p class="text-xs text-ink-400 italic">${roi.disclaimer || ''}</p>
+                    </div>
+                `;
+            }
+
+            function renderOptimizationTable(options, baseCost) {
+                const container = document.getElementById('optimization-table');
+                if (!options || options.length === 0) {
+                    container.innerHTML = '<div class="p-4 text-ink-400 text-center">No optimization options available</div>';
+                    return;
+                }
+
+                let html = `
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-ink-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase">Option</th>
+                                <th class="px-4 py-3 text-right text-xs font-medium text-ink-500 uppercase">Savings</th>
+                                <th class="px-4 py-3 text-center text-xs font-medium text-ink-500 uppercase">Risk Impact</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase">What's Cut</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-ink-500 uppercase">What's Kept</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-ink-100">
+                `;
+
+                options.forEach(opt => {
+                    const riskColor = opt.risk_impact === 'Low' ? 'text-positive bg-positive-50' :
+                                     opt.risk_impact === 'Medium' ? 'text-caution bg-caution-50' :
+                                     'text-negative bg-negative-50';
+                    html += `
+                        <tr class="hover:bg-ink-50">
+                            <td class="px-4 py-3 font-medium text-ink-800">${opt.lever}</td>
+                            <td class="px-4 py-3 text-right text-positive font-medium">-${opt.savings?.toLocaleString() || 0} EUR</td>
+                            <td class="px-4 py-3 text-center">
+                                <span class="px-2 py-0.5 text-xs font-medium rounded ${riskColor}">${opt.risk_impact}</span>
+                            </td>
+                            <td class="px-4 py-3 text-ink-600 text-xs">${opt.what_cut}</td>
+                            <td class="px-4 py-3 text-ink-600 text-xs">${opt.what_kept}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+
+            function renderAssumptions(data) {
+                const container = document.getElementById('assumptions-section');
+                const allAssumptions = [
+                    ...(data.fixed_variable?.assumptions || []),
+                    ...(data.roi_comparison?.assumptions || [])
+                ];
+
+                if (allAssumptions.length === 0) {
+                    container.innerHTML = '<p class="text-ink-400 text-sm">No assumptions to display</p>';
+                    return;
+                }
+
+                let html = '<ul class="space-y-2 text-sm text-ink-600">';
+                allAssumptions.forEach(a => {
+                    html += `<li class="flex items-start gap-2">
+                        <span class="text-ink-400 mt-1">•</span>
+                        <span>${a}</span>
+                    </li>`;
+                });
+                html += '</ul>';
+                container.innerHTML = html;
+            }
+
+            // Initialize on load
+            loadStakeholderCostData();
         })();
         </script>
     {% else %}
         <!-- No Cost Data State -->
         <div class="bg-white border border-ink-200 p-12 text-center">
-            <p class="text-ink-400 mb-4">No profitability analysis data available</p>
+            <p class="text-ink-400 mb-4">No investment analysis data available</p>
             <p class="text-sm text-ink-500">
                 Add a <code class="bg-ink-100 px-2 py-1 text-xs text-ink-600">costing:</code> section to your config file.
             </p>

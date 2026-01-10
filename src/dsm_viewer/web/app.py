@@ -20,6 +20,7 @@ from .dependencies import configure as configure_dependencies
 from .routes import (
     aggregation_router,
     chart_router,
+    costs_router,
     dashboard_router,
     developer_router,
     project_htmx_router,
@@ -194,6 +195,7 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
     # Include all routers
     app.include_router(dashboard_router)
     app.include_router(chart_router)
+    app.include_router(costs_router)
     app.include_router(whatif_router)
     app.include_router(quality_router)
     app.include_router(quality_htmx_router)
