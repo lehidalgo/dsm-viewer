@@ -50,7 +50,12 @@ def main() -> None:
 
 @main.command()
 @click.argument("config", type=click.Path(exists=True, path_type=Path))
-def serve(config: Path) -> None:
+@click.option(
+    "--stakeholder-mode",
+    is_flag=True,
+    help="Hide internal cost/profit data for client presentations",
+)
+def serve(config: Path, stakeholder_mode: bool) -> None:
     """Start the web dashboard server.
 
     CONFIG is the path to a YAML configuration file.
@@ -61,7 +66,7 @@ def serve(config: Path) -> None:
     )
 
     viewer_config = load_config(config)
-    start_server(viewer_config)
+    start_server(viewer_config, stakeholder_mode=stakeholder_mode)
 
 
 @main.command()
@@ -295,7 +300,7 @@ def find_simulation_results(path: Path) -> dict[str, pd.DataFrame]:
     return results
 
 
-def start_server(config: ViewerConfig) -> None:
+def start_server(config: ViewerConfig, *, stakeholder_mode: bool = False) -> None:
     """Start the web dashboard server."""
     import os
 
@@ -303,6 +308,10 @@ def start_server(config: ViewerConfig) -> None:
 
     # Set environment for the app to read
     os.environ["DSM_VIEWER_CONFIG"] = str(config.model_dump_json())
+    os.environ["DSM_STAKEHOLDER_MODE"] = "1" if stakeholder_mode else "0"
+
+    if stakeholder_mode:
+        click.echo("Running in stakeholder mode (internal data hidden)")
 
     # Resolve data source path
     if config.data_source.type == "local" and config.data_source.local_path:

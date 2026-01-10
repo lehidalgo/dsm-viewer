@@ -80,116 +80,120 @@
                            step="0.5"
                            class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                 </div>
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">
-                        Focus Factor: <span id="focus-value" class="text-ink-700">{{ config.team.focus_factor | default(0.65) }}</span>
-                    </label>
-                    <input type="range"
-                           id="param-focus"
-                           value="{{ config.team.focus_factor | default(0.65) }}"
-                           min="0.3"
-                           max="1"
-                           step="0.05"
-                           class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
-                           oninput="document.getElementById('focus-value').textContent = this.value">
-                    <div class="flex justify-between text-xs text-ink-400 mt-1">
-                        <span>0.3</span>
-                        <span>1.0</span>
+                {% if not stakeholder_mode %}
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">
+                            Focus Factor: <span id="focus-value" class="text-ink-700">{{ config.team.focus_factor | default(0.65) }}</span>
+                        </label>
+                        <input type="range"
+                               id="param-focus"
+                               value="{{ config.team.focus_factor | default(0.65) }}"
+                               min="0.3"
+                               max="1"
+                               step="0.05"
+                               class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
+                               oninput="document.getElementById('focus-value').textContent = this.value">
+                        <div class="flex justify-between text-xs text-ink-400 mt-1">
+                            <span>0.3</span>
+                            <span>1.0</span>
+                        </div>
                     </div>
-                </div>
+                {% endif %}
             </div>
         </details>
-        <!-- Costs Section -->
-        <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
-                <span>Cost Structure</span>
-                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-            </summary>
-            <div class="mt-3 space-y-3 pl-2">
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">Labor Rate (EUR/hr)</label>
-                    <input type="number"
-                           id="param-labor"
-                           value="{{ config.costs.labor_rate_per_hour | default(10.5) }}"
-                           min="0"
-                           step="0.5"
-                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
-                </div>
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">Fixed Monthly (EUR)</label>
-                    <input type="number"
-                           id="param-fixed"
-                           value="{{ config.costs.fixed_monthly | default(700) }}"
-                           min="0"
-                           step="10"
-                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
-                </div>
-            </div>
-        </details>
-        <!-- Developer Weighting Section -->
-        {% include "partials/developer_weighting.html" %}
-        <!-- Pricing Section -->
-        <details open class="group">
-            <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
-                <span>Pricing</span>
-                <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-            </summary>
-            <div class="mt-3 space-y-3 pl-2">
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">Market Rate (EUR/hr)</label>
-                    <input type="number"
-                           id="param-market"
-                           value="{{ config.pricing.market_rate | default(67) }}"
-                           min="0"
-                           step="1"
-                           class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
-                </div>
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">
-                        Target Margin: <span id="margin-value" class="text-ink-700">{{ (config.pricing.target_margin | default(0.3) * 100) | int }}%</span>
-                    </label>
-                    <input type="range"
-                           id="param-margin"
-                           value="{{ config.pricing.target_margin | default(0.3) }}"
-                           min="0.1"
-                           max="0.6"
-                           step="0.05"
-                           class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
-                           oninput="document.getElementById('margin-value').textContent = Math.round(this.value * 100) + '%'">
-                    <div class="flex justify-between text-xs text-ink-400 mt-1">
-                        <span>10%</span>
-                        <span>60%</span>
+        {% if not stakeholder_mode %}
+            <!-- Costs Section (hidden in stakeholder mode) -->
+            <details open class="group">
+                <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                    <span>Cost Structure</span>
+                    <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </summary>
+                <div class="mt-3 space-y-3 pl-2">
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">Labor Rate (EUR/hr)</label>
+                        <input type="number"
+                               id="param-labor"
+                               value="{{ config.costs.labor_rate_per_hour | default(10.5) }}"
+                               min="0"
+                               step="0.5"
+                               class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">Fixed Monthly (EUR)</label>
+                        <input type="number"
+                               id="param-fixed"
+                               value="{{ config.costs.fixed_monthly | default(700) }}"
+                               min="0"
+                               step="10"
+                               class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs text-ink-400 mb-1">
-                        Max Loss Risk: <span id="risk-value" class="text-ink-700">{{ (config.pricing.max_loss_risk | default(0.05) * 100) | int }}%</span>
-                    </label>
-                    <input type="range"
-                           id="param-risk"
-                           value="{{ config.pricing.max_loss_risk | default(0.05) }}"
-                           min="0.01"
-                           max="0.20"
-                           step="0.01"
-                           class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
-                           oninput="document.getElementById('risk-value').textContent = Math.round(this.value * 100) + '%'">
-                    <div class="flex justify-between text-xs text-ink-400 mt-1">
-                        <span>1%</span>
-                        <span>20%</span>
+            </details>
+            <!-- Developer Weighting Section (hidden in stakeholder mode) -->
+            {% include "partials/developer_weighting.html" %}
+            <!-- Pricing Section (hidden in stakeholder mode) -->
+            <details open class="group">
+                <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">
+                    <span>Pricing</span>
+                    <svg class="w-4 h-4 text-ink-400 group-open:rotate-180 transition-transform"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </summary>
+                <div class="mt-3 space-y-3 pl-2">
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">Market Rate (EUR/hr)</label>
+                        <input type="number"
+                               id="param-market"
+                               value="{{ config.pricing.market_rate | default(67) }}"
+                               min="0"
+                               step="1"
+                               class="w-full text-sm border border-ink-200 px-3 py-1.5 bg-white text-ink-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">
+                            Target Margin: <span id="margin-value" class="text-ink-700">{{ (config.pricing.target_margin | default(0.3) * 100) | int }}%</span>
+                        </label>
+                        <input type="range"
+                               id="param-margin"
+                               value="{{ config.pricing.target_margin | default(0.3) }}"
+                               min="0.1"
+                               max="0.6"
+                               step="0.05"
+                               class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
+                               oninput="document.getElementById('margin-value').textContent = Math.round(this.value * 100) + '%'">
+                        <div class="flex justify-between text-xs text-ink-400 mt-1">
+                            <span>10%</span>
+                            <span>60%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-ink-400 mb-1">
+                            Max Loss Risk: <span id="risk-value" class="text-ink-700">{{ (config.pricing.max_loss_risk | default(0.05) * 100) | int }}%</span>
+                        </label>
+                        <input type="range"
+                               id="param-risk"
+                               value="{{ config.pricing.max_loss_risk | default(0.05) }}"
+                               min="0.01"
+                               max="0.20"
+                               step="0.01"
+                               class="w-full h-2 bg-ink-200 appearance-none cursor-pointer"
+                               oninput="document.getElementById('risk-value').textContent = Math.round(this.value * 100) + '%'">
+                        <div class="flex justify-between text-xs text-ink-400 mt-1">
+                            <span>1%</span>
+                            <span>20%</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </details>
+            </details>
+        {% endif %}
         <!-- Saved Simulations Section -->
         <details class="group">
             <summary class="flex items-center justify-between cursor-pointer py-2 text-sm text-ink-600 hover:text-ink-800">

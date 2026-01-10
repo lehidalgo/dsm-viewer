@@ -13,15 +13,18 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from ..dependencies import get_costing_config, get_input_dir, get_templates
+from ..dependencies import get_costing_config, get_input_dir, get_stakeholder_mode, get_templates
 from .dashboard_data import prepare_overview_data
+from .overview_metrics import get_all_decisions, get_client_dependencies
 from .utils import (
     find_html_visualizations,
     find_simulation_files,
     find_tasks_csv,
     load_discount_viability,
     load_json_file,
+    load_questions,
     load_task_sequence,
+    load_tasks_list,
 )
 
 router = APIRouter(prefix="/htmx/dashboard", tags=["dashboard"])
@@ -51,6 +54,7 @@ async def dashboard_overview(
     discount: str | None = None,
     input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
+    stakeholder_mode: bool = Depends(get_stakeholder_mode),
 ) -> HTMLResponse:
     """Render the overview dashboard with summary cards."""
     execution_path = Path(execution)
@@ -58,7 +62,7 @@ async def dashboard_overview(
 
     return templates.TemplateResponse(
         "partials/overview.html",
-        {"request": request, "execution": execution, **data},
+        {"request": request, "execution": execution, "stakeholder_mode": stakeholder_mode, **data},
     )
 
 
@@ -350,6 +354,7 @@ async def dashboard_sidebar(
     input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
     costing_config: Any = Depends(get_costing_config),
+    stakeholder_mode: bool = Depends(get_stakeholder_mode),
 ) -> HTMLResponse:
     """Render sidebar with current config values and parameter controls."""
     execution_path = Path(execution)
@@ -411,6 +416,7 @@ async def dashboard_sidebar(
             "current_discount": current_discount,
             "config": config,
             "developer_config": developer_config,
+            "stakeholder_mode": stakeholder_mode,
         },
     )
 
@@ -484,5 +490,59 @@ async def dashboard_team(
             "execution": execution,
             "has_simulation": bool(simulation_data.get("plots")),
             "simulation_plots": simulation_data.get("plots", []),
+        },
+    )
+
+
+# === Modal Routes for Detail Views ===
+
+
+@router.get("/{execution:path}/modal/decisions", response_class=HTMLResponse)
+async def modal_decisions(
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
+    """Render all decisions in modal format with expandable details."""
+    execution_path = Path(execution)
+    questions = load_questions(execution_path, input_dir)
+    all_decisions = get_all_decisions(questions)
+
+    # Count pending for header
+    pending_count = sum(1 for d in all_decisions if not d.get("is_resolved"))
+
+    return templates.TemplateResponse(
+        "partials/modals/decisions_modal.html",
+        {
+            "request": request,
+            "execution": execution,
+            "all_decisions": all_decisions,
+            "pending_count": pending_count,
+        },
+    )
+
+
+@router.get("/{execution:path}/modal/dependencies", response_class=HTMLResponse)
+async def modal_dependencies(
+    request: Request,
+    execution: str,
+    slot: str | None = None,
+    input_dir: Path = Depends(get_input_dir),
+    templates: Jinja2Templates = Depends(get_templates),
+) -> HTMLResponse:
+    """Render all dependencies (keyword-matched tasks) in modal format."""
+    execution_path = Path(execution)
+    tasks = load_tasks_list(execution_path, input_dir)
+    # Get all keyword-matched dependencies (no limit for modal view)
+    client_dependencies = get_client_dependencies(tasks, limit=100)
+
+    return templates.TemplateResponse(
+        "partials/modals/dependencies_modal.html",
+        {
+            "request": request,
+            "execution": execution,
+            "client_dependencies": client_dependencies,
         },
     )

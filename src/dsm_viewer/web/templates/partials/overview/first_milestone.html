@@ -1,53 +1,105 @@
-<!-- First Milestone / Time-to-Demo Card (with fallback) -->
+<!-- Next Deliverable / Time-to-Demo HERO Card -->
 {% if first_milestone %}
-    <div class="bg-accent-50 border border-accent-200 p-5">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="flex items-center gap-2">
-                    <p class="text-xs text-accent-600 uppercase tracking-wider">
+    <div class="bg-gradient-to-br from-accent-50 to-accent-100 border border-accent-200 p-6 h-full">
+        <div class="flex items-start justify-between h-full">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1">
+                    <p class="text-xs text-accent-600 uppercase tracking-wider font-medium">
                         {% if first_milestone.is_estimate %}
-                            First Deliverable
+                            Next Deliverable
                         {% else %}
-                            First Functional Demo
+                            Next Functional Demo
                         {% endif %}
                     </p>
                     {% if first_milestone.is_estimate %}
-                        <span class="text-[10px] px-1.5 py-0.5 bg-accent-200 text-accent-700 uppercase">Estimated</span>
+                        <span class="text-[10px] px-1.5 py-0.5 bg-accent-200 text-accent-700 uppercase font-medium">Estimated</span>
                     {% endif %}
                 </div>
-                <p class="text-2xl font-light text-accent-900 mt-2">
+                <p class="text-3xl font-light text-accent-900 mt-2">
                     {{ first_milestone.date.strftime("%b %d, %Y") if first_milestone.date else 'TBD' }}
                 </p>
-                <p class="text-sm text-accent-700 mt-1">{{ first_milestone.feature_name }}</p>
-                {% if first_milestone.mvp_criteria and not first_milestone.is_estimate %}
-                    <p class="text-xs text-accent-500 mt-2 max-w-md">
-                        {{ first_milestone.mvp_criteria[:100] }}
-                        {% if first_milestone.mvp_criteria|length > 100 %}...{% endif %}
-                    </p>
-                {% endif %}
+                <div class="flex items-center gap-2 mt-1">
+                    {% if first_milestone.project %}
+                        <span class="text-[10px] px-1.5 py-0.5 bg-accent-200 text-accent-800 font-medium uppercase tracking-wider">
+                            {{ first_milestone.project }}
+                        </span>
+                    {% endif %}
+                    <p class="text-sm text-accent-700 font-medium">{{ first_milestone.feature_name }}</p>
+                </div>
+                <!-- What's Included Bullets -->
+                <div class="mt-4 space-y-1.5">
+                    {% if first_milestone.mvp_criteria and not first_milestone.is_estimate %}
+                        <p class="text-xs text-accent-600 uppercase tracking-wider mb-1">Includes:</p>
+                        {% set criteria_lines = first_milestone.mvp_criteria.split('\n')[:2] %}
+                        {% for line in criteria_lines %}
+                            {% if line.strip() %}
+                                <div class="flex items-start gap-2">
+                                    <svg class="w-3.5 h-3.5 text-accent-500 mt-0.5 flex-shrink-0"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="text-xs text-accent-700">{{ line.strip()[:50] }}
+                                        {% if line|length > 50 %}...{% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% elif first_milestone.is_estimate %}
+                        <p class="text-xs text-accent-600 uppercase tracking-wider mb-1">Scope:</p>
+                        <div class="flex items-start gap-2">
+                            <svg class="w-3.5 h-3.5 text-accent-500 mt-0.5 flex-shrink-0"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span class="text-xs text-accent-700">Core functionality ready</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <svg class="w-3.5 h-3.5 text-accent-500 mt-0.5 flex-shrink-0"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span class="text-xs text-accent-700">Initial integration complete</span>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
-            <div class="text-right">
+            <!-- Countdown Circle -->
+            <div class="text-center ml-4">
                 {% if first_milestone.days_remaining is not none %}
-                    <p class="text-4xl font-light {% if first_milestone.days_remaining < 7 %}text-negative{% elif first_milestone.days_remaining < 14 %}text-caution{% else %}text-accent-800{% endif %}">
-                        {{ first_milestone.days_remaining }}
-                    </p>
-                    <p class="text-xs text-accent-600">days remaining</p>
+                    <div class="relative">
+                        <!-- Background ring -->
+                        <div class="w-24 h-24 rounded-full border-4 {% if first_milestone.days_remaining < 7 %}border-negative-200{% elif first_milestone.days_remaining < 14 %}border-caution-200{% else %}border-accent-200{% endif %} flex items-center justify-center">
+                            <!-- Inner content -->
+                            <div class="text-center">
+                                <p class="text-3xl font-light {% if first_milestone.days_remaining < 7 %}text-negative{% elif first_milestone.days_remaining < 14 %}text-caution{% else %}text-accent-800{% endif %}">
+                                    {{ first_milestone.days_remaining }}
+                                </p>
+                                <p class="text-[10px] text-accent-600 uppercase tracking-wider">days</p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-accent-600 mt-2 font-medium">remaining</p>
                 {% endif %}
             </div>
         </div>
     </div>
 {% else %}
-    <!-- Graceful empty state - no scary error message -->
-    <div class="bg-ink-50 border border-ink-200 p-5">
-        <div class="flex items-center justify-between">
+    <!-- Graceful empty state -->
+    <div class="bg-ink-50 border border-ink-200 p-6 h-full">
+        <div class="flex items-start justify-between h-full">
             <div>
-                <p class="text-xs text-ink-500 uppercase tracking-wider">First Deliverable</p>
-                <p class="text-lg text-ink-600 mt-2">Timeline to be determined</p>
-                <p class="text-xs text-ink-400 mt-1">Run cost analysis to generate delivery estimates</p>
+                <p class="text-xs text-ink-500 uppercase tracking-wider font-medium">Next Deliverable</p>
+                <p class="text-xl text-ink-600 mt-3">Timeline to be determined</p>
+                <p class="text-xs text-ink-400 mt-2">Run cost analysis to generate delivery estimates</p>
             </div>
-            <div class="text-right">
-                <p class="text-2xl font-light text-ink-400">--</p>
-                <p class="text-xs text-ink-400">days</p>
+            <div class="w-20 h-20 rounded-full border-4 border-ink-200 flex items-center justify-center">
+                <span class="text-2xl text-ink-300">--</span>
             </div>
         </div>
     </div>

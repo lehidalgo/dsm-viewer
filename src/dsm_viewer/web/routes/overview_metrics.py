@@ -116,6 +116,7 @@ def get_first_milestone(features: list[dict[str, Any]] | None) -> dict[str, Any]
                     "date": parsed_date,
                     "feature_name": feature.get("name") or feature.get("Name") or "",
                     "feature_id": feature.get("id") or feature.get("ID") or "",
+                    "project": feature.get("project") or feature.get("Project") or "",
                     "days_remaining": (parsed_date - datetime.now()).days,
                     "mvp_criteria": feature.get("mvp_criteria")
                     or feature.get("MVP_Criteria")
@@ -170,8 +171,9 @@ def get_first_milestone_with_fallback(
                 estimated_date = add_business_days(datetime.now(), int(p50_days))
                 return {
                     "date": estimated_date,
-                    "feature_name": "First Deliverable",
+                    "feature_name": "Next Deliverable",
                     "feature_id": None,
+                    "project": "",  # No project for estimated milestone
                     "days_remaining": int(p50_days),
                     "mvp_criteria": "Estimated based on P50 delivery timeline (business days)",
                     "is_mvp": True,
@@ -277,6 +279,56 @@ def get_top_risk(
     }
 
 
+def _extract_question_data(q: dict[str, Any]) -> dict[str, Any]:
+    """Extract all relevant fields from a question record.
+
+    Args:
+        q: Raw question dictionary from CSV
+
+    Returns:
+        Normalized question dict with all available fields
+    """
+    q_type = (q.get("type") or q.get("Type") or "UNKNOWN").upper()
+    status = (q.get("status") or q.get("Status") or "").upper()
+
+    # Try real impact columns first
+    impact_time = q.get("Impact_Time") or q.get("impact_time") or ""
+    impact_cost = q.get("Impact_Cost") or q.get("impact_cost") or ""
+    impact_risk = q.get("Impact_Risk") or q.get("impact_risk") or ""
+
+    # Infer impact if not available (only for pending questions)
+    if status not in ("RESOLVED", "ANSWERED", "CLOSED"):
+        if not any([impact_time, impact_cost, impact_risk]):
+            if q_type == "TECHNICAL":
+                impact_time = "Timeline impact"
+            elif q_type == "BUSINESS":
+                impact_cost = "Budget impact"
+            elif q_type == "LEGAL":
+                impact_risk = "Compliance risk"
+            elif q_type == "DEPENDENCY":
+                impact_time = "Blocking"
+
+    return {
+        "id": q.get("id") or q.get("ID") or "",
+        "question": q.get("question") or q.get("Question") or "",
+        "type": q_type,
+        "status": status,
+        "responsible": q.get("responsible") or q.get("Responsible") or "",
+        "deadline": q.get("deadline") or q.get("Deadline") or "",
+        "feature": q.get("associated_element") or q.get("Associated_Element") or "",
+        "context": q.get("context") or q.get("Context") or "",
+        "project": q.get("project") or q.get("Project") or "",
+        "answer": q.get("answer") or q.get("Answer") or "",
+        "resolution_date": q.get("resolution_date") or q.get("Resolution_Date") or "",
+        # Impact chips
+        "impact_time": impact_time,
+        "impact_cost": impact_cost,
+        "impact_risk": impact_risk,
+        # Computed flags
+        "is_resolved": status in ("RESOLVED", "ANSWERED", "CLOSED"),
+    }
+
+
 def get_pending_decisions(
     questions: list[dict[str, Any]] | None, limit: int = 3
 ) -> list[dict[str, Any]]:
@@ -290,49 +342,16 @@ def get_pending_decisions(
         limit: Maximum number of decisions to return
 
     Returns:
-        List of decision dicts with id, question, type, responsible, deadline, impacts
+        List of decision dicts with all available fields
     """
     if not questions:
         return []
 
     pending = []
     for q in questions:
-        status = (q.get("status") or q.get("Status") or "").upper()
-        # Include open, pending, deferred, or empty status
-        if status not in ("RESOLVED", "ANSWERED", "CLOSED"):
-            q_type = (q.get("type") or q.get("Type") or "UNKNOWN").upper()
-
-            # Try real impact columns first
-            impact_time = q.get("Impact_Time") or q.get("impact_time") or ""
-            impact_cost = q.get("Impact_Cost") or q.get("impact_cost") or ""
-            impact_risk = q.get("Impact_Risk") or q.get("impact_risk") or ""
-
-            # Infer impact if not available
-            if not any([impact_time, impact_cost, impact_risk]):
-                if q_type == "TECHNICAL":
-                    impact_time = "Timeline impact"
-                elif q_type == "BUSINESS":
-                    impact_cost = "Budget impact"
-                elif q_type == "LEGAL":
-                    impact_risk = "Compliance risk"
-                elif q_type == "DEPENDENCY":
-                    impact_time = "Blocking"
-
-            pending.append(
-                {
-                    "id": q.get("id") or q.get("ID"),
-                    "question": q.get("question") or q.get("Question"),
-                    "type": q_type,
-                    "responsible": q.get("responsible") or q.get("Responsible") or "",
-                    "deadline": q.get("deadline") or q.get("Deadline") or "",
-                    "feature": q.get("associated_element") or q.get("Associated_Element") or "",
-                    "context": q.get("context") or q.get("Context") or "",
-                    # Impact chips
-                    "impact_time": impact_time,
-                    "impact_cost": impact_cost,
-                    "impact_risk": impact_risk,
-                }
-            )
+        extracted = _extract_question_data(q)
+        if not extracted["is_resolved"]:
+            pending.append(extracted)
 
     # Sort by deadline if available, otherwise keep original order
     pending.sort(
@@ -342,10 +361,38 @@ def get_pending_decisions(
     return pending[:limit]
 
 
+def get_all_decisions(
+    questions: list[dict[str, Any]] | None,
+) -> list[dict[str, Any]]:
+    """Get all decisions from questions.csv (pending and resolved).
+
+    Used for the modal view to show complete decision history.
+
+    Args:
+        questions: List of question dictionaries
+
+    Returns:
+        List of all decision dicts, pending first then resolved
+    """
+    if not questions:
+        return []
+
+    all_decisions = [_extract_question_data(q) for q in questions]
+
+    # Sort: pending first (by deadline), then resolved (by resolution date)
+    pending = [d for d in all_decisions if not d["is_resolved"]]
+    resolved = [d for d in all_decisions if d["is_resolved"]]
+
+    pending.sort(key=lambda x: x.get("deadline") or "9999-99-99")
+    resolved.sort(key=lambda x: x.get("resolution_date") or "9999-99-99", reverse=True)
+
+    return pending + resolved
+
+
 def get_client_dependencies(
     tasks: list[dict[str, Any]] | None, limit: int = 5
 ) -> list[dict[str, Any]]:
-    """Get tasks with client/vendor dependencies.
+    """Get tasks with client/vendor dependencies with full task data.
 
     Uses Dependency_Type column if available, otherwise infers from
     task names containing keywords like "client", "vendor", "external".
@@ -355,7 +402,7 @@ def get_client_dependencies(
         limit: Maximum number of dependencies to return
 
     Returns:
-        List of dependency dicts with id, name, dependency_type, feature, status, inferred
+        List of dependency dicts with all task fields plus dependency_type, inferred
     """
     if not tasks:
         return []
@@ -384,18 +431,139 @@ def get_client_dependencies(
                 inferred = True
 
         if dep_type in ("CLIENT", "VENDOR", "EXTERNAL"):
-            client_deps.append(
-                {
-                    "id": task.get("id") or task.get("ID"),
-                    "name": task.get("name") or task.get("Name") or task.get("task") or "",
-                    "dependency_type": dep_type,
-                    "feature": task.get("feature_id") or task.get("Feature_ID") or "",
-                    "status": task.get("status") or task.get("Status") or "",
-                    "inferred": inferred,
-                }
-            )
+            # Extract all task data and add dependency-specific fields
+            task_data = _extract_task_data(task)
+            task_data["dependency_type"] = dep_type
+            task_data["inferred"] = inferred
+            # Legacy field for backward compatibility
+            task_data["feature"] = task_data.get("feature_id", "")
+            client_deps.append(task_data)
 
     return client_deps[:limit]
+
+
+def _extract_task_data(task: dict[str, Any]) -> dict[str, Any]:
+    """Extract all relevant fields from a task record.
+
+    Args:
+        task: Raw task dictionary from CSV
+
+    Returns:
+        Normalized task dict with all available fields
+    """
+    status = (task.get("status") or task.get("Status") or "").upper()
+    priority = (task.get("priority") or task.get("Priority") or "").upper()
+
+    # Parse PERT estimates
+    optimistic = 0.0
+    most_likely = 0.0
+    pessimistic = 0.0
+    try:
+        optimistic = float(task.get("optimistic") or task.get("Optimistic") or 0)
+        most_likely = float(task.get("most_likely") or task.get("Most_Likely") or 0)
+        pessimistic = float(task.get("pessimistic") or task.get("Pessimistic") or 0)
+    except (ValueError, TypeError):
+        pass
+
+    # Calculate PERT expected duration
+    pert_expected = (optimistic + 4 * most_likely + pessimistic) / 6 if most_likely > 0 else 0
+
+    # Check for dependencies/feedbacks
+    feedbacks = task.get("feedbacks") or task.get("Feedbacks") or ""
+    has_dependencies = bool(feedbacks.strip()) if isinstance(feedbacks, str) else False
+
+    return {
+        "id": task.get("id") or task.get("ID") or "",
+        "name": task.get("name") or task.get("Name") or task.get("task") or "",
+        "project": task.get("project") or task.get("Project") or "",
+        "feature_id": task.get("feature_id") or task.get("Feature_ID") or "",
+        "story_id": task.get("story_id") or task.get("Story_ID") or "",
+        "team": task.get("team") or task.get("Team") or "",
+        "status": status,
+        "priority": priority,
+        # PERT estimates (in hours)
+        "optimistic": optimistic,
+        "most_likely": most_likely,
+        "pessimistic": pessimistic,
+        "pert_expected": round(pert_expected, 1),
+        # Dependencies
+        "feedforwards": task.get("feedforwards") or task.get("FeedForwards") or "",
+        "feedbacks": feedbacks,
+        "has_dependencies": has_dependencies,
+        # Additional context
+        "proposed_approach": task.get("proposed_approach") or task.get("Proposed_Approach") or "",
+        # Computed flags
+        "is_blocked": status in ("BLOCKED", "AT_RISK", "WAITING"),
+        "is_high_priority": priority == "HIGH",
+        "is_done": status in ("DONE", "COMPLETE", "COMPLETED"),
+    }
+
+
+def get_all_tasks(
+    tasks: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    """Get all tasks with full details, grouped by project.
+
+    Used for the modal view to show complete task breakdown.
+
+    Args:
+        tasks: List of task dictionaries
+
+    Returns:
+        Dict with tasks grouped by project and summary statistics
+    """
+    if not tasks:
+        return {"by_project": {}, "total": 0, "blocked": 0, "high_priority": 0}
+
+    all_tasks = [_extract_task_data(t) for t in tasks]
+
+    # Group by project
+    by_project: dict[str, list[dict[str, Any]]] = {}
+    for task in all_tasks:
+        project = task["project"] or "Unassigned"
+        if project not in by_project:
+            by_project[project] = []
+        by_project[project].append(task)
+
+    # Sort tasks within each project: blocked first, then by priority, then by status
+    priority_order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2, "": 3}
+    status_order = {
+        "BLOCKED": 0,
+        "AT_RISK": 1,
+        "WAITING": 2,
+        "IN_PROGRESS": 3,
+        "DRAFT": 4,
+        "DONE": 5,
+        "": 6,
+    }
+
+    for project in by_project:
+        by_project[project].sort(
+            key=lambda t: (
+                0 if t["is_blocked"] else 1,
+                priority_order.get(t["priority"], 3),
+                status_order.get(t["status"], 6),
+            )
+        )
+
+    # Calculate statistics
+    total = len(all_tasks)
+    blocked = sum(1 for t in all_tasks if t["is_blocked"])
+    high_priority = sum(1 for t in all_tasks if t["is_high_priority"])
+    done = sum(1 for t in all_tasks if t["is_done"])
+
+    # Total effort estimate
+    total_pert = sum(t["pert_expected"] for t in all_tasks)
+
+    return {
+        "by_project": by_project,
+        "all_tasks": all_tasks,
+        "total": total,
+        "blocked": blocked,
+        "high_priority": high_priority,
+        "done": done,
+        "total_pert_hours": round(total_pert, 1),
+    }
 
 
 def get_scenario_prices(pricing_data: dict[str, Any] | None) -> list[dict[str, Any]]:

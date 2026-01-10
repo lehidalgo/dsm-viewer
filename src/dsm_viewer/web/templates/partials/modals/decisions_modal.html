@@ -1,0 +1,200 @@
+<!-- Decisions Modal Content - All decisions with expandable details -->
+<!-- Summary Header -->
+{% if all_decisions %}
+    <div class="flex items-center gap-4 mb-4 pb-4 border-b border-ink-200">
+        <div class="flex items-center gap-2">
+            {% if pending_count > 0 %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 text-amber-700 text-sm font-medium border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    {{ pending_count }} pending
+                </span>
+            {% endif %}
+            <span class="text-sm text-ink-500">{{ all_decisions|length }} total questions</span>
+        </div>
+    </div>
+{% endif %}
+{% if all_decisions %}
+    <div class="space-y-3">
+        {% for decision in all_decisions %}
+            <div class="border {% if decision.is_resolved %}border-ink-200 bg-ink-50{% else %}border-ink-300 bg-white{% endif %} overflow-hidden">
+                <!-- Decision Header (Clickable) -->
+                <button type="button"
+                        onclick="toggleExpandItem('decision-{{ loop.index }}')"
+                        class="w-full p-4 text-left hover:bg-ink-100 transition-colors flex items-start gap-3">
+                    <!-- Expand Icon -->
+                    <svg id="item-icon-decision-{{ loop.index }}"
+                         class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0 transition-transform"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                    <div class="flex-1 min-w-0">
+                        <!-- Status + Question Text -->
+                        <div class="flex items-start gap-2">
+                            {% if decision.is_resolved %}
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-positive-100 text-positive-700 text-[10px] font-medium uppercase flex-shrink-0">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    Resolved
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-medium uppercase flex-shrink-0">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    Pending
+                                </span>
+                            {% endif %}
+                            <p class="text-sm {% if decision.is_resolved %}text-ink-600{% else %}text-ink-800 font-medium{% endif %} leading-snug">
+                                {{ decision.question }}
+                            </p>
+                        </div>
+                        <!-- Tags Row -->
+                        <div class="flex items-center flex-wrap gap-2 mt-2 ml-0">
+                            <!-- Project badge -->
+                            {% if decision.project %}
+                                <span class="text-[10px] px-1.5 py-0.5 bg-accent-100 text-accent-700 border border-accent-200">
+                                    {{ decision.project }}
+                                </span>
+                            {% endif %}
+                            <!-- Type badge -->
+                            <span class="px-1.5 py-0.5 bg-ink-100 text-ink-500 uppercase tracking-wider text-[10px]">{{ decision.type }}</span>
+                            <!-- Impact Chips (only for pending) -->
+                            {% if not decision.is_resolved %}
+                                {% if decision.impact_time %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium border border-blue-200">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        {{ decision.impact_time }}
+                                    </span>
+                                {% endif %}
+                                {% if decision.impact_cost %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium border border-amber-200">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        {{ decision.impact_cost }}
+                                    </span>
+                                {% endif %}
+                                {% if decision.impact_risk %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-700 text-xs font-medium border border-red-200">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                        {{ decision.impact_risk }}
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </button>
+                <!-- Expandable Details (Hidden by default) -->
+                <div id="item-details-decision-{{ loop.index }}"
+                     class="hidden border-t border-ink-200 {% if decision.is_resolved %}bg-ink-100{% else %}bg-ink-50{% endif %}">
+                    <div class="p-4 space-y-4">
+                        <!-- Context Section -->
+                        {% if decision.context %}
+                            <div>
+                                <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Context</p>
+                                <p class="text-sm text-ink-700">{{ decision.context }}</p>
+                            </div>
+                        {% endif %}
+                        <!-- Answer Section (for resolved questions) -->
+                        {% if decision.is_resolved and decision.answer %}
+                            <div class="p-3 bg-positive-50 border border-positive-200">
+                                <p class="text-xs text-positive-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Resolution
+                                </p>
+                                <p class="text-sm text-positive-800">{{ decision.answer }}</p>
+                            </div>
+                        {% endif %}
+                        <!-- Metadata Grid -->
+                        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-ink-200">
+                            {% if decision.id %}
+                                <div>
+                                    <p class="text-xs text-ink-400">ID</p>
+                                    <p class="text-sm text-ink-700 font-mono">{{ decision.id }}</p>
+                                </div>
+                            {% endif %}
+                            {% if decision.responsible %}
+                                <div>
+                                    <p class="text-xs text-ink-400">Responsible</p>
+                                    <p class="text-sm text-ink-700 font-medium flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-ink-400"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                        </svg>
+                                        {{ decision.responsible }}
+                                    </p>
+                                </div>
+                            {% endif %}
+                            {% if decision.deadline %}
+                                <div>
+                                    <p class="text-xs text-ink-400">Deadline</p>
+                                    <p class="text-sm text-ink-700 font-medium flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-ink-400"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        {{ decision.deadline }}
+                                    </p>
+                                </div>
+                            {% endif %}
+                            {% if decision.resolution_date %}
+                                <div>
+                                    <p class="text-xs text-ink-400">Resolved On</p>
+                                    <p class="text-sm text-positive-700 font-medium flex items-center gap-1">
+                                        <svg class="w-4 h-4 text-positive-500"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        {{ decision.resolution_date }}
+                                    </p>
+                                </div>
+                            {% endif %}
+                            {% if decision.feature %}
+                                <div>
+                                    <p class="text-xs text-ink-400">Related Feature</p>
+                                    <p class="text-sm text-ink-700">{{ decision.feature }}</p>
+                                </div>
+                            {% endif %}
+                            {% if decision.project %}
+                                <div>
+                                    <p class="text-xs text-ink-400">Project</p>
+                                    <p class="text-sm text-ink-700">{{ decision.project }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Empty State -->
+    <div class="text-center py-12">
+        <div class="w-16 h-16 rounded-full bg-positive-50 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-positive-500"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <p class="text-lg text-positive-600 font-medium">No questions recorded</p>
+        <p class="text-sm text-ink-400 mt-1">No decisions or questions have been logged for this project</p>
+    </div>
+{% endif %}

@@ -183,8 +183,13 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
     if input_dir.exists():
         app.mount("/input", StaticFiles(directory=str(input_dir)), name="input")
 
+    # Read stakeholder mode from environment (set by CLI --stakeholder-mode)
+    stakeholder_mode = os.environ.get("DSM_STAKEHOLDER_MODE", "0") == "1"
+
     # Configure all dependencies once (centralized injection)
-    configure_dependencies(input_dir, templates, scanner, costing_config)
+    configure_dependencies(
+        input_dir, templates, scanner, costing_config, stakeholder_mode=stakeholder_mode
+    )
 
     # Include all routers
     app.include_router(dashboard_router)

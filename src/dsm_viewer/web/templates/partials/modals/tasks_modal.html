@@ -1,0 +1,215 @@
+<!-- Tasks Modal Content - All tasks grouped by project for stakeholder view -->
+<!-- Summary Header -->
+{% if total > 0 %}
+    <div class="flex items-center flex-wrap gap-4 mb-4 pb-4 border-b border-ink-200">
+        <div class="flex items-center gap-3">
+            <span class="text-sm text-ink-600 font-medium">{{ total }} tasks</span>
+            {% if blocked > 0 %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-100 text-red-700 text-sm font-medium border border-red-200">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    {{ blocked }} blocked
+                </span>
+            {% endif %}
+            {% if high_priority > 0 %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 text-amber-700 text-sm font-medium border border-amber-200">
+                    {{ high_priority }} high priority
+                </span>
+            {% endif %}
+            {% if done > 0 %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-positive-100 text-positive-700 text-sm font-medium border border-positive-200">
+                    {{ done }} done
+                </span>
+            {% endif %}
+        </div>
+        <div class="text-sm text-ink-500">Est. {{ total_pert_hours }} hours total effort</div>
+    </div>
+{% endif %}
+{% if by_project %}
+    <div class="space-y-6">
+        {% for project, tasks in by_project.items() %}
+            <!-- Project Section -->
+            <div>
+                <!-- Project Header -->
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-ink-200">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs px-2 py-1 bg-accent-100 text-accent-800 font-semibold uppercase tracking-wider">
+                            {{ project }}
+                        </span>
+                        <span class="text-sm text-ink-500">{{ tasks|length }} tasks</span>
+                    </div>
+                    <span class="text-xs text-ink-400">{{ "%.0f"|format(tasks|sum(attribute='pert_expected') ) }} hrs</span>
+                </div>
+                <!-- Tasks List -->
+                <div class="space-y-2">
+                    {% for task in tasks %}
+                        {% set task_uid = project|replace(' ', '-') ~ '-' ~ loop.index %}
+                        <div class="border {% if task.is_blocked %}border-red-200 bg-red-50{% elif task.is_done %}border-positive-200 bg-positive-50{% else %}border-ink-200 bg-white{% endif %} overflow-hidden">
+                            <!-- Task Header (Clickable) -->
+                            <button type="button"
+                                    onclick="toggleExpandItem('task-{{ task_uid }}')"
+                                    class="w-full p-3 text-left hover:bg-ink-50 transition-colors flex items-start gap-3">
+                                <!-- Expand Icon -->
+                                <svg id="item-icon-task-{{ task_uid }}"
+                                     class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0 transition-transform"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                <div class="flex-1 min-w-0">
+                                    <!-- Task Name + Status -->
+                                    <div class="flex items-start gap-2">
+                                        <!-- Status Badge -->
+                                        {% if task.is_blocked %}
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-red-100 text-red-700 text-[10px] font-medium uppercase flex-shrink-0">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                                {{ task.status }}
+                                            </span>
+                                        {% elif task.is_done %}
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-positive-100 text-positive-700 text-[10px] font-medium uppercase flex-shrink-0">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                                Done
+                                            </span>
+                                        {% elif task.status %}
+                                            <span class="px-1.5 py-0.5 bg-ink-100 text-ink-600 text-[10px] font-medium uppercase flex-shrink-0">
+                                                {{ task.status }}
+                                            </span>
+                                        {% endif %}
+                                        <p class="text-sm {% if task.is_done %}text-ink-500{% else %}text-ink-800{% endif %} leading-snug">{{ task.name }}</p>
+                                    </div>
+                                    <!-- Tags Row -->
+                                    <div class="flex items-center flex-wrap gap-2 mt-2">
+                                        <!-- Priority -->
+                                        {% if task.is_high_priority %}
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-medium border border-amber-200">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                                                </svg>
+                                                High
+                                            </span>
+                                        {% endif %}
+                                        <!-- Team -->
+                                        {% if task.team %}
+                                            <span class="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-600 border border-blue-200">{{ task.team }}</span>
+                                        {% endif %}
+                                        <!-- Effort estimate -->
+                                        {% if task.pert_expected > 0 %}
+                                            <span class="text-[10px] text-ink-500 flex items-center gap-1">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                {{ task.pert_expected }}h
+                                            </span>
+                                        {% endif %}
+                                        <!-- Has dependencies indicator -->
+                                        {% if task.has_dependencies %}
+                                            <span class="text-[10px] text-ink-400 flex items-center gap-1">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                                </svg>
+                                                depends
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </button>
+                            <!-- Expandable Details (Hidden by default) -->
+                            <div id="item-details-task-{{ task_uid }}"
+                                 class="hidden border-t border-ink-200 bg-ink-50">
+                                <div class="p-4 space-y-4">
+                                    <!-- Approach/Description -->
+                                    {% if task.proposed_approach %}
+                                        <div>
+                                            <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Approach</p>
+                                            <p class="text-sm text-ink-700">{{ task.proposed_approach }}</p>
+                                        </div>
+                                    {% endif %}
+                                    <!-- Effort Breakdown -->
+                                    {% if task.most_likely > 0 %}
+                                        <div>
+                                            <p class="text-xs text-ink-500 uppercase tracking-wider mb-2">Effort Estimate (hours)</p>
+                                            <div class="flex items-center gap-4">
+                                                <div class="text-center">
+                                                    <p class="text-lg font-light text-positive-600">{{ task.optimistic }}</p>
+                                                    <p class="text-[10px] text-ink-400 uppercase">Best</p>
+                                                </div>
+                                                <div class="text-center">
+                                                    <p class="text-lg font-light text-ink-700">{{ task.most_likely }}</p>
+                                                    <p class="text-[10px] text-ink-400 uppercase">Likely</p>
+                                                </div>
+                                                <div class="text-center">
+                                                    <p class="text-lg font-light text-amber-600">{{ task.pessimistic }}</p>
+                                                    <p class="text-[10px] text-ink-400 uppercase">Worst</p>
+                                                </div>
+                                                <div class="text-center border-l border-ink-200 pl-4">
+                                                    <p class="text-lg font-medium text-ink-800">{{ task.pert_expected }}</p>
+                                                    <p class="text-[10px] text-ink-400 uppercase">Expected</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    <!-- Metadata Grid -->
+                                    <div class="grid grid-cols-2 gap-4 pt-2 border-t border-ink-200">
+                                        {% if task.id %}
+                                            <div>
+                                                <p class="text-xs text-ink-400">Task ID</p>
+                                                <p class="text-sm text-ink-700 font-mono">{{ task.id }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if task.feature_id %}
+                                            <div>
+                                                <p class="text-xs text-ink-400">Feature</p>
+                                                <p class="text-sm text-ink-700 font-mono">{{ task.feature_id }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if task.story_id %}
+                                            <div>
+                                                <p class="text-xs text-ink-400">Story</p>
+                                                <p class="text-sm text-ink-700 font-mono">{{ task.story_id }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if task.team %}
+                                            <div>
+                                                <p class="text-xs text-ink-400">Team</p>
+                                                <p class="text-sm text-ink-700">{{ task.team }}</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <!-- Dependencies -->
+                                    {% if task.feedbacks %}
+                                        <div class="pt-2 border-t border-ink-200">
+                                            <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Depends On</p>
+                                            <p class="text-sm text-ink-600 font-mono">{{ task.feedbacks }}</p>
+                                        </div>
+                                    {% endif %}
+                                    {% if task.feedforwards %}
+                                        <div class="pt-2 border-t border-ink-200">
+                                            <p class="text-xs text-ink-500 uppercase tracking-wider mb-1">Blocks</p>
+                                            <p class="text-sm text-ink-600 font-mono">{{ task.feedforwards }}</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Empty State -->
+    <div class="text-center py-12">
+        <div class="w-16 h-16 rounded-full bg-ink-100 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-ink-400"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+        </div>
+        <p class="text-lg text-ink-600 font-medium">No tasks found</p>
+        <p class="text-sm text-ink-400 mt-1">Task breakdown not available for this project</p>
+    </div>
+{% endif %}

@@ -14,66 +14,233 @@ const TabInfo = {
    */
   content: {
     overview: {
-      title: 'Overview',
+      title: 'Overview - Executive Dashboard Guide',
       html: `
-        <h3 class="text-sm font-medium text-ink-700 mb-2">What This Tab Shows</h3>
-        <p class="text-ink-600 mb-4">
-          The executive summary providing project identity, key metrics, and financial viability
-          at a glance. This is your starting point for any stakeholder conversation.
-        </p>
+        <div class="space-y-5">
+          <!-- The Core Narrative -->
+          <div class="bg-accent-50 border border-accent-200 p-4">
+            <h3 class="text-sm font-semibold text-accent-800 mb-2">The Executive Narrative</h3>
+            <blockquote class="text-accent-700 italic">
+              "We're in control: here's what gets delivered, how long it takes, what it costs, the #1 risk, and what we need from you."
+            </blockquote>
+          </div>
 
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Questions This Answers</h3>
-        <ul class="list-disc list-inside text-ink-600 mb-4 space-y-1">
-          <li>What is this project and what's its scope?</li>
-          <li>How long will it take and how much will it cost?</li>
-          <li>Is this project financially viable at the proposed discount?</li>
-          <li>What's the confidence level in these estimates?</li>
-        </ul>
+          <!-- Purpose -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Purpose of This Page</h3>
+            <p class="text-ink-600 text-sm">
+              The Overview is designed for <strong>executive decision-making</strong>, not technical deep-dives.
+              Every element answers one of six questions that stakeholders care about most:
+            </p>
+          </div>
 
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Key Metrics Explained</h3>
-        <div class="overflow-x-auto mb-4">
-          <table class="min-w-full text-sm">
-            <thead class="bg-ink-50">
-              <tr>
-                <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
-                <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Meaning</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-ink-100">
-              <tr><td class="px-3 py-2 text-ink-700">Duration P85</td><td class="px-3 py-2 text-ink-600">85% confidence we deliver within this timeframe</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Cost P85</td><td class="px-3 py-2 text-ink-600">Internal delivery cost at 85th percentile</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Margin</td><td class="px-3 py-2 text-ink-600">Expected profit (Revenue - Cost) at selected discount</td></tr>
-              <tr><td class="px-3 py-2 text-ink-700">Profit Probability</td><td class="px-3 py-2 text-ink-600">% of Monte Carlo simulations that ended profitable</td></tr>
-            </tbody>
-          </table>
+          <!-- Value Criteria -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">What Matters to Stakeholders</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Question</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Element</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr><td class="px-3 py-2 text-ink-700">When will we see it working?</td><td class="px-3 py-2 text-ink-600">Next Deliverable (Hero Card)</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How confident are these dates?</td><td class="px-3 py-2 text-ink-600">Delivery P50/P85 Estimates</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What could go wrong?</td><td class="px-3 py-2 text-ink-600">Risk Banner + Mitigation</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What decisions do you need from me?</td><td class="px-3 py-2 text-ink-600">Today's Decisions</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What's the investment?</td><td class="px-3 py-2 text-ink-600">Price/Budget Card</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What do you need from us?</td><td class="px-3 py-2 text-ink-600">Dependencies List</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Reading Order -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Recommended Reading Order</h3>
+            <ol class="text-sm text-ink-600 space-y-3">
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">1</span>
+                <div>
+                  <strong class="text-ink-700">Next Deliverable (Hero)</strong><br/>
+                  <span class="text-ink-500">Start here. The date of the first working demo is your best sales hook. It answers "When will we see something?" and reduces anxiety immediately.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">2</span>
+                <div>
+                  <strong class="text-ink-700">Delivery Estimates (P50/P85)</strong><br/>
+                  <span class="text-ink-500">Stakeholders buy certainty, not a single number. A range with confidence levels looks credible and mature&mdash;not like sales optimism.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">3</span>
+                <div>
+                  <strong class="text-ink-700">Risk Banner</strong><br/>
+                  <span class="text-ink-500">A risk creates tension; without mitigation it creates fear. With mitigation, it communicates control. Always pair risk with the active mitigation.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">4</span>
+                <div>
+                  <strong class="text-ink-700">Today's Decisions</strong><br/>
+                  <span class="text-ink-500">This turns the dashboard into a closing tool. Meetings should end with decisions, not "we'll review later." Each decision shows its impact on time/cost/risk.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">5</span>
+                <div>
+                  <strong class="text-ink-700">Investment/Budget</strong><br/>
+                  <span class="text-ink-500">Price is unavoidable. Better to contextualize it ("recommended balance of risk/value") than hide it. The budget reflects the selected scenario.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">6</span>
+                <div>
+                  <strong class="text-ink-700">Dependencies</strong><br/>
+                  <span class="text-ink-500">The cleanest way to say "to hit these dates, we need X from you" without sounding defensive. Prevents blockers before they happen.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Key Metrics -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Understanding the Metrics</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">What It Means</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">P50 (Optimistic)</td>
+                    <td class="px-3 py-2 text-ink-600">50% chance we finish by this date. Use for aggressive planning.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">P85 (Commitment)</td>
+                    <td class="px-3 py-2 text-ink-600">85% confidence. This is the number to commit to stakeholders.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Days Remaining</td>
+                    <td class="px-3 py-2 text-ink-600">Business days until the next deliverable milestone.</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Impact Chips</td>
+                    <td class="px-3 py-2 text-ink-600">+2 weeks = schedule impact, +€ = cost impact, ↓ risk = risk reduction.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Visual Cues -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Visual Status Indicators</h3>
+            <div class="grid grid-cols-1 gap-2 text-sm">
+              <div class="flex items-center gap-2 p-2 bg-positive-50 border border-positive-200">
+                <span class="w-3 h-3 rounded-full bg-positive-500"></span>
+                <span class="text-positive-700"><strong>Green:</strong> On track, no action needed</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-amber-50 border border-amber-200">
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span class="text-amber-700"><strong>Yellow:</strong> At risk, attention required</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-red-50 border border-red-200">
+                <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                <span class="text-red-700"><strong>Red:</strong> Blocked or critical, immediate action</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Talk Track -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Stakeholder Talk Track</h3>
+            <blockquote class="border-l-4 border-accent-300 bg-accent-50 pl-4 py-3 text-ink-700 italic text-sm">
+              "Let me walk you through where we are. Our first working demo is scheduled for
+              <strong>[DATE]</strong>, which is <strong>[X] days</strong> away. We're tracking
+              delivery between <strong>[P50]</strong> and <strong>[P85]</strong> days total.
+              <br/><br/>
+              The main risk we're managing is <strong>[RISK]</strong>, and our mitigation is
+              <strong>[MITIGATION]</strong>.
+              <br/><br/>
+              Before we continue, I need <strong>[N] decisions</strong> from you today&mdash;each
+              one impacts our timeline. And to hit these dates, we need <strong>[X items]</strong>
+              from your side by <strong>[DATES]</strong>."
+            </blockquote>
+          </div>
+
+          <!-- What Clicks Through -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Interactive Elements</h3>
+            <ul class="text-sm text-ink-600 space-y-2">
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Click "Today's Decisions"</strong> to see all pending decisions with full context and impact analysis</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Click "Dependencies"</strong> to see all external dependencies with owners and needed-by dates</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Use the sidebar controls</strong> to adjust team size and discount to see scenario impacts</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- The 6-Element Summary -->
+          <div class="bg-ink-50 border border-ink-200 p-4">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">The Minimum That Wins Deals</h3>
+            <p class="text-xs text-ink-500 mb-3">If you only have 60 seconds, focus on these six elements:</p>
+            <ol class="text-sm text-ink-600 space-y-1">
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">1</span>
+                <span>Time-to-first-demo (when they see something working)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">2</span>
+                <span>Delivery time P50/P85 (range = credibility)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">3</span>
+                <span>#1 risk + mitigation (control, not fear)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">4</span>
+                <span>Today's decisions (meetings end with actions)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">5</span>
+                <span>Investment/budget (contextualized, not hidden)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">6</span>
+                <span>Dependencies (what you need from them)</span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Navigation -->
+          <div class="pt-2 border-t border-ink-200">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Dashboard Navigation</h3>
+            <p class="text-sm text-ink-600">
+              <strong>This tab:</strong> Executive summary&mdash;the "what" and "so what"<br/>
+              <strong>Next:</strong> <em>Timeline tab</em> &rarr; Shows the "how" (work structure and schedule)
+            </p>
+          </div>
         </div>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">How to Read the Visuals</h3>
-        <div class="bg-ink-50 p-3 mb-4 text-sm">
-          <p class="mb-2"><strong class="text-ink-700">Scope Funnel:</strong> <span class="text-ink-600">Shows decomposition from Personas → Features → Stories → Tasks</span></p>
-          <p class="mb-2"><strong class="text-ink-700">Sub-Projects:</strong> <span class="text-ink-600">Breakdown by project component with task counts</span></p>
-          <p><strong class="text-ink-700">Validation Status:</strong> <span class="text-ink-600">Data quality checks (passed/warned/failed)</span></p>
-        </div>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">What to Look For</h3>
-        <ul class="list-disc list-inside text-ink-600 mb-4 space-y-1">
-          <li><span class="text-green-600">Green:</span> High profit probability (>85%), healthy margins</li>
-          <li><span class="text-amber-600">Yellow:</span> Moderate risk (60-85%), review pricing</li>
-          <li><span class="text-red-600">Red:</span> High loss risk (<60%), consider adjustments</li>
-        </ul>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">Talk Track</h3>
-        <blockquote class="border-l-2 border-ink-300 pl-4 text-ink-600 italic mb-4">
-          "Let me walk you through this project. It's a [X]-day engagement with [Y] EUR internal
-          cost. At [Z]% discount, we project [W] EUR margin with [V]% profit confidence. The
-          project includes [N] personas, [F] features decomposed into [S] stories and [T] tasks."
-        </blockquote>
-
-        <h3 class="text-sm font-medium text-ink-700 mb-2">How This Fits the Story</h3>
-        <p class="text-ink-600">
-          <strong>This tab:</strong> Sets the context and bottom line.<br/>
-          <strong>Next:</strong> <em>Timeline tab</em> shows how work is structured and when &rarr;
-        </p>
       `
     },
 
@@ -376,7 +543,7 @@ const TabInfo = {
     overlay.id = 'tab-info-modal';
 
     overlay.innerHTML = `
-      <div class="bg-white border border-ink-200 max-w-xl w-[90%] max-h-[80vh] flex flex-col">
+      <div class="bg-white border border-ink-200 w-[85vw] max-w-6xl max-h-[85vh] flex flex-col">
         <div class="px-5 py-4 border-b border-ink-200 flex items-center justify-between flex-shrink-0">
           <h2 class="text-lg font-medium text-ink-900">How to Read: ${content.title}</h2>
           <button onclick="TabInfo.close()" class="text-ink-400 hover:text-ink-600 p-1">

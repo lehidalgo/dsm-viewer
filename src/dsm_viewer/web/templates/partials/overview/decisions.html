@@ -1,46 +1,94 @@
-<!-- Today's Decisions (max 3) with Impact Chips -->
-<div class="bg-white border border-ink-200 p-5">
+<!-- Today's Decisions (max 3) with Impact Chips - Improved Visual Treatment -->
+<div class="bg-white border border-ink-200 p-5 h-full flex flex-col">
     <div class="flex items-center justify-between mb-4">
-        <h3 class="text-sm font-medium text-ink-700">Today's Decisions</h3>
-        {% if pending_decisions %}<span class="text-xs text-ink-400">{{ pending_decisions|length }} pending</span>{% endif %}
+        <button type="button"
+                onclick="openDecisionsModal()"
+                class="text-sm font-medium text-ink-700 hover:text-ink-900 hover:underline transition-colors flex items-center gap-1.5 group">
+            Today's Decisions
+            <svg class="w-3.5 h-3.5 text-ink-400 group-hover:text-ink-600 transition-colors"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+        </button>
+        {% if pending_decisions %}
+            <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                {{ pending_decisions|length }} pending
+            </span>
+        {% endif %}
     </div>
     {% if pending_decisions %}
-        <div class="space-y-3">
+        <div class="space-y-3 flex-1">
             {% for decision in pending_decisions[:3] %}
-                <div class="p-3 bg-ink-50 border-l-2 {% if decision.type == 'TECHNICAL' %}border-blue-400{% elif decision.type == 'BUSINESS' %}border-amber-400{% elif decision.type == 'LEGAL' %}border-red-400{% elif decision.type == 'DEPENDENCY' %}border-purple-400{% else %}border-ink-300{% endif %}">
-                    <p class="text-sm text-ink-700">
+                <div class="p-3 bg-gradient-to-r from-ink-50 to-white border-l-3 {% if decision.impact_risk %}border-negative-400{% elif decision.impact_cost %}border-amber-400{% elif decision.impact_time %}border-blue-400{% elif decision.type == 'LEGAL' %}border-red-400{% elif decision.type == 'BUSINESS' %}border-amber-400{% elif decision.type == 'TECHNICAL' %}border-blue-400{% else %}border-ink-300{% endif %} hover:bg-ink-50 transition-colors">
+                    <p class="text-sm text-ink-700 font-medium leading-snug">
                         {{ decision.question[:120] }}
                         {% if decision.question|length > 120 %}...{% endif %}
                     </p>
-                    <!-- Impact Chips Row -->
-                    <div class="flex items-center flex-wrap gap-2 mt-2">
+                    <!-- Impact Chips Row - Made More Prominent -->
+                    <div class="flex items-center flex-wrap gap-2 mt-3">
                         {% if decision.impact_time %}
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-medium border border-blue-200">
+                                <svg class="w-3.5 h-3.5"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 {{ decision.impact_time }}
                             </span>
                         {% endif %}
                         {% if decision.impact_cost %}
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-700 text-xs">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-medium border border-amber-200">
+                                <svg class="w-3.5 h-3.5"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 {{ decision.impact_cost }}
                             </span>
                         {% endif %}
                         {% if decision.impact_risk %}
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 text-red-700 text-xs">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-100 text-red-700 text-xs font-medium border border-red-200">
+                                <svg class="w-3.5 h-3.5"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                 </svg>
                                 {{ decision.impact_risk }}
                             </span>
                         {% endif %}
+                        <!-- Fallback: show type-based impact if no specific impacts -->
+                        {% if not decision.impact_time and not decision.impact_cost and not decision.impact_risk %}
+                            {% if decision.type == 'LEGAL' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-50 text-red-600 text-xs font-medium border border-red-200">
+                                    <svg class="w-3.5 h-3.5"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                    Compliance risk
+                                </span>
+                            {% elif decision.type == 'BUSINESS' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-600 text-xs font-medium border border-amber-200">
+                                    <svg class="w-3.5 h-3.5"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Budget impact
+                                </span>
+                            {% endif %}
+                        {% endif %}
                     </div>
-                    <!-- Metadata Row -->
-                    <div class="flex items-center flex-wrap gap-2 mt-2 text-xs text-ink-500">
+                    <!-- Metadata Row - Subtle -->
+                    <div class="flex items-center flex-wrap gap-3 mt-2 text-[11px] text-ink-500">
                         {% if decision.responsible %}
                             <span class="flex items-center gap-1">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,26 +105,31 @@
                                 {{ decision.deadline }}
                             </span>
                         {% endif %}
-                        <span class="px-1.5 py-0.5 {% if decision.type == 'TECHNICAL' %}bg-blue-100 text-blue-700{% elif decision.type == 'BUSINESS' %}bg-amber-100 text-amber-700{% elif decision.type == 'LEGAL' %}bg-red-100 text-red-700{% elif decision.type == 'DEPENDENCY' %}bg-purple-100 text-purple-700{% else %}bg-ink-200 text-ink-600{% endif %}">
-                            {{ decision.type }}
-                        </span>
+                        <!-- Type badge - Subtle, secondary -->
+                        <span class="px-1.5 py-0.5 bg-ink-100 text-ink-500 uppercase tracking-wider text-[9px]">{{ decision.type }}</span>
                     </div>
                 </div>
             {% endfor %}
         </div>
         {% if pending_decisions|length > 3 %}
-            <p class="text-xs text-ink-400 mt-3 text-center">+{{ pending_decisions|length - 3 }} more decisions pending</p>
+            <button type="button"
+                    onclick="openDecisionsModal()"
+                    class="w-full text-xs text-ink-500 hover:text-ink-700 mt-3 text-center hover:underline transition-colors">
+                +{{ pending_decisions|length - 3 }} more decisions pending
+            </button>
         {% endif %}
     {% else %}
         <!-- Positive empty state -->
-        <div class="text-center py-6">
-            <svg class="w-8 h-8 mx-auto text-positive-500 mb-2"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p class="text-sm text-positive-600">All decisions resolved</p>
+        <div class="text-center py-8 flex-1 flex flex-col items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-positive-50 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-positive-500"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <p class="text-sm text-positive-600 font-medium">All decisions resolved</p>
             <p class="text-xs text-ink-400 mt-1">No blockers identified</p>
         </div>
     {% endif %}

@@ -1,44 +1,76 @@
-<!-- Client Dependencies (max 5) with graceful empty state -->
-<div class="bg-white border border-ink-200 p-5">
+<!-- Work Breakdown (max 5 tasks) with improved visual treatment -->
+<div class="bg-white border border-ink-200 p-5 h-full flex flex-col">
     <div class="flex items-center justify-between mb-4">
-        <h3 class="text-sm font-medium text-ink-700">External Dependencies</h3>
+        <button type="button"
+                onclick="openDependenciesModal()"
+                class="text-sm font-medium text-ink-700 hover:text-ink-900 hover:underline transition-colors flex items-center gap-1.5 group">
+            Dependencies
+            <svg class="w-3.5 h-3.5 text-ink-400 group-hover:text-ink-600 transition-colors"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+        </button>
         {% if client_dependencies %}
-            <span class="text-xs text-ink-400">{{ client_dependencies|length }} items</span>
+            <span class="text-xs text-ink-400">{{ client_dependencies|length }} tasks</span>
         {% endif %}
     </div>
     {% if client_dependencies %}
-        <div class="space-y-2">
+        <div class="space-y-2 flex-1">
             {% for dep in client_dependencies[:5] %}
-                <div class="flex items-center justify-between p-2 bg-ink-50">
+                <div class="flex items-center justify-between p-3 bg-ink-50 hover:bg-ink-100 transition-colors">
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-ink-700 truncate">{{ dep.name }}</p>
-                        {% if dep.feature %}<p class="text-xs text-ink-400">{{ dep.feature }}</p>{% endif %}
+                        <div class="flex items-center gap-2">
+                            <!-- Status indicator dot -->
+                            {% if dep.status %}
+                                <span class="w-2 h-2 rounded-full flex-shrink-0 {% if dep.status|upper == 'DONE' or dep.status|upper == 'COMPLETE' %}bg-positive-500{% elif dep.status|upper == 'BLOCKED' %}bg-negative-500{% elif dep.status|upper == 'AT_RISK' %}bg-caution-500{% else %}bg-amber-400{% endif %}"></span>
+                            {% else %}
+                                <span class="w-2 h-2 rounded-full flex-shrink-0 bg-ink-300"></span>
+                            {% endif %}
+                            <p class="text-sm text-ink-700 truncate font-medium">{{ dep.name }}</p>
+                        </div>
+                        {% if dep.feature %}<p class="text-xs text-ink-400 mt-0.5 ml-4">{{ dep.feature }}</p>{% endif %}
                     </div>
-                    <div class="flex items-center gap-2 ml-3">
-                        {% if dep.inferred %}<span class="text-[10px] px-1 py-0.5 bg-ink-200 text-ink-500">inferred</span>{% endif %}
-                        <span class="text-xs px-2 py-0.5 {% if dep.dependency_type == 'CLIENT' %}bg-purple-100 text-purple-700{% elif dep.dependency_type == 'VENDOR' %}bg-blue-100 text-blue-700{% else %}bg-ink-200 text-ink-600{% endif %}">
+                    <div class="flex items-center gap-2 ml-3 flex-shrink-0">
+                        <!-- Needed by date (if available) -->
+                        {% if dep.needed_by %}
+                            <span class="text-[10px] text-ink-500 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                {{ dep.needed_by }}
+                            </span>
+                        {% endif %}
+                        <!-- Inferred badge (subtle) -->
+                        {% if dep.inferred %}<span class="text-[9px] px-1 py-0.5 bg-ink-100 text-ink-400 uppercase">inferred</span>{% endif %}
+                        <!-- Type badge (softened colors) -->
+                        <span class="text-[10px] px-1.5 py-0.5 uppercase tracking-wider font-medium {% if dep.dependency_type == 'CLIENT' %}bg-purple-50 text-purple-600 border border-purple-200{% elif dep.dependency_type == 'VENDOR' %}bg-blue-50 text-blue-600 border border-blue-200{% else %}bg-ink-100 text-ink-500 border border-ink-200{% endif %}">
                             {{ dep.dependency_type }}
                         </span>
-                        {% if dep.status %}
-                            <span class="w-2 h-2 rounded-full {% if dep.status|upper == 'DONE' or dep.status|upper == 'COMPLETE' %}bg-positive{% elif dep.status|upper == 'BLOCKED' %}bg-negative{% else %}bg-caution{% endif %}"></span>
-                        {% endif %}
                     </div>
                 </div>
             {% endfor %}
         </div>
         {% if client_dependencies|length > 5 %}
-            <p class="text-xs text-ink-400 mt-3 text-center">+{{ client_dependencies|length - 5 }} more dependencies</p>
+            <button type="button"
+                    onclick="openDependenciesModal()"
+                    class="w-full text-xs text-ink-500 hover:text-ink-700 mt-3 text-center hover:underline transition-colors">
+                +{{ client_dependencies|length - 5 }} more dependencies
+            </button>
         {% endif %}
     {% else %}
-        <!-- Graceful empty state - not an error -->
-        <div class="text-center py-6">
-            <svg class="w-8 h-8 mx-auto text-positive-500 mb-2"
-                 fill="none"
-                 stroke="currentColor"
-                 viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p class="text-sm text-positive-600">No external dependencies</p>
+        <!-- Graceful empty state -->
+        <div class="text-center py-8 flex-1 flex flex-col items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-positive-50 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-positive-500"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <p class="text-sm text-positive-600 font-medium">No external dependencies</p>
             <p class="text-xs text-ink-400 mt-1">All work is internally managed</p>
         </div>
     {% endif %}

@@ -46,6 +46,7 @@ class AppDependencies:
     templates: Jinja2Templates | None = None
     scanner: InputScanner | None = None
     costing_config: CostingConfig | None = None
+    stakeholder_mode: bool = False
     _loader: ProjectLoader | None = field(default=None, repr=False)
 
     @property
@@ -76,6 +77,8 @@ def configure(
     templates: Jinja2Templates,
     scanner: InputScanner,
     costing_config: CostingConfig | None = None,
+    *,
+    stakeholder_mode: bool = False,
 ) -> None:
     """Configure all dependencies at application startup.
 
@@ -86,13 +89,17 @@ def configure(
         templates: Jinja2 templates instance for HTML rendering.
         scanner: InputScanner for discovering projects and files.
         costing_config: App-wide costing configuration.
+        stakeholder_mode: If True, hide internal cost/profit data.
     """
     _deps.input_dir = input_dir
     _deps.templates = templates
     _deps.scanner = scanner
     _deps.costing_config = costing_config
+    _deps.stakeholder_mode = stakeholder_mode
     _deps.reset_loader()  # Clear any stale loader
-    logger.info("Dependencies configured: input_dir=%s", input_dir)
+    logger.info(
+        "Dependencies configured: input_dir=%s, stakeholder_mode=%s", input_dir, stakeholder_mode
+    )
 
 
 # --- Dependency Functions for FastAPI Depends() ---
@@ -150,6 +157,15 @@ def get_costing_config() -> CostingConfig:
 
         return CostingConfig()
     return _deps.costing_config
+
+
+def get_stakeholder_mode() -> bool:
+    """Get the stakeholder mode flag.
+
+    Returns True if the app is running in stakeholder mode,
+    which hides internal cost/profit data from the UI.
+    """
+    return _deps.stakeholder_mode
 
 
 def get_loader() -> ProjectLoader:
