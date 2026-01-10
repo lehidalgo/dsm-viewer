@@ -1,365 +1,629 @@
-<!-- Risk Tab - Dependency Network & Feedback Loop Analysis -->
+<!-- Risk Tab - Stakeholder & Developer Views -->
 <div class="p-6 space-y-6">
-    <!-- Header -->
+    <!-- Header with View Toggle -->
     <div class="flex items-center justify-between">
         <div>
-            <h2 class="text-xl font-light text-ink-800">Risk Analysis</h2>
-            <p class="text-sm text-ink-500 mt-1">Task dependencies and feedback loop visualization</p>
+            <h2 class="text-xl font-light text-ink-800">Risk Management</h2>
+            <p class="text-sm text-ink-500 mt-1">
+                Reputational risk under control: security, privacy, and quality—tracked with owners
+            </p>
         </div>
-        <div id="risk-summary" class="flex items-center gap-4 text-sm">
-            <!-- Filled by JS -->
-        </div>
+        {% if not stakeholder_mode %}
+            <div class="flex items-center gap-2">
+                <!-- View Toggle (hidden in stakeholder mode) -->
+                <div class="flex border border-ink-200 rounded-sm overflow-hidden">
+                    <button type="button"
+                            id="stakeholder-risk-btn"
+                            onclick="switchRiskView('stakeholder')"
+                            class="px-3 py-1.5 text-xs font-medium bg-accent-600 text-white">Stakeholder</button>
+                    <button type="button"
+                            id="developer-risk-btn"
+                            onclick="switchRiskView('developer')"
+                            class="px-3 py-1.5 text-xs font-medium bg-white text-ink-600 hover:bg-ink-50">
+                        Developer
+                    </button>
+                </div>
+            </div>
+        {% endif %}
     </div>
-    <!-- Risk Metrics Cards -->
-    <div id="risk-metrics" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <!-- Filled by JS -->
-        <div class="col-span-4 flex items-center justify-center py-8 text-ink-400">
-            <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+    <!-- Stakeholder View (Default) -->
+    <div id="stakeholder-risk-view" class="space-y-6">
+        <!-- Loading state -->
+        <div id="stakeholder-risk-loading"
+             class="flex items-center justify-center py-12">
+            <svg class="w-8 h-8 animate-spin text-ink-400"
+                 fill="none"
+                 viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
         </div>
+        <!-- Content container (filled by JS) -->
+        <div id="stakeholder-risk-content" class="hidden space-y-6"></div>
     </div>
-    <!-- Network Graph -->
-    <div class="bg-white border border-ink-200">
-        <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium text-ink-700">Dependency Network</h3>
-                <p class="text-xs text-ink-500 mt-0.5">Tasks as nodes, dependencies as edges. Red = feedback loops</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="toggleLayout()"
-                        id="layout-toggle"
-                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
-                    Force Layout
-                </button>
-                <button onclick="highlightFeedback()"
-                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
-                    Highlight Feedback
-                </button>
-                <button onclick="resetNetwork()"
-                        class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">Reset</button>
-            </div>
-        </div>
-        <div id="network-chart" class="w-full" style="height: 500px;"></div>
-    </div>
-    <!-- Two Column: Feedback List + Legend -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Feedback Loop Tasks -->
-        <div class="lg:col-span-2 bg-white border border-ink-200">
-            <div class="px-4 py-3 border-b border-ink-100">
-                <h3 class="text-sm font-medium text-ink-700">High-Risk Tasks</h3>
-                <p class="text-xs text-ink-500 mt-0.5">Tasks involved in feedback loops (potential rework)</p>
-            </div>
-            <div id="feedback-list"
-                 class="divide-y divide-ink-100 max-h-[300px] overflow-y-auto">
-                <!-- Filled by JS -->
-                <div class="p-4 text-center text-ink-400">Loading...</div>
-            </div>
-        </div>
-        <!-- Legend & Risk Guide -->
-        <div class="bg-white border border-ink-200">
-            <div class="px-4 py-3 border-b border-ink-100">
-                <h3 class="text-sm font-medium text-ink-700">Understanding Risk</h3>
-            </div>
-            <div class="p-4 space-y-4">
-                <!-- Legend -->
-                <div class="space-y-2">
-                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Node Colors</p>
-                    <div class="flex items-center gap-2 text-sm">
-                        <div class="w-3 h-3 rounded-full bg-[#22c55e]"></div>
-                        <span class="text-ink-600">Leaf Node (no outgoing deps)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm">
-                        <div class="w-3 h-3 rounded-full bg-[#3b82f6]"></div>
-                        <span class="text-ink-600">Has Dependencies</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm">
-                        <div class="w-3 h-3 rounded-full bg-[#ef4444]"></div>
-                        <span class="text-ink-600">Feedback Risk (rework potential)</span>
-                    </div>
-                </div>
-                <!-- Edge Legend -->
-                <div class="space-y-2 pt-3 border-t border-ink-100">
-                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Edge Types</p>
-                    <div class="flex items-center gap-2 text-sm">
-                        <div class="w-6 h-0.5 bg-ink-300"></div>
-                        <span class="text-ink-600">Feedforward (normal)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm">
-                        <div class="w-6 h-0.5 bg-[#ef4444]"></div>
-                        <span class="text-ink-600">Feedback (creates cycle)</span>
-                    </div>
-                </div>
-                <!-- Risk Guide -->
-                <div class="space-y-2 pt-3 border-t border-ink-100">
-                    <p class="text-xs font-medium text-ink-600 uppercase tracking-wider">Risk Indicators</p>
-                    <div class="text-xs text-ink-500 space-y-1">
-                        <p>
-                            <strong>Coupling Density:</strong> Higher = more interconnected (harder to change)
-                        </p>
-                        <p>
-                            <strong>Feedback Loops:</strong> Tasks that may require rework iterations
-                        </p>
-                        <p>
-                            <strong>Clusters:</strong> Groups of tightly coupled tasks
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% if not stakeholder_mode %}
+        <!-- Developer View (Hidden by default, not available in stakeholder mode) -->
+        <div id="developer-risk-view" class="hidden space-y-6">{% include "partials/risk/developer_view.html" %}</div>
+    {% endif %}
 </div>
 <script>
 (function() {
     const EXECUTION = '{{ execution }}';
-    // Extract project name (second-to-last segment: input/PROJECT/execution)
     const EXEC_PARTS = EXECUTION.split('/');
     const PROJECT_NAME = EXEC_PARTS.length >= 2 ? EXEC_PARTS[EXEC_PARTS.length - 2] : EXEC_PARTS[0];
 
-    let networkChart = null;
-    let networkData = null;
-    let useForceLayout = true;
+    let stakeholderViewInitialized = false;
+    let developerViewInitialized = false;
 
-    // Initialize immediately (HTMX loads after DOMContentLoaded)
-    initRisk();
+    // View toggle function
+    window.switchRiskView = function(view) {
+        const stakeholderView = document.getElementById('stakeholder-risk-view');
+        const developerView = document.getElementById('developer-risk-view');
+        const stakeholderBtn = document.getElementById('stakeholder-risk-btn');
+        const developerBtn = document.getElementById('developer-risk-btn');
 
-async function initRisk() {
-    try {
-        // Load risk metrics
-        const metricsResp = await fetch(`/api/risk/${PROJECT_NAME}/risk-metrics`);
-        if (metricsResp.ok) {
-            const metrics = await metricsResp.json();
-            renderMetrics(metrics);
-        }
+        if (view === 'stakeholder') {
+            stakeholderView.classList.remove('hidden');
+            developerView.classList.add('hidden');
+            stakeholderBtn.classList.add('bg-accent-600', 'text-white');
+            stakeholderBtn.classList.remove('bg-white', 'text-ink-600');
+            developerBtn.classList.remove('bg-accent-600', 'text-white');
+            developerBtn.classList.add('bg-white', 'text-ink-600');
 
-        // Load network data
-        const networkResp = await fetch(`/api/risk/${PROJECT_NAME}/network`);
-        if (!networkResp.ok) throw new Error('Failed to load network data');
-        networkData = await networkResp.json();
-        initNetworkChart(networkData);
-
-        // Load feedback loops
-        const feedbackResp = await fetch(`/api/risk/${PROJECT_NAME}/feedback-loops`);
-        if (feedbackResp.ok) {
-            const feedback = await feedbackResp.json();
-            renderFeedbackList(feedback);
-        }
-
-        // Update summary
-        document.getElementById('risk-summary').innerHTML = `
-            <span>${networkData.stats.node_count} tasks</span>
-            <span>${networkData.stats.edge_count} dependencies</span>
-            <span class="text-negative font-medium">${networkData.stats.feedback_count} feedback loops</span>
-        `;
-
-    } catch (error) {
-        console.error('Risk init error:', error);
-        document.getElementById('network-chart').innerHTML = `
-            <div class="flex items-center justify-center h-full text-ink-400">
-                <div class="text-center">
-                    <p class="text-lg mb-2">Unable to load risk data</p>
-                    <p class="text-sm">${error.message}</p>
-                </div>
-            </div>
-        `;
-    }
-}
-
-function renderMetrics(metrics) {
-    const container = document.getElementById('risk-metrics');
-    if (!container) return;
-
-    const riskLevel = metrics.risk_percentage > 50 ? 'High' :
-                      metrics.risk_percentage > 20 ? 'Medium' : 'Low';
-    const riskColor = metrics.risk_percentage > 50 ? 'text-negative' :
-                      metrics.risk_percentage > 20 ? 'text-caution' : 'text-positive';
-
-    container.innerHTML = `
-        <div class="bg-white border border-ink-200 p-4">
-            <p class="text-xs text-ink-400 uppercase tracking-wider">Total Tasks</p>
-            <p class="text-2xl font-light text-ink-900 mt-2">${metrics.total_tasks}</p>
-            <p class="text-xs text-ink-400 mt-1">In dependency graph</p>
-        </div>
-        <div class="bg-white border border-ink-200 p-4">
-            <p class="text-xs text-ink-400 uppercase tracking-wider">Dependencies</p>
-            <p class="text-2xl font-light text-ink-900 mt-2">${metrics.total_dependencies}</p>
-            <p class="text-xs text-ink-400 mt-1">${metrics.feedforward_count} forward, ${metrics.feedback_count} feedback</p>
-        </div>
-        <div class="bg-white border border-ink-200 p-4">
-            <p class="text-xs text-ink-400 uppercase tracking-wider">Coupling Density</p>
-            <p class="text-2xl font-light text-ink-900 mt-2">${(metrics.coupling_density * 100).toFixed(1)}%</p>
-            <p class="text-xs text-ink-400 mt-1">${metrics.cluster_count} clusters identified</p>
-        </div>
-        <div class="bg-white border border-ink-200 p-4">
-            <p class="text-xs text-ink-400 uppercase tracking-wider">Risk Level</p>
-            <p class="text-2xl font-light mt-2 ${riskColor}">${riskLevel}</p>
-            <p class="text-xs text-ink-400 mt-1">${metrics.high_risk_tasks} tasks with feedback (${metrics.risk_percentage.toFixed(0)}%)</p>
-        </div>
-    `;
-}
-
-function initNetworkChart(data) {
-    const container = document.getElementById('network-chart');
-    if (!container) return;
-
-    networkChart = echarts.init(container);
-
-    const option = {
-        tooltip: {
-            trigger: 'item',
-            formatter: function(params) {
-                if (params.dataType === 'node') {
-                    const d = params.data;
-                    let html = `<strong>${d.full_name || d.name}</strong>`;
-                    html += `<br />Out: ${d.out_count} deps, In: ${d.in_count} deps`;
-                    if (d.cluster) html += `<br />Cluster: ${d.cluster}`;
-                    if (d.is_feedback) html += `<br /><span style="color:#ef4444">Has Feedback Risk</span>`;
-                    if (d.pert) html += `<br />Effort: ${d.pert.toFixed(1)} days`;
-                    return html;
-                }
-                return '';
+            if (!stakeholderViewInitialized) {
+                initStakeholderView();
+                stakeholderViewInitialized = true;
             }
-        },
-        legend: {
-            data: data.categories.map(c => c.name),
-            bottom: 10,
-            textStyle: { fontSize: 11 }
-        },
-        series: [{
-            type: 'graph',
-            layout: useForceLayout ? 'force' : 'circular',
-            data: data.nodes,
-            links: data.edges,
-            categories: data.categories,
-            roam: true,
-            draggable: true,
-            label: {
-                show: false,
-                position: 'right',
-                fontSize: 9
-            },
-            emphasis: {
-                focus: 'adjacency',
-                label: {
-                    show: true
-                },
-                lineStyle: {
-                    width: 3
-                }
-            },
-            force: {
-                repulsion: 100,
-                edgeLength: [50, 150],
-                gravity: 0.1
-            },
-            circular: {
-                rotateLabel: true
-            },
-            lineStyle: {
-                curveness: 0.3,
-                opacity: 0.6
+        } else {
+            stakeholderView.classList.add('hidden');
+            developerView.classList.remove('hidden');
+            developerBtn.classList.add('bg-accent-600', 'text-white');
+            developerBtn.classList.remove('bg-white', 'text-ink-600');
+            stakeholderBtn.classList.remove('bg-accent-600', 'text-white');
+            stakeholderBtn.classList.add('bg-white', 'text-ink-600');
+
+            if (!developerViewInitialized) {
+                initDeveloperView();
+                developerViewInitialized = true;
             }
-        }]
+        }
     };
 
-    networkChart.setOption(option);
+    // Initialize stakeholder view on page load
+    initStakeholderView();
+    stakeholderViewInitialized = true;
 
-    window.addEventListener('resize', () => {
-        networkChart && networkChart.resize();
-    });
-}
-
-function toggleLayout() {
-    useForceLayout = !useForceLayout;
-    const btn = document.getElementById('layout-toggle');
-    btn.textContent = useForceLayout ? 'Force Layout' : 'Circular Layout';
-    if (networkChart && networkData) {
-        initNetworkChart(networkData);
-    }
-}
-
-function highlightFeedback() {
-    if (!networkChart) return;
-
-    // Highlight only feedback nodes
-    const feedbackNodes = networkData.nodes
-        .filter(n => n.is_feedback)
-        .map(n => n.name);
-
-    networkChart.dispatchAction({
-        type: 'highlight',
-        seriesIndex: 0,
-        name: feedbackNodes
-    });
-}
-
-function resetNetwork() {
-    if (networkChart && networkData) {
-        networkChart.dispatchAction({
-            type: 'downplay',
-            seriesIndex: 0
-        });
-        initNetworkChart(networkData);
-    }
-}
-
-function renderFeedbackList(data) {
-    const container = document.getElementById('feedback-list');
-    if (!container) return;
-
-    if (!data.feedback_tasks || data.feedback_tasks.length === 0) {
-        container.innerHTML = `
-            <div class="p-6 text-center">
-                <svg class="w-8 h-8 mx-auto text-positive mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                <p class="text-positive font-medium">No Feedback Loops</p>
-                <p class="text-sm text-ink-500 mt-1">All dependencies are feedforward (low iteration risk)</p>
-            </div>
-        `;
-        return;
+    async function initStakeholderView() {
+        try {
+            const resp = await fetch(`/api/risk/${PROJECT_NAME}/stakeholder-summary`);
+            if (!resp.ok) throw new Error('Failed to load risk data');
+            const data = await resp.json();
+            renderStakeholderView(data);
+        } catch (error) {
+            console.error('Stakeholder risk view init error:', error);
+            document.getElementById('stakeholder-risk-loading').classList.add('hidden');
+            document.getElementById('stakeholder-risk-content').classList.remove('hidden');
+            document.getElementById('stakeholder-risk-content').innerHTML = `
+                <div class="bg-white border border-ink-200 p-8 text-center">
+                    <div class="w-16 h-16 rounded-full bg-ink-100 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <p class="text-ink-600 font-medium">Unable to load risk data</p>
+                    <p class="text-sm text-ink-400 mt-1">${error.message}</p>
+                </div>
+            `;
+        }
     }
 
-    let html = `
-        <div class="px-4 py-2 bg-ink-50 text-xs text-ink-600">
-            ${data.total_feedback_count} tasks with feedback loops
-            ${data.cluster_count_affected > 0 ? ` across ${data.cluster_count_affected} clusters` : ''}
-        </div>
-    `;
+    function renderStakeholderView(data) {
+        document.getElementById('stakeholder-risk-loading').classList.add('hidden');
+        const container = document.getElementById('stakeholder-risk-content');
+        container.classList.remove('hidden');
 
-    data.feedback_tasks.forEach(task => {
-        const inCount = task.in_count || task.feedback_count || 0;
-        const outCount = task.out_count || (task.feed_forwards ? task.feed_forwards.length : 0);
+        let html = '';
 
-        html += `
-            <div class="p-3 hover:bg-ink-50">
-                <div class="flex items-start justify-between">
-                    <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-ink-700 truncate" title="${task.name}">
-                            ${task.name.length > 50 ? task.name.substring(0, 50) + '...' : task.name}
-                        </p>
-                        <div class="flex items-center gap-3 mt-1 text-xs text-ink-500">
-                            ${task.cluster ? `<span>Cluster: ${task.cluster}</span>` : ''}
-                            <span>In: ${inCount}</span>
-                            <span>Out: ${outCount}</span>
-                            ${task.pert ? `<span>${task.pert.toFixed(1)}d</span>` : ''}
+        // 1. Critical Risks Traffic Light + Mitigation Table
+        html += renderTrafficLight(data);
+
+        // 2. Two-column: RAID Register + Privacy/AI Controls
+        html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">`;
+        html += renderRaidRegister(data);
+        html += renderControlsCards(data);
+        html += `</div>`;
+
+        // 3. Two-column: Mitigation Roadmap + Risk Scorecards
+        html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">`;
+        html += renderMitigationRoadmap(data);
+        html += renderRiskScorecards(data);
+        html += `</div>`;
+
+        container.innerHTML = html;
+    }
+
+    function renderTrafficLight(data) {
+        const risks = data.critical_risks || [];
+        const overallLevel = data.overall_risk_level || 'LOW';
+        const levelColor = overallLevel === 'HIGH' ? 'negative' :
+                          overallLevel === 'MEDIUM' ? 'caution' : 'positive';
+        const levelBg = overallLevel === 'HIGH' ? 'bg-negative-50 border-negative-200' :
+                       overallLevel === 'MEDIUM' ? 'bg-caution-50 border-caution-200' :
+                       'bg-positive-50 border-positive-200';
+
+        let html = `
+            <div class="${levelBg} border p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            ${renderTrafficLightDots(overallLevel)}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-lg font-medium text-ink-800">Overall Risk: ${overallLevel}</p>
+                                <div class="relative group">
+                                    <svg class="w-4 h-4 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div class="absolute left-0 bottom-full mb-2 w-56 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                        Aggregate risk level based on coupling density, feedback loops, and identified risks. HIGH requires immediate attention.
+                                        <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-ink-500">${data.risk_summary || 'Risk assessment based on project analysis'}</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center px-2 py-0.5 text-xs bg-negative/10 text-negative font-medium">
-                        Risk
-                    </span>
+                    <div class="text-right">
+                        <p class="text-2xl font-light text-${levelColor}">${risks.length}</p>
+                        <div class="flex items-center gap-1 justify-end">
+                            <p class="text-xs text-ink-500 uppercase">Active Risks</p>
+                            <div class="relative group">
+                                <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <div class="absolute right-0 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                    Number of unresolved risks requiring monitoring or action.
+                                    <div class="absolute right-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        `;
+
+        if (risks.length > 0) {
+            html += `
+                <div class="bg-white border border-ink-200 overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead class="bg-ink-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase">Risk</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase w-20">Level</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase">Impact</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase">Mitigation</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-ink-500 uppercase w-24">Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-ink-100">
+            `;
+            risks.forEach(risk => {
+                const badgeClass = risk.level === 'HIGH' ? 'bg-negative-100 text-negative-700' :
+                                  risk.level === 'MEDIUM' ? 'bg-caution-100 text-caution-700' :
+                                  'bg-positive-100 text-positive-700';
+                html += `
+                    <tr class="hover:bg-ink-50">
+                        <td class="px-4 py-3 font-medium text-ink-800">${risk.title}</td>
+                        <td class="px-4 py-3">
+                            <span class="text-xs px-2 py-0.5 ${badgeClass} font-medium">${risk.level}</span>
+                        </td>
+                        <td class="px-4 py-3 text-ink-600">${risk.impact || '-'}</td>
+                        <td class="px-4 py-3 text-ink-600">${risk.mitigation || '-'}</td>
+                        <td class="px-4 py-3 text-ink-500">${risk.owner || 'TBD'}</td>
+                    </tr>
+                `;
+            });
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        } else {
+            html += `
+                <div class="bg-white border border-ink-200 p-6 text-center">
+                    <svg class="w-8 h-8 mx-auto text-positive-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-positive-700 font-medium">No Critical Risks Identified</p>
+                    <p class="text-sm text-ink-500 mt-1">Project risk profile is within acceptable parameters</p>
+                </div>
+            `;
+        }
+
+        html += `</div>`;
+        return html;
+    }
+
+    function renderTrafficLightDots(level) {
+        const redOn = level === 'HIGH' ? 'bg-negative-500' : 'bg-negative-200';
+        const yellowOn = level === 'MEDIUM' ? 'bg-caution-500' : 'bg-caution-200';
+        const greenOn = level === 'LOW' ? 'bg-positive-500' : 'bg-positive-200';
+        return `
+            <div class="flex flex-col gap-1">
+                <div class="w-4 h-4 rounded-full ${redOn}"></div>
+                <div class="w-4 h-4 rounded-full ${yellowOn}"></div>
+                <div class="w-4 h-4 rounded-full ${greenOn}"></div>
+            </div>
+        `;
+    }
+
+    function renderRaidRegister(data) {
+        const items = data.raid_items || [];
+        const pending = items.filter(i => !i.is_resolved);
+        const resolved = items.filter(i => i.is_resolved);
+
+        let html = `
+            <div class="bg-white border border-ink-200">
+                <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h3 class="text-sm font-medium text-ink-700">RAID Register</h3>
+                            <div class="relative group">
+                                <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <div class="absolute left-0 bottom-full mb-2 w-56 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                    Project management log tracking Risks (R), Assumptions (A), Issues (I), and Dependencies (D).
+                                    <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-ink-500 mt-0.5">Risks, Assumptions, Issues, Dependencies</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="px-2 py-1 bg-caution-100 text-caution-700">${pending.length} Open</span>
+                        <span class="px-2 py-1 bg-positive-100 text-positive-700">${resolved.length} Resolved</span>
+                    </div>
+                </div>
+                <div class="divide-y divide-ink-100 max-h-[300px] overflow-y-auto">
+        `;
+
+        if (pending.length === 0 && resolved.length === 0) {
+            html += `
+                <div class="p-6 text-center text-ink-400">
+                    <p>No RAID items recorded</p>
+                </div>
+            `;
+        } else {
+            pending.forEach(item => {
+                const typeColor = item.type === 'RISK' ? 'negative' :
+                                 item.type === 'ASSUMPTION' ? 'blue' :
+                                 item.type === 'ISSUE' ? 'caution' : 'purple';
+                html += `
+                    <div class="p-3 hover:bg-ink-50">
+                        <div class="flex items-start gap-2">
+                            <span class="text-[10px] px-1.5 py-0.5 bg-${typeColor}-100 text-${typeColor}-700 font-medium mt-0.5">
+                                ${item.type?.charAt(0) || '?'}
+                            </span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-ink-700">${item.description}</p>
+                                <div class="flex items-center gap-3 mt-1 text-xs text-ink-500">
+                                    ${item.owner ? `<span>Owner: ${item.owner}</span>` : ''}
+                                    ${item.deadline ? `<span>Due: ${item.deadline}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        html += `
                 </div>
             </div>
         `;
-    });
+        return html;
+    }
 
-    container.innerHTML = html;
-}
+    function renderControlsCards(data) {
+        const privacy = data.privacy_controls || {};
+        const aiGuardrails = data.ai_guardrails || {};
 
-    // Expose functions to global scope for onclick handlers
-    window.toggleLayout = toggleLayout;
-    window.highlightFeedback = highlightFeedback;
-    window.resetNetwork = resetNetwork;
+        let html = `<div class="space-y-4">`;
+
+        // Privacy/PII Controls Card
+        const privacyStatus = privacy.status || 'NOT_REVIEWED';
+        const privacyColor = privacyStatus === 'COMPLIANT' ? 'positive' :
+                           privacyStatus === 'PARTIAL' ? 'caution' : 'ink';
+        html += `
+            <div class="bg-white border border-ink-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-${privacyColor}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                        <span class="text-sm font-medium text-ink-700">Data Privacy & PII</span>
+                        <div class="relative group">
+                            <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div class="absolute left-0 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                GDPR and data protection compliance status. Tracks handling of personal identifiable information.
+                                <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-1 bg-${privacyColor}-100 text-${privacyColor}-700">
+                        ${privacyStatus.replace('_', ' ')}
+                    </span>
+                </div>
+                <div class="text-xs text-ink-500 space-y-1">
+                    ${privacy.checks && privacy.checks.length > 0 ?
+                        privacy.checks.map(c => `<p>• ${c}</p>`).join('') :
+                        '<p class="text-ink-400">Privacy review pending</p>'
+                    }
+                </div>
+            </div>
+        `;
+
+        // AI Hallucination Guardrails Card
+        const aiStatus = aiGuardrails.status || 'NOT_APPLICABLE';
+        const aiColor = aiStatus === 'READY' ? 'positive' :
+                       aiStatus === 'IN_PROGRESS' ? 'caution' : 'ink';
+        html += `
+            <div class="bg-white border border-ink-200 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-${aiColor}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                        <span class="text-sm font-medium text-ink-700">AI Quality Guardrails</span>
+                        <div class="relative group">
+                            <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div class="absolute left-0 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                Safeguards against AI hallucinations and quality issues. Includes validation, fact-checking, and output constraints.
+                                <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs px-2 py-1 bg-${aiColor}-100 text-${aiColor}-700">
+                        ${aiStatus.replace('_', ' ')}
+                    </span>
+                </div>
+                <div class="text-xs text-ink-500 space-y-1">
+                    ${aiGuardrails.criteria && aiGuardrails.criteria.length > 0 ?
+                        aiGuardrails.criteria.map(c => `<p>• ${c}</p>`).join('') :
+                        '<p class="text-ink-400">No AI components identified</p>'
+                    }
+                </div>
+                ${aiGuardrails.go_no_go ? `
+                    <div class="mt-3 pt-3 border-t border-ink-100">
+                        <p class="text-xs font-medium text-ink-600">Go/No-Go: ${aiGuardrails.go_no_go}</p>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+
+        html += `</div>`;
+        return html;
+    }
+
+    function getMilestoneTooltip(title) {
+        const lower = (title || '').toLowerCase();
+        if (lower.includes('risk review')) {
+            return '• Stakeholder risk walkthrough<br />• Risk register sign-off<br />• Mitigation plan approval';
+        }
+        if (lower.includes('architecture') || lower.includes('sign-off')) {
+            return '• System design review<br />• Interface contracts defined<br />• Technical debt assessment';
+        }
+        if (lower.includes('scope') || lower.includes('mvp')) {
+            return '• Feature prioritization complete<br />• Acceptance criteria defined<br />• Out-of-scope items documented';
+        }
+        if (lower.includes('go-live') || lower.includes('readiness')) {
+            return '• All HIGH risks mitigated<br />• Rollback plan in place<br />• Support team briefed';
+        }
+        if (lower.includes('security') || lower.includes('audit')) {
+            return '• Vulnerability scan complete<br />• Penetration test passed<br />• Compliance checklist verified';
+        }
+        if (lower.includes('test') || lower.includes('qa')) {
+            return '• Test coverage targets met<br />• Critical paths validated<br />• Performance benchmarks passed';
+        }
+        if (lower.includes('deploy') || lower.includes('release')) {
+            return '• Deployment checklist complete<br />• Monitoring configured<br />• Stakeholders notified';
+        }
+        // Default tooltip for unknown milestones
+        return '• Milestone deliverables verified<br />• Stakeholder approval obtained<br />• Documentation updated';
+    }
+
+    function renderMitigationRoadmap(data) {
+        const milestones = data.mitigation_milestones || [];
+
+        let html = `
+            <div class="bg-white border border-ink-200">
+                <div class="px-4 py-3 border-b border-ink-100">
+                    <div class="flex items-center gap-1.5">
+                        <h3 class="text-sm font-medium text-ink-700">Mitigation Roadmap</h3>
+                        <div class="relative group">
+                            <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div class="absolute left-0 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                Timeline of planned actions to reduce or eliminate identified risks.
+                                <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-ink-500 mt-0.5">Key risk mitigation milestones</p>
+                </div>
+                <div class="p-4">
+        `;
+
+        if (milestones.length === 0) {
+            html += `
+                <div class="text-center text-ink-400 py-4">
+                    <p>No mitigation milestones defined</p>
+                </div>
+            `;
+        } else {
+            html += `<div class="relative">`;
+            milestones.forEach((m, i) => {
+                const isLast = i === milestones.length - 1;
+                const statusColor = m.status === 'DONE' ? 'positive' :
+                                   m.status === 'IN_PROGRESS' ? 'caution' : 'ink';
+                const statusIcon = m.status === 'DONE' ? '✓' :
+                                  m.status === 'IN_PROGRESS' ? '◐' : '○';
+                // Get tooltip content based on milestone title
+                const tooltipContent = getMilestoneTooltip(m.title);
+                html += `
+                    <div class="flex gap-3 ${isLast ? '' : 'pb-4'}">
+                        <div class="flex flex-col items-center">
+                            <div class="w-6 h-6 rounded-full bg-${statusColor}-100 text-${statusColor}-600 flex items-center justify-center text-xs">
+                                ${statusIcon}
+                            </div>
+                            ${!isLast ? `<div class="w-0.5 flex-1 bg-ink-200 mt-1"></div>` : ''}
+                        </div>
+                        <div class="flex-1 pb-1">
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-sm font-medium text-ink-700">${m.title}</p>
+                                <div class="relative group/milestone-${i}">
+                                    <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <div class="absolute left-0 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/milestone-${i}:visible group-hover/milestone-${i}:opacity-100 transition-all duration-200 z-50">
+                                        <strong>Includes:</strong><br />${tooltipContent}
+                                        <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-ink-500">${m.description || ''}</p>
+                            ${m.date ? `<p class="text-xs text-ink-400 mt-1">${m.date}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        }
+
+        html += `
+                </div>
+            </div>
+        `;
+        return html;
+    }
+
+    function renderRiskScorecards(data) {
+        const metrics = data.risk_metrics || {};
+
+        let html = `
+            <div class="bg-white border border-ink-200">
+                <div class="px-4 py-3 border-b border-ink-100">
+                    <div class="flex items-center gap-1.5">
+                        <h3 class="text-sm font-medium text-ink-700">Risk Scorecards</h3>
+                        <div class="relative group">
+                            <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <div class="absolute left-0 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                                Quantitative metrics derived from DSM analysis measuring project complexity.
+                                <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-ink-500 mt-0.5">Quantitative risk indicators</p>
+                </div>
+                <div class="p-4 grid grid-cols-2 gap-4">
+        `;
+
+        // Coupling Density
+        const couplingPct = (metrics.coupling_density || 0) * 100;
+        const couplingColor = couplingPct > 30 ? 'negative' : couplingPct > 15 ? 'caution' : 'positive';
+        html += `
+            <div class="text-center p-3 bg-ink-50 relative group/coupling">
+                <p class="text-2xl font-light text-${couplingColor}">${couplingPct.toFixed(0)}%</p>
+                <div class="flex items-center justify-center gap-1 mt-1">
+                    <p class="text-xs text-ink-500 uppercase">Coupling</p>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/coupling:visible group-hover/coupling:opacity-100 transition-all duration-200 z-50">
+                    Percentage of task dependencies. High coupling increases change propagation risk.
+                    <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                </div>
+            </div>
+        `;
+
+        // Feedback Loops
+        const feedbackCount = metrics.feedback_count || 0;
+        const feedbackColor = feedbackCount > 10 ? 'negative' : feedbackCount > 5 ? 'caution' : 'positive';
+        html += `
+            <div class="text-center p-3 bg-ink-50 relative group/feedback">
+                <p class="text-2xl font-light text-${feedbackColor}">${feedbackCount}</p>
+                <div class="flex items-center justify-center gap-1 mt-1">
+                    <p class="text-xs text-ink-500 uppercase">Feedback Loops</p>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/feedback:visible group-hover/feedback:opacity-100 transition-all duration-200 z-50">
+                    Circular dependencies between tasks. Loops cause schedule uncertainty and rework.
+                    <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                </div>
+            </div>
+        `;
+
+        // Risk Percentage
+        const riskPct = metrics.risk_percentage || 0;
+        const riskColor = riskPct > 30 ? 'negative' : riskPct > 15 ? 'caution' : 'positive';
+        html += `
+            <div class="text-center p-3 bg-ink-50 relative group/riskpct">
+                <p class="text-2xl font-light text-${riskColor}">${riskPct.toFixed(0)}%</p>
+                <div class="flex items-center justify-center gap-1 mt-1">
+                    <p class="text-xs text-ink-500 uppercase">High-Risk Tasks</p>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/riskpct:visible group-hover/riskpct:opacity-100 transition-all duration-200 z-50">
+                    Percentage of tasks with high PERT variance or many dependencies.
+                    <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                </div>
+            </div>
+        `;
+
+        // Cluster Count
+        const clusterCount = metrics.cluster_count || 0;
+        html += `
+            <div class="text-center p-3 bg-ink-50 relative group/cluster">
+                <p class="text-2xl font-light text-ink-700">${clusterCount}</p>
+                <div class="flex items-center justify-center gap-1 mt-1">
+                    <p class="text-xs text-ink-500 uppercase">Clusters</p>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/cluster:visible group-hover/cluster:opacity-100 transition-all duration-200 z-50">
+                    Groups of tightly-coupled tasks. More clusters means better modularity.
+                    <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+                </div>
+            </div>
+        `;
+
+        html += `
+                </div>
+            </div>
+        `;
+        return html;
+    }
+
+    // Developer view initialization (lazy loaded)
+    async function initDeveloperView() {
+        // Delegate to the developer view script
+        if (window.initRiskDeveloperView) {
+            window.initRiskDeveloperView(PROJECT_NAME);
+        }
+    }
 })();
 </script>

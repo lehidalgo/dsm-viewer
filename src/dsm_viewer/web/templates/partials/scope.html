@@ -6,21 +6,23 @@
             <h2 class="text-xl font-light text-ink-800">Scope Analysis</h2>
             <p class="text-sm text-ink-500 mt-1">Business capabilities and feature breakdown</p>
         </div>
-        <div class="flex items-center gap-2">
-            <!-- View Toggle -->
-            <div class="flex border border-ink-200 rounded-sm overflow-hidden">
-                <button type="button"
-                        id="stakeholder-view-btn"
-                        onclick="switchScopeView('stakeholder')"
-                        class="px-3 py-1.5 text-xs font-medium bg-accent-600 text-white">Stakeholder</button>
-                <button type="button"
-                        id="developer-view-btn"
-                        onclick="switchScopeView('developer')"
-                        class="px-3 py-1.5 text-xs font-medium bg-white text-ink-600 hover:bg-ink-50">
-                    Developer
-                </button>
+        {% if not stakeholder_mode %}
+            <div class="flex items-center gap-2">
+                <!-- View Toggle (hidden in stakeholder mode) -->
+                <div class="flex border border-ink-200 rounded-sm overflow-hidden">
+                    <button type="button"
+                            id="stakeholder-view-btn"
+                            onclick="switchScopeView('stakeholder')"
+                            class="px-3 py-1.5 text-xs font-medium bg-accent-600 text-white">Stakeholder</button>
+                    <button type="button"
+                            id="developer-view-btn"
+                            onclick="switchScopeView('developer')"
+                            class="px-3 py-1.5 text-xs font-medium bg-white text-ink-600 hover:bg-ink-50">
+                        Developer
+                    </button>
+                </div>
             </div>
-        </div>
+        {% endif %}
     </div>
     <!-- Stakeholder View (Default) -->
     <div id="stakeholder-view" class="space-y-6">
@@ -47,20 +49,22 @@
             </div>
         {% endif %}
     </div>
-    <!-- Developer View (Hidden by default) -->
-    <div id="developer-view" class="hidden space-y-6">
-        {% include "partials/scope/sunburst_explore.html" %}
-        <!-- Effort Distribution by Phase -->
-        <div class="bg-white border border-ink-200">
-            <div class="px-4 py-3 border-b border-ink-100">
-                <h3 class="text-sm font-medium text-ink-700">MVP vs Non-MVP Effort</h3>
-                <p class="text-xs text-ink-500 mt-0.5">Effort distribution between core and extended features</p>
-            </div>
-            <div id="mvp-bar-container" class="p-4">
-                <!-- Filled by JS -->
+    {% if not stakeholder_mode %}
+        <!-- Developer View (Hidden by default, not rendered in stakeholder mode) -->
+        <div id="developer-view" class="hidden space-y-6">
+            {% include "partials/scope/sunburst_explore.html" %}
+            <!-- Effort Distribution by Phase -->
+            <div class="bg-white border border-ink-200">
+                <div class="px-4 py-3 border-b border-ink-100">
+                    <h3 class="text-sm font-medium text-ink-700">MVP vs Non-MVP Effort</h3>
+                    <p class="text-xs text-ink-500 mt-0.5">Effort distribution between core and extended features</p>
+                </div>
+                <div id="mvp-bar-container" class="p-4">
+                    <!-- Filled by JS -->
+                </div>
             </div>
         </div>
-    </div>
+    {% endif %}
 </div>
 <!-- Feature Modal Template -->
 {% include "partials/modals/feature_modal.html" %}

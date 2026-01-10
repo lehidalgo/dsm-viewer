@@ -826,16 +826,39 @@ const TabInfo = {
             <blockquote class="text-amber-700 italic">
               "Reputational risk under control: security, privacy, and answer quality&mdash;tracked with owners and due dates."
             </blockquote>
+            <p class="text-amber-600 text-xs mt-2">
+              Or: "Where the project could derail due to rework&mdash;and how we're decoupling and locking down uncertainty early."
+            </p>
           </div>
 
           <!-- Purpose -->
           <div>
             <h3 class="text-sm font-medium text-ink-800 mb-2">Purpose of This Page</h3>
             <p class="text-ink-600 text-sm">
-              The Risk tab provides <strong>comprehensive risk visibility</strong> for stakeholders who need
-              assurance that project, technical, and reputational risks are being actively managed. Every element
-              shows not just what could go wrong, but <em>what we're doing about it</em> with owners and deadlines.
+              The Risk tab is designed for an <strong>executive/compliance audience</strong>. The goal is to:
             </p>
+            <ul class="text-sm text-ink-600 mt-2 space-y-1">
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span><strong>Reduce reputational fear</strong> (AI hallucinations, citations, errors)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span><strong>Demonstrate operational control</strong> (mitigations, owners, due dates)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span><strong>Make risk actionable</strong> (what must be done, by when)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span><strong>Connect risk to impact</strong> (time/cost/rework)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span><strong>Executive readability</strong> (understood fast)</span>
+              </li>
+            </ul>
           </div>
 
           <!-- Value Criteria -->
@@ -850,12 +873,12 @@ const TabInfo = {
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-ink-100">
-                  <tr><td class="px-3 py-2 text-ink-700">What's the overall risk posture?</td><td class="px-3 py-2 text-ink-600">Critical Risks Traffic Light (at-a-glance)</td></tr>
-                  <tr><td class="px-3 py-2 text-ink-700">What are the specific risks?</td><td class="px-3 py-2 text-ink-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</td></tr>
-                  <tr><td class="px-3 py-2 text-ink-700">Is our data handling compliant?</td><td class="px-3 py-2 text-ink-600">Data Privacy Controls status</td></tr>
-                  <tr><td class="px-3 py-2 text-ink-700">Will the AI give bad answers?</td><td class="px-3 py-2 text-ink-600">Hallucination Guardrails & answer quality</td></tr>
-                  <tr><td class="px-3 py-2 text-ink-700">When will risks be addressed?</td><td class="px-3 py-2 text-ink-600">Mitigation Roadmap with due dates</td></tr>
-                  <tr><td class="px-3 py-2 text-ink-700">How are we measuring risk?</td><td class="px-3 py-2 text-ink-600">Quantitative Scorecards</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What can go wrong and how do you prevent it?</td><td class="px-3 py-2 text-ink-600">Critical Risks Traffic Light + mitigations</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Is there real governance (not just promises)?</td><td class="px-3 py-2 text-ink-600">RAID Register with probability/impact + owners</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Is our data handling compliant?</td><td class="px-3 py-2 text-ink-600">Data Privacy (PII) Controls + mitigations</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How do you prevent the AI from making things up?</td><td class="px-3 py-2 text-ink-600">AI Safety Gate + Go/No-Go criteria</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">When will risks be addressed?</td><td class="px-3 py-2 text-ink-600">Mitigation Roadmap (mini timeline)</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How are you measuring risk objectively?</td><td class="px-3 py-2 text-ink-600">Quantitative Scorecards + trends</td></tr>
                 </tbody>
               </table>
             </div>
@@ -863,48 +886,54 @@ const TabInfo = {
 
           <!-- Prioritized Elements -->
           <div>
-            <h3 class="text-sm font-medium text-ink-800 mb-2">Key Risk Elements (Prioritized)</h3>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Prioritized Risk Elements (Highest &rarr; Lowest Value)</h3>
             <ol class="text-sm text-ink-600 space-y-3">
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-medium">1</span>
                 <div>
-                  <strong class="text-ink-700">Critical Risks Traffic Light</strong><br/>
-                  <span class="text-ink-500">At-a-glance status: Green (no critical), Amber (active mitigation), Red (needs attention). Stakeholders see overall posture in 1 second.</span>
+                  <strong class="text-ink-700">Critical Risks Traffic Light + Mitigation</strong><br/>
+                  <span class="text-ink-500">This is what a compliance firm buys: "what can go wrong and how do you prevent it?" A Top 5&ndash;8 risk list with one-line mitigation creates immediate peace of mind.</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: Table or tiles with Risk | Level | Impact | Mitigation | Owner | ETA. Tags: AI / Security / Integration / Operations / Customer</span>
                 </div>
               </li>
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-medium">2</span>
                 <div>
                   <strong class="text-ink-700">Mini RAID Register</strong><br/>
-                  <span class="text-ink-500">Compact table of Risks, Assumptions, Issues, Dependencies&mdash;each with severity, owner, and status. The backbone of risk management.</span>
+                  <span class="text-ink-500">The professional, actionable version of the traffic light. Shows real governance (not promises) and includes non-technical risks (access, SMEs, legal, data policy).</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: Compact table with filters + counter "Red risks: N"</span>
                 </div>
               </li>
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">3</span>
                 <div>
-                  <strong class="text-ink-700">Data Privacy Controls</strong><br/>
-                  <span class="text-ink-500">GDPR/compliance checklist showing data handling practices. Critical for enterprise clients and regulated industries.</span>
+                  <strong class="text-ink-700">Data Privacy (PII) + Mitigations</strong><br/>
+                  <span class="text-ink-500">In compliance this is as important as hallucinations&mdash;legal, reputational, and viability risk. Showing it clearly boosts credibility across the whole project.</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: "Privacy Risk" card + controls checklist (roles, encryption, logging, retention/deletion, data residency)</span>
                 </div>
               </li>
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-medium">4</span>
                 <div>
-                  <strong class="text-ink-700">Hallucination Guardrails</strong><br/>
-                  <span class="text-ink-500">AI answer quality controls: RAG configuration, citation requirements, confidence thresholds. Shows we take AI reliability seriously.</span>
+                  <strong class="text-ink-700">Hallucination Guardrails + Go/No-Go Criteria</strong><br/>
+                  <span class="text-ink-500">The hardest question: "How do you prevent the model from making things up?" Shows validation before go-live, not just "RAG + human."</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: "AI Safety Gate" card with % answers with citations, % correct 'not found', human fallback rate, go-live threshold</span>
                 </div>
               </li>
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-positive-100 text-positive-700 flex items-center justify-center text-xs font-medium">5</span>
                 <div>
                   <strong class="text-ink-700">Mitigation Roadmap</strong><br/>
-                  <span class="text-ink-500">Timeline showing when each risk mitigation is scheduled. Due dates + owners = accountability.</span>
+                  <span class="text-ink-500">Turns fear into a plan: "weeks 1&ndash;2 close uncertainty, 3&ndash;4 decouple, 5+ harden." Also explains why the delivery timeline is what it is.</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: Short weekly/phased timeline with 5&ndash;7 milestones</span>
                 </div>
               </li>
               <li class="flex gap-3">
                 <span class="flex-shrink-0 w-6 h-6 rounded-full bg-ink-100 text-ink-700 flex items-center justify-center text-xs font-medium">6</span>
                 <div>
-                  <strong class="text-ink-700">Quantitative Scorecards</strong><br/>
-                  <span class="text-ink-500">Numeric risk scores where applicable (security scan results, test coverage, etc.). Data-driven risk assessment.</span>
+                  <strong class="text-ink-700">Quantitative Risk Scorecards + Trend</strong><br/>
+                  <span class="text-ink-500">Adds engineering signal and "measurable validation," but only helps stakeholders when connected to actions/mitigations&mdash;hence after the traffic light/RAID.</span><br/>
+                  <span class="text-ink-400 text-xs">Visual: Small cards with &triangle;/&triangledown; trend vs last update</span>
                 </div>
               </li>
             </ol>
@@ -912,50 +941,83 @@ const TabInfo = {
 
           <!-- Primary vs Drill-down -->
           <div>
-            <h3 class="text-sm font-medium text-ink-800 mb-2">Primary View vs Drill-Down</h3>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Primary View vs Drill-Down (Don't Scare Executives)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div class="bg-positive-50 border border-positive-200 p-3">
                 <p class="font-medium text-positive-800 mb-2">Primary (Always Visible)</p>
                 <ul class="text-positive-700 space-y-1">
-                  <li>&bull; Traffic light status</li>
-                  <li>&bull; Critical/High risks summary</li>
-                  <li>&bull; Active mitigations count</li>
+                  <li>&bull; Traffic light status (overall posture)</li>
+                  <li>&bull; Top risks + one-line mitigations</li>
+                  <li>&bull; Mini RAID summary</li>
+                  <li>&bull; Privacy controls card</li>
+                  <li>&bull; AI Safety Gate card</li>
                   <li>&bull; Next mitigation deadline</li>
                 </ul>
                 <p class="text-positive-600 text-xs mt-2 italic">Show these in the first 10 seconds</p>
               </div>
               <div class="bg-ink-50 border border-ink-200 p-3">
-                <p class="font-medium text-ink-700 mb-2">Drill-Down (On Expand)</p>
+                <p class="font-medium text-ink-700 mb-2">Drill-Down (Optional Expand)</p>
                 <ul class="text-ink-600 space-y-1">
-                  <li>&bull; Full RAID register table</li>
-                  <li>&bull; Detailed privacy controls</li>
-                  <li>&bull; AI guardrail configuration</li>
+                  <li>&bull; Network graph / node map</li>
+                  <li>&bull; High-risk tasks list (granular)</li>
+                  <li>&bull; Critical cycles + cycle drivers</li>
                   <li>&bull; Historical trend data</li>
+                  <li>&bull; % tasks with feedback loops</li>
                 </ul>
-                <p class="text-ink-500 text-xs mt-2 italic">Available when stakeholders want depth</p>
+                <p class="text-ink-500 text-xs mt-2 italic">Good for engineering drill-down, not the hero view</p>
               </div>
             </div>
+            <p class="text-xs text-ink-500 mt-2">
+              <strong>Why separate?</strong> Network graphs can look like a problem and scare executives. Keep technical details as secondary drill-down with strong defaults/filters.
+            </p>
           </div>
 
-          <!-- Risk Categories -->
+          <!-- Risk Severity -->
           <div>
             <h3 class="text-sm font-medium text-ink-800 mb-2">Risk Severity Indicators</h3>
             <div class="grid grid-cols-1 gap-2 text-sm">
               <div class="flex items-center gap-2 p-2 bg-red-50 border border-red-200">
                 <span class="w-4 h-4 rounded-full bg-red-500"></span>
-                <span class="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-medium">Critical/High</span>
+                <span class="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-medium">Red / Critical</span>
                 <span class="text-red-700">Requires immediate attention&mdash;blocks progress or creates liability</span>
               </div>
               <div class="flex items-center gap-2 p-2 bg-amber-50 border border-amber-200">
                 <span class="w-4 h-4 rounded-full bg-amber-500"></span>
-                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium">Medium</span>
+                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium">Amber / Medium</span>
                 <span class="text-amber-700">Active monitoring&mdash;mitigation in progress with deadline</span>
               </div>
               <div class="flex items-center gap-2 p-2 bg-positive-50 border border-positive-200">
                 <span class="w-4 h-4 rounded-full bg-positive-500"></span>
-                <span class="px-2 py-0.5 bg-positive-100 text-positive-700 text-xs font-medium">Low/Mitigated</span>
+                <span class="px-2 py-0.5 bg-positive-100 text-positive-700 text-xs font-medium">Green / Low</span>
                 <span class="text-positive-700">Under control&mdash;standard procedures in place</span>
               </div>
+            </div>
+          </div>
+
+          <!-- AI Safety Gate Detail -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">AI Safety Gate Metrics</h3>
+            <p class="text-ink-600 text-sm mb-2">The hardest question executives ask: "How do you prevent the AI from making things up?"</p>
+            <div class="bg-blue-50 border border-blue-200 p-3 text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <p class="text-blue-800 font-medium">% Answers with Citations</p>
+                  <p class="text-blue-600 text-xs">Every answer traceable to source documents</p>
+                </div>
+                <div>
+                  <p class="text-blue-800 font-medium">% Correct 'Not Found'</p>
+                  <p class="text-blue-600 text-xs">Model admits uncertainty vs fabricating</p>
+                </div>
+                <div>
+                  <p class="text-blue-800 font-medium">Human Fallback Rate</p>
+                  <p class="text-blue-600 text-xs">% escalated to human review</p>
+                </div>
+                <div>
+                  <p class="text-blue-800 font-medium">Go-Live Threshold</p>
+                  <p class="text-blue-600 text-xs">Minimum quality gate before production</p>
+                </div>
+              </div>
+              <p class="text-blue-500 text-xs mt-2 italic">If metrics aren't real yet, show "baseline pending" but include the framework and targets.</p>
             </div>
           </div>
 
@@ -973,7 +1035,7 @@ const TabInfo = {
                 <tbody class="divide-y divide-ink-100">
                   <tr>
                     <td class="px-3 py-2 text-ink-700 font-medium">Risk Count by Severity</td>
-                    <td class="px-3 py-2 text-ink-600">Total risks grouped by Critical/High/Medium/Low</td>
+                    <td class="px-3 py-2 text-ink-600">Total risks grouped by Red/Amber/Green</td>
                   </tr>
                   <tr>
                     <td class="px-3 py-2 text-ink-700 font-medium">Mitigation Coverage</td>
@@ -991,6 +1053,10 @@ const TabInfo = {
                     <td class="px-3 py-2 text-ink-700 font-medium">Next Mitigation Due</td>
                     <td class="px-3 py-2 text-ink-600">Nearest deadline for a risk mitigation action</td>
                   </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Human-in-the-Loop Coverage</td>
+                    <td class="px-3 py-2 text-ink-600">% of AI outputs with human validation (quality control)</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -1004,11 +1070,13 @@ const TabInfo = {
               We've identified <strong>[X] risks</strong>, with <strong>[Y] high-severity</strong> items actively
               being mitigated.
               <br/><br/>
-              For data privacy, we have <strong>[controls summary]</strong> in place. For AI answer quality, we've
-              implemented <strong>[guardrails summary]</strong> to prevent hallucinations.
+              For data privacy, we have <strong>[controls summary]</strong> in place&mdash;encryption, access controls,
+              retention policies. For AI answer quality, we've implemented guardrails requiring <strong>[citation %]</strong>
+              of answers to have source citations, with <strong>[fallback %]</strong> escalated to human review.
               <br/><br/>
-              Each risk has an owner and a deadline. The next mitigation is due <strong>[DATE]</strong> for
-              <strong>[RISK NAME]</strong>. There are <strong>[Z] open items</strong> that need your input."
+              The mitigation roadmap shows: weeks 1&ndash;2 we close uncertainty, weeks 3&ndash;4 we decouple dependencies,
+              week 5+ we harden. Each risk has an owner and deadline. The next mitigation is due <strong>[DATE]</strong>
+              for <strong>[RISK NAME]</strong>."
             </blockquote>
           </div>
 
@@ -1032,47 +1100,50 @@ const TabInfo = {
                 <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                 </svg>
-                <span><strong>Filter by severity</strong> to focus on Critical/High risks only</span>
+                <span><strong>Switch to Developer view</strong> for network graph and technical risk analysis</span>
               </li>
               <li class="flex items-start gap-2">
                 <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                 </svg>
-                <span><strong>View mitigation timeline</strong> to see when each action is scheduled</span>
+                <span><strong>View mitigation timeline</strong> to see phased risk reduction plan</span>
               </li>
             </ul>
           </div>
 
           <!-- The 6-Element Summary -->
           <div class="bg-ink-50 border border-ink-200 p-4">
-            <h3 class="text-sm font-medium text-ink-800 mb-2">The Risk Story in 6 Elements</h3>
-            <p class="text-xs text-ink-500 mb-3">If you only have 60 seconds, focus on these:</p>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">The Risk Tab That Wins Trust (6 Elements)</h3>
+            <p class="text-xs text-ink-500 mb-3">If you can only show 6 things to win executive confidence:</p>
             <ol class="text-sm text-ink-600 space-y-1">
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-red-100 text-red-700 flex items-center justify-center text-xs font-medium">1</span>
-                <span>Traffic light status (overall posture in 1 second)</span>
+                <span>Top risks traffic light + one-line mitigation (with owners)</span>
               </li>
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-medium">2</span>
-                <span>Critical/High risk count (magnitude of concern)</span>
+                <span>Mini RAID register (prob/impact + triggers)</span>
               </li>
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">3</span>
-                <span>Data privacy status (compliance confidence)</span>
+                <span>Privacy/PII controls (card)</span>
               </li>
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-medium">4</span>
-                <span>AI guardrails status (answer quality assurance)</span>
+                <span>AI hallucination guardrails + Go/No-Go criteria (card)</span>
               </li>
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-positive-100 text-positive-700 flex items-center justify-center text-xs font-medium">5</span>
-                <span>Mitigation coverage % (active management proof)</span>
+                <span>Mitigation roadmap (mini timeline)</span>
               </li>
               <li class="flex items-center gap-2">
                 <span class="w-5 h-5 rounded bg-ink-100 text-ink-700 flex items-center justify-center text-xs font-medium">6</span>
-                <span>Next action due date (accountability demonstration)</span>
+                <span>Quant scorecards + trend (supporting evidence)</span>
               </li>
             </ol>
+            <p class="text-xs text-ink-500 mt-3 border-t border-ink-200 pt-2">
+              <strong>Drill-down (optional):</strong> Network graph + high-risk tasks list
+            </p>
           </div>
 
           <!-- Navigation -->

@@ -443,6 +443,7 @@ async def dashboard_scope(
     execution: str,
     input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
+    stakeholder_mode: bool = Depends(get_stakeholder_mode),
 ) -> HTMLResponse:
     """Render the Scope tab - feature hierarchy and effort distribution."""
     execution_path = Path(execution)
@@ -453,6 +454,7 @@ async def dashboard_scope(
         {
             "request": request,
             "execution": execution,
+            "stakeholder_mode": stakeholder_mode,
             **scope_data,
         },
     )
@@ -463,6 +465,7 @@ async def dashboard_risk(
     request: Request,
     execution: str,
     templates: Jinja2Templates = Depends(get_templates),
+    stakeholder_mode: bool = Depends(get_stakeholder_mode),
 ) -> HTMLResponse:
     """Render the Risk tab - dependency network and feedback loop analysis."""
     return templates.TemplateResponse(
@@ -470,6 +473,7 @@ async def dashboard_risk(
         {
             "request": request,
             "execution": execution,
+            "stakeholder_mode": stakeholder_mode,
         },
     )
 

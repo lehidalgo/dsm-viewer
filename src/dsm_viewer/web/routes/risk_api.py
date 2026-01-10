@@ -13,6 +13,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from dsm_viewer.ingestion import DACUData, DSMPlanningData, ProjectLoader
 
 from ..dependencies import get_loader, get_project
+from .risk_helpers import (
+    build_ai_guardrails,
+    build_critical_risks,
+    build_mitigation_milestones,
+    build_privacy_controls,
+    build_raid_items,
+    calculate_risk_metrics,
+    determine_overall_risk_level,
+    get_risk_summary_text,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +140,55 @@ async def get_risk_metrics(
         )
 
     return metrics
+
+
+@router.get("/{project_name}/stakeholder-summary")
+async def get_stakeholder_summary(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
+    """Get stakeholder-focused risk summary.
+
+    Returns data for the stakeholder view including:
+    - Critical risks with traffic light status
+    - RAID register items
+    - Privacy/AI guardrail status
+    - Mitigation milestones
+    - Risk scorecards
+    """
+    project = get_project(project_name)
+
+    # Calculate risk metrics first
+    risk_metrics = calculate_risk_metrics(project)
+
+    # Determine overall risk level
+    overall_risk_level = determine_overall_risk_level(risk_metrics)
+
+    # Build critical risks from feedback analysis
+    critical_risks = build_critical_risks(project, risk_metrics)
+
+    # Build RAID items from questions
+    raid_items = build_raid_items(project)
+
+    # Build privacy controls status (from metrics if available)
+    privacy_controls = build_privacy_controls(project)
+
+    # Build AI guardrails status
+    ai_guardrails = build_ai_guardrails(project)
+
+    # Build mitigation milestones
+    mitigation_milestones = build_mitigation_milestones(project, critical_risks)
+
+    return {
+        "overall_risk_level": overall_risk_level,
+        "risk_summary": get_risk_summary_text(overall_risk_level, risk_metrics),
+        "critical_risks": critical_risks,
+        "raid_items": raid_items,
+        "privacy_controls": privacy_controls,
+        "ai_guardrails": ai_guardrails,
+        "mitigation_milestones": mitigation_milestones,
+        "risk_metrics": risk_metrics,
+    }
 
 
 def _build_network_from_dacu(dacu: DACUData) -> dict[str, Any]:

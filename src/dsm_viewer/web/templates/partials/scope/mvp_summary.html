@@ -7,17 +7,21 @@
                 {{ stakeholder_scope.summary.total_features }} Business Capabilities
             </p>
         </div>
-        <div class="flex items-center gap-2">
-            <span class="text-sm text-accent-700 cursor-help"
-                  title="Total person-days of effort (not calendar duration). Calendar duration depends on team size.">
+        <div class="flex items-center gap-2 relative group">
+            <span class="text-sm text-accent-700">
                 {{ "%.0f"|format(stakeholder_scope.summary.total_effort_days) }} effort days
-                <svg class="inline w-3.5 h-3.5 text-accent-500 ml-0.5"
-                     fill="none"
-                     stroke="currentColor"
-                     viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
             </span>
+            <svg class="w-3.5 h-3.5 text-accent-500 cursor-help"
+                 fill="none"
+                 stroke="currentColor"
+                 viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="absolute right-0 bottom-full mb-2 w-56 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                Total person-days of effort (not calendar duration). Calendar duration depends on team size.
+                <div class="absolute right-4 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800">
+                </div>
+            </div>
         </div>
     </div>
     <!-- MVP vs Future Split -->
@@ -33,7 +37,20 @@
                 <span class="text-lg text-ink-400">capabilities</span>
             </p>
             <div class="mt-3 flex items-center justify-between">
-                <span class="text-sm text-ink-500" title="Person-days of effort">{{ "%.0f"|format(stakeholder_scope.summary.mvp_effort_days) }} effort days</span>
+                <div class="flex items-center gap-1 relative group">
+                    <span class="text-sm text-ink-500">{{ "%.0f"|format(stakeholder_scope.summary.mvp_effort_days) }} effort days</span>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="absolute left-0 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                        Person-days of effort for MVP features
+                        <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800">
+                        </div>
+                    </div>
+                </div>
                 <span class="text-sm font-medium text-positive-600">
                     {{ "%.0f"|format(stakeholder_scope.summary.mvp_effort_pct) }}% of effort
                 </span>
@@ -54,7 +71,20 @@
                 <span class="text-lg text-ink-400">capabilities</span>
             </p>
             <div class="mt-3 flex items-center justify-between">
-                <span class="text-sm text-ink-500" title="Person-days of effort">{{ "%.0f"|format(stakeholder_scope.summary.future_effort_days) }} effort days</span>
+                <div class="flex items-center gap-1 relative group">
+                    <span class="text-sm text-ink-500">{{ "%.0f"|format(stakeholder_scope.summary.future_effort_days) }} effort days</span>
+                    <svg class="w-3 h-3 text-ink-400 cursor-help"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="absolute left-0 bottom-full mb-2 w-48 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                        Person-days of effort for future releases
+                        <div class="absolute left-3 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800">
+                        </div>
+                    </div>
+                </div>
                 <span class="text-sm font-medium text-ink-500">
                     {{ "%.0f"|format(100 - stakeholder_scope.summary.mvp_effort_pct) }}% of effort
                 </span>

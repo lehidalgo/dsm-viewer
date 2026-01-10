@@ -11,6 +11,24 @@
                             Next Functional Demo
                         {% endif %}
                     </p>
+                    <!-- Info tooltip -->
+                    <div class="relative group">
+                        <svg class="w-3.5 h-3.5 text-accent-400 cursor-help"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div class="absolute left-0 bottom-full mb-2 w-56 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-50">
+                            {% if first_milestone.is_estimate %}
+                                P85 delivery date based on Monte Carlo simulation. 85% confidence the project will complete by this date.
+                            {% else %}
+                                Confirmed milestone date for the next functional demo or deliverable.
+                            {% endif %}
+                            <div class="absolute left-4 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800">
+                            </div>
+                        </div>
+                    </div>
                     {% if first_milestone.is_estimate %}
                         <span class="text-[10px] px-1.5 py-0.5 bg-accent-200 text-accent-700 uppercase font-medium">Estimated</span>
                     {% endif %}
