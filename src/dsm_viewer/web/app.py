@@ -78,18 +78,29 @@ def _run_analysis_if_needed(input_dir: Path, costing_config: CostingConfig) -> i
     analyzed = 0
 
     for project in scanner.list_projects():
-        for execution in scanner.list_executions(project.name):
-            exec_path = input_dir / execution.path
-            cost_file = exec_path / "cost_analysis.json"
-            sim_files = list(exec_path.glob("simulation_results*.csv"))
+        project_dir = input_dir / project.name
 
-            if sim_files and not cost_file.exists():
-                logger.info("Running cost analysis for %s", execution.path)
-                try:
-                    execute_cost_analysis(costing_config, exec_path)
-                    analyzed += 1
-                except Exception as e:
-                    logger.warning("Failed to run cost analysis for %s: %s", execution.path, e)
+        # Find DSM folder within the project (contains simulation results)
+        dsm_folder = None
+        for item in project_dir.iterdir():
+            if item.is_dir() and "_dsm" in item.name.lower():
+                dsm_folder = item
+                break
+
+        if not dsm_folder:
+            continue
+
+        # Check for simulation files and cost_analysis.json in DSM folder
+        cost_file = dsm_folder / "cost_analysis.json"
+        sim_files = list(dsm_folder.glob("simulation_results*.csv"))
+
+        if sim_files and not cost_file.exists():
+            logger.info("Running cost analysis for %s", dsm_folder.name)
+            try:
+                execute_cost_analysis(costing_config, dsm_folder)
+                analyzed += 1
+            except Exception as e:
+                logger.warning("Failed to run cost analysis for %s: %s", dsm_folder.name, e)
 
     return analyzed
 

@@ -201,13 +201,13 @@ class InputScanner:
 
             name_lower = item.name.lower()
 
-            # Identify methodology folders
-            if "_dsm_" in name_lower and dsm_folder is None:
+            # Identify methodology folders (check for _dsm or _dacu anywhere in name)
+            if "_dsm" in name_lower and dsm_folder is None:
                 dsm_folder = item
                 ts = parse_execution_timestamp(item.name)
                 if ts and (latest_timestamp is None or ts > latest_timestamp):
                     latest_timestamp = ts
-            elif "_dacu_" in name_lower and dacu_folder is None:
+            elif "_dacu" in name_lower and dacu_folder is None:
                 dacu_folder = item
                 ts = parse_execution_timestamp(item.name)
                 if ts and (latest_timestamp is None or ts > latest_timestamp):

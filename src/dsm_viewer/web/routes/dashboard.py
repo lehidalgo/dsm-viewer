@@ -17,6 +17,7 @@ from ..dependencies import get_costing_config, get_input_dir, get_templates
 from .dashboard_data import prepare_overview_data
 from .utils import (
     find_html_visualizations,
+    find_simulation_files,
     find_tasks_csv,
     load_discount_viability,
     load_json_file,
@@ -457,13 +458,22 @@ async def dashboard_risk(
 async def dashboard_team(
     request: Request,
     execution: str,
+    slot: str | None = None,
     templates: Jinja2Templates = Depends(get_templates),
+    input_dir: Path = Depends(get_input_dir),
 ) -> HTMLResponse:
     """Render the Team tab - workload distribution and capacity analysis."""
+    execution_path = Path(execution)
+
+    # Load simulation data for Resource Planning section
+    simulation_data = find_simulation_files(execution_path, input_dir, slot)
+
     return templates.TemplateResponse(
         "partials/team.html",
         {
             "request": request,
             "execution": execution,
+            "has_simulation": bool(simulation_data.get("plots")),
+            "simulation_plots": simulation_data.get("plots", []),
         },
     )

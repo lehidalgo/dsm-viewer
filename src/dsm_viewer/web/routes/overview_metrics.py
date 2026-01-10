@@ -4,10 +4,35 @@ Extracts value-driven metrics for the overview dashboard.
 Focuses on stakeholder priorities: time-to-demo, decisions, risks, dependencies.
 
 Phase 2: Added stakeholder-friendly fallbacks and business language translations.
+Phase 3: Fixed P50 fallback to use business days (Mon-Fri).
 """
 
 from datetime import datetime, timedelta
 from typing import Any
+
+
+def add_business_days(start_date: datetime, num_days: int) -> datetime:
+    """Add business days (Mon-Fri) to a date, skipping weekends.
+
+    Args:
+        start_date: The starting date
+        num_days: Number of business days to add
+
+    Returns:
+        The target date after adding business days
+    """
+    if num_days <= 0:
+        return start_date
+
+    current_date = start_date
+    days_added = 0
+    while days_added < num_days:
+        current_date += timedelta(days=1)
+        # weekday() returns 0=Monday, 4=Friday, 5=Saturday, 6=Sunday
+        if current_date.weekday() < 5:  # Monday to Friday
+            days_added += 1
+    return current_date
+
 
 # Business language translations for DSM metrics
 RISK_TRANSLATIONS = {
@@ -140,14 +165,15 @@ def get_first_milestone_with_fallback(
             duration = slot_data.get("duration", {})
             p50_days = duration.get("p50") if isinstance(duration, dict) else None
 
-            if p50_days and isinstance(p50_days, (int, float)):
-                estimated_date = datetime.now() + timedelta(days=int(p50_days))
+            if p50_days is not None:
+                # Use business days (Mon-Fri) for realistic delivery estimate
+                estimated_date = add_business_days(datetime.now(), int(p50_days))
                 return {
                     "date": estimated_date,
                     "feature_name": "First Deliverable",
                     "feature_id": None,
                     "days_remaining": int(p50_days),
-                    "mvp_criteria": "Estimated based on P50 delivery timeline",
+                    "mvp_criteria": "Estimated based on P50 delivery timeline (business days)",
                     "is_mvp": True,
                     "source": "estimated",
                     "is_estimate": True,
