@@ -134,7 +134,8 @@
         <script>
         (function() {
             const execution = '{{ execution }}';
-            const projectName = execution.split('/').pop() || execution;
+            // Handle trailing slashes in execution path
+            const projectName = execution.split('/').filter(p => p).pop() || execution;
             {% if selected_slot %}
             const slot = '{{ selected_slot }}';
             {% else %}

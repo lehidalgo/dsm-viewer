@@ -29,13 +29,13 @@ def calculate_phase_costs(
     if not total_cost_p85:
         return phases
 
-    # Calculate MVP vs non-MVP effort ratio from DSM data
+    # Calculate MVP vs non-MVP ratio from DSM data (by feature count)
     mvp_ratio = 0.6  # Default: 60% MVP
-    if dsm_data and dsm_data.features:
-        total_effort = sum(f.effort_days for f in dsm_data.features if f.effort_days)
-        mvp_effort = sum(f.effort_days for f in dsm_data.features if f.is_mvp and f.effort_days)
-        if total_effort > 0:
-            mvp_ratio = mvp_effort / total_effort
+    if dsm_data and hasattr(dsm_data, "features") and dsm_data.features:
+        total_features = len(dsm_data.features)
+        mvp_features = sum(1 for f in dsm_data.features if f.is_mvp)
+        if total_features > 0:
+            mvp_ratio = mvp_features / total_features
 
     # Standard phase distribution (can be adjusted)
     # Discovery: 10%, MVP: based on mvp_ratio, Hardening: 15%, Deploy: 10%
