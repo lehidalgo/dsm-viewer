@@ -98,12 +98,16 @@
     window.initCostsDeveloperView = function(execution, slot, discount) {
         console.log('Initializing costs developer view:', { execution, slot, discount });
 
-        document.getElementById('costs-dev-loading').classList.remove('hidden');
-        document.getElementById('costs-dev-content').classList.add('hidden');
+        const loadingEl = document.getElementById('costs-dev-loading');
+        const contentEl = document.getElementById('costs-dev-content');
 
-        // Load profitability charts
+        // Show content first (charts need visible containers to render)
+        loadingEl.classList.add('hidden');
+        contentEl.classList.remove('hidden');
+
+        // Load profitability charts (renders to visible containers)
         if (typeof loadProfitabilityCharts === 'function') {
-            loadProfitabilityCharts(execution);
+            loadProfitabilityCharts(execution, slot, discount);
         } else {
             console.error('loadProfitabilityCharts function not found');
         }
@@ -115,11 +119,10 @@
             console.error('loadCostCharts function not found');
         }
 
-        // Show content after short delay for chart loading
+        // Trigger chart resize after a brief delay to ensure proper dimensions
         setTimeout(() => {
-            document.getElementById('costs-dev-loading').classList.add('hidden');
-            document.getElementById('costs-dev-content').classList.remove('hidden');
-        }, 500);
+            window.dispatchEvent(new Event('resize'));
+        }, 100);
     };
 })();
 </script>
