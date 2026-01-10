@@ -266,6 +266,10 @@ class TestWebApp:
             dsm_dir = project_dir / "20260101_000000_dsm_test"
             dsm_dir.mkdir(parents=True)
 
+            # Create minimal required dsm_relations_clusters.json (DSM folder marker)
+            relations_json = dsm_dir / "dsm_relations_clusters.json"
+            relations_json.write_text('{"stories": []}')
+
             # Create minimal required E3_4_tasks.csv with headers only
             tasks_csv = dsm_dir / "E3_4_tasks.csv"
             tasks_csv.write_text(

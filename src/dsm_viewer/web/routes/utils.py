@@ -71,7 +71,7 @@ def find_tasks_csv(
 ) -> Path | None:
     """Find the tasks CSV file in the execution directory.
 
-    Uses config.dsm_files.tasks if config provided, otherwise defaults.
+    Uses config.dsm_files.tasks if config provided, otherwise searches for *_tasks.csv pattern.
     """
     if input_dir is None:
         return None
@@ -83,17 +83,29 @@ def find_tasks_csv(
     if not base_path.exists():
         return None
 
-    # Use configured filename or default
-    tasks_filename = config.dsm_files.tasks if config else "E3_4_tasks.csv"
+    # Use configured filename if provided
+    if config and config.dsm_files.tasks:
+        tasks_filename = config.dsm_files.tasks
+        # Search exact filename in base_path and methodology subfolders
+        if (base_path / tasks_filename).exists():
+            return base_path / tasks_filename
+        for subdir in base_path.iterdir():
+            if subdir.is_dir() and (subdir / tasks_filename).exists():
+                return subdir / tasks_filename
+        return None
 
-    # Search in base_path and methodology subfolders
-    if (base_path / tasks_filename).exists():
-        return base_path / tasks_filename
+    # No config - use pattern matching for E*_*_tasks.csv (e.g., E3_3_tasks.csv, E3_4_tasks.csv)
+    # Search in base_path first
+    matches = sorted(base_path.glob("E*_*_tasks.csv"))
+    if matches:
+        return matches[0]
 
-    # Also search in subdirectories (for methodology folders)
-    for subdir in base_path.iterdir():
-        if subdir.is_dir() and (subdir / tasks_filename).exists():
-            return subdir / tasks_filename
+    # Search in methodology subfolders (DACU folder typically has tasks)
+    for subdir in sorted(base_path.iterdir()):
+        if subdir.is_dir() and not subdir.name.startswith("."):
+            matches = sorted(subdir.glob("E*_*_tasks.csv"))
+            if matches:
+                return matches[0]
 
     return None
 
@@ -667,32 +679,10 @@ def load_tasks_list(
     input_dir: Path | None,
     config: DataSourceConfig | None = None,
 ) -> list[dict[str, Any]]:
-    """Load tasks as flat list from tasks CSV.
-
-    Uses config.dsm_files.tasks if provided.
-    Searches in base path and methodology subfolders.
-    """
-    if input_dir is None:
-        return []
-
-    base_path = input_dir.parent / execution_path
-    if not base_path.exists():
-        base_path = input_dir / execution_path
-
-    if not base_path.exists():
-        return []
-
-    filename = config.dsm_files.tasks if config else "E3_4_tasks.csv"
-
-    # Search in base path and methodology subfolders
-    for search_path, _ in _get_search_paths(base_path):
-        csv_path = search_path / filename
-        if csv_path.exists():
-            try:
-                with csv_path.open(encoding="utf-8") as f:
-                    reader = csv.DictReader(f)
-                    return list(reader)
-            except (OSError, csv.Error):
-                continue
-
+    """Load tasks as flat list from tasks CSV."""
+    csv_path = find_tasks_csv(execution_path, input_dir, config)
+    if csv_path and csv_path.exists():
+        with contextlib.suppress(OSError, csv.Error):
+            with csv_path.open(encoding="utf-8") as f:
+                return list(csv.DictReader(f))
     return []

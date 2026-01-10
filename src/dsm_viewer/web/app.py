@@ -489,23 +489,38 @@ def create_app(input_dir: Path | None = None) -> FastAPI:
         """JSON API endpoint for available slots in an execution."""
         execution_path = Path(path)
 
-        # Try different path resolutions
-        paths_to_try = [
-            input_dir.parent / execution_path / "cost_analysis.json",
-            input_dir / execution_path / "cost_analysis.json",
-        ]
+        # Resolve base path
+        base_path = input_dir.parent / execution_path
+        if not base_path.exists():
+            base_path = input_dir / execution_path
 
         slots: list[str] = []
-        for cost_file in paths_to_try:
-            if cost_file.exists():
-                try:
-                    data = json.loads(cost_file.read_text(encoding="utf-8"))
-                    if isinstance(data, dict):
-                        # Slot keys are the top-level keys (e.g., "1", "2", etc.)
-                        slots = sorted(data.keys(), key=lambda x: int(x) if x.isdigit() else x)
-                    break
-                except (json.JSONDecodeError, OSError):
-                    continue
+
+        # Try direct path first
+        direct_path = base_path / "cost_analysis.json"
+        if direct_path.exists():
+            try:
+                data = json.loads(direct_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    slots = sorted(data.keys(), key=lambda x: int(x) if x.isdigit() else x)
+            except (json.JSONDecodeError, OSError):
+                pass
+
+        # If not found, search in methodology subfolders
+        if not slots and base_path.exists():
+            for subdir in base_path.iterdir():
+                if subdir.is_dir() and not subdir.name.startswith("."):
+                    subpath = subdir / "cost_analysis.json"
+                    if subpath.exists():
+                        try:
+                            data = json.loads(subpath.read_text(encoding="utf-8"))
+                            if isinstance(data, dict):
+                                slots = sorted(
+                                    data.keys(), key=lambda x: int(x) if x.isdigit() else x
+                                )
+                                break
+                        except (json.JSONDecodeError, OSError):
+                            continue
 
         return {"slots": slots, "count": len(slots)}
 

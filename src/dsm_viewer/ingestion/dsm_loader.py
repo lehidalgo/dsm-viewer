@@ -241,8 +241,14 @@ class DSMPlanningLoader:
         return stories
 
     def _load_tasks(self) -> list[Task]:
-        """Load tasks from E3_4_tasks.csv."""
-        rows = _read_csv(self.base_path / "E3_4_tasks.csv")
+        """Load tasks from E*_*_tasks*.csv (pattern match for flexibility)."""
+        # Find tasks CSV using pattern matching (supports E3_3, E3_4, _input suffix, etc.)
+        task_files = sorted(self.base_path.glob("E*_*_tasks*.csv"))
+        if not task_files:
+            logger.warning(f"No tasks CSV found in {self.base_path}")
+            return []
+
+        rows = _read_csv(task_files[0])
         tasks = []
 
         for row in rows:

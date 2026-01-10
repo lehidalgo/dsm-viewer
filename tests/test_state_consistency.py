@@ -12,9 +12,10 @@ from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def mock_output_dir(tmp_path: Path) -> Path:
-    """Create a mock output directory with test data."""
-    project_dir = tmp_path / "output" / "test_project" / "2024-01-01_test"
+def mock_input_dir(tmp_path: Path) -> Path:
+    """Create a mock input directory with test data."""
+    # Structure: input/project_name/YYYYMMDD_HHMMSS_dsm_description/
+    project_dir = tmp_path / "test_project" / "20240101_000000_dsm_test"
     project_dir.mkdir(parents=True)
 
     cost_data = {
@@ -47,15 +48,15 @@ def mock_output_dir(tmp_path: Path) -> Path:
     dsm_data = {"stories": [{"id": "task-1"}, {"id": "task-2"}, {"id": "task-3"}]}
     (project_dir / "dsm_relations_clusters.json").write_text(json.dumps(dsm_data))
 
-    return tmp_path / "output"
+    return tmp_path
 
 
 @pytest.fixture
-def app_with_mock_data(mock_output_dir: Path) -> TestClient:
-    """Create test client with mocked output directory."""
+def app_with_mock_data(mock_input_dir: Path) -> TestClient:
+    """Create test client with mocked input directory."""
     from dsm_viewer.web.app import create_app
 
-    app = create_app(output_dir=mock_output_dir)
+    app = create_app(input_dir=mock_input_dir)
     return TestClient(app)
 
 
@@ -64,65 +65,49 @@ class TestDashboardRoutes:
 
     def test_overview_route_returns_html(self, app_with_mock_data: TestClient) -> None:
         """Test that overview route returns valid HTML partial."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//overview")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
 
     def test_overview_with_slot_parameter(self, app_with_mock_data: TestClient) -> None:
         """Test that slot parameter filters the overview data."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?slot=1"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//overview?slot=1")
         assert response.status_code == 200
 
     def test_overview_with_discount_parameter(self, app_with_mock_data: TestClient) -> None:
         """Test that discount parameter is reflected in overview."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?discount=10"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//overview?discount=10")
         assert response.status_code == 200
 
     @pytest.mark.skip(reason="Cost template requires additional mock data")
     def test_cost_route_returns_html(self, app_with_mock_data: TestClient) -> None:
         """Test that cost analysis route returns valid HTML partial."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/cost?slot=1"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//cost?slot=1")
         # Route may return 200 or 500 depending on template requirements
         # Core test is that the route is reachable
         assert response.status_code in (200, 500)
 
     def test_pricing_route_returns_html(self, app_with_mock_data: TestClient) -> None:
         """Test that pricing route returns valid HTML partial."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/pricing"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//pricing")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
 
     def test_sidebar_route_returns_html(self, app_with_mock_data: TestClient) -> None:
         """Test that sidebar route returns valid HTML partial."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/sidebar"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//sidebar")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
 
     def test_compare_route_returns_html(self, app_with_mock_data: TestClient) -> None:
         """Test that compare route returns valid HTML partial."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/compare"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//compare")
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
 
     def test_discounts_route_returns_json(self, app_with_mock_data: TestClient) -> None:
         """Test that discounts API returns JSON with discount tiers."""
-        response = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/discounts"
-        )
+        response = app_with_mock_data.get("/htmx/dashboard/test_project//discounts")
         assert response.status_code == 200
         data = response.json()
         assert "discounts" in data
@@ -135,7 +120,7 @@ class TestWhatIfAPI:
     def test_whatif_calculate_returns_json(self, app_with_mock_data: TestClient) -> None:
         """Test that what-if calculate endpoint returns proper JSON structure."""
         payload = {
-            "execution_path": "output/test_project/2024-01-01_test",
+            "execution_path": "test_project/",
             "devs": 2,
             "hours_per_week_per_dev": 25,
             "focus_factor": 0.7,
@@ -153,7 +138,7 @@ class TestWhatIfAPI:
     def test_whatif_with_edge_case_devs(self, app_with_mock_data: TestClient) -> None:
         """Test what-if with edge case devs value."""
         payload = {
-            "execution_path": "output/test_project/2024-01-01_test",
+            "execution_path": "test_project/",
             "devs": 1,
             "hours_per_week_per_dev": 25,
             "focus_factor": 0.7,
@@ -168,7 +153,7 @@ class TestWhatIfAPI:
     def test_whatif_with_high_focus_factor(self, app_with_mock_data: TestClient) -> None:
         """Test what-if with high focus factor."""
         payload = {
-            "execution_path": "output/test_project/2024-01-01_test",
+            "execution_path": "test_project/",
             "devs": 2,
             "hours_per_week_per_dev": 25,
             "focus_factor": 0.95,
@@ -185,7 +170,7 @@ class TestSlotAPI:
 
     def test_slots_api_returns_json(self, app_with_mock_data: TestClient) -> None:
         """Test that slots API returns JSON with slot list."""
-        response = app_with_mock_data.get("/api/slots/output/test_project/2024-01-01_test")
+        response = app_with_mock_data.get("/api/slots/test_project/")
         assert response.status_code == 200
         data = response.json()
         assert "slots" in data
@@ -199,24 +184,16 @@ class TestNavigationConsistency:
 
     def test_same_data_on_repeated_overview_calls(self, app_with_mock_data: TestClient) -> None:
         """Test that repeated calls to overview return consistent data."""
-        response1 = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?slot=1"
-        )
-        response2 = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?slot=1"
-        )
+        response1 = app_with_mock_data.get("/htmx/dashboard/test_project//overview?slot=1")
+        response2 = app_with_mock_data.get("/htmx/dashboard/test_project//overview?slot=1")
         assert response1.status_code == 200
         assert response2.status_code == 200
         assert response1.text == response2.text
 
     def test_slot_change_updates_data(self, app_with_mock_data: TestClient) -> None:
         """Test that changing slot updates the returned data."""
-        response1 = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?slot=1"
-        )
-        response2 = app_with_mock_data.get(
-            "/htmx/dashboard/output/test_project/2024-01-01_test/overview?slot=2"
-        )
+        response1 = app_with_mock_data.get("/htmx/dashboard/test_project//overview?slot=1")
+        response2 = app_with_mock_data.get("/htmx/dashboard/test_project//overview?slot=2")
         assert response1.status_code == 200
         assert response2.status_code == 200
         # Content should differ based on slot

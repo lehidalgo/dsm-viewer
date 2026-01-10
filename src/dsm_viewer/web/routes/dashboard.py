@@ -87,11 +87,18 @@ async def dashboard_timeline(
 
     if base_path.exists():
         # Define the DSM views we're looking for (in display order)
-        dsm_files = [
-            ("dsm_matrix.html", "Base DSM Matrix"),
-            ("dsm_matrix_clusters.html", "Clustered DSM"),
-            ("dsm_torn_matrix_clusters_scc_tearing.html", "Torn Matrix (SCC Tearing)"),
-            ("dsm_torn_matrix_clusters_tarjans_dfs.html", "Torn Matrix (Tarjan's DFS)"),
+        # Each entry: (list of alternative filenames, display label)
+        dsm_file_alternatives = [
+            (["dsm_matrix.html", "dsm_matrix_original.html"], "Base DSM Matrix"),
+            (["dsm_matrix_clusters.html", "dsm_matrix_clusters_markov.html"], "Clustered DSM"),
+            (
+                [
+                    "dsm_torn_matrix_clusters_scc_tearing.html",
+                    "dsm_torn_matrix_clusters_networkx_scc.html",
+                ],
+                "Torn Matrix (SCC)",
+            ),
+            (["dsm_torn_matrix_clusters_tarjans_dfs.html"], "Torn Matrix (Tarjan's DFS)"),
         ]
 
         # Build list of search paths (base_path + methodology subfolders)
@@ -101,27 +108,29 @@ async def dashboard_timeline(
                 search_paths.append((subdir, subdir.name))
 
         # Search for DSM files in all paths
-        found_files: set[str] = set()
+        found_labels: set[str] = set()
         for search_path, subdir_name in search_paths:
-            for filename, label in dsm_files:
-                if filename in found_files:
-                    continue  # Already found
-                filepath = search_path / filename
-                if filepath.exists():
-                    found_files.add(filename)
-                    # Build URL with subdir if needed
-                    url_path = (
-                        f"{execution}/{subdir_name}/{filename}"
-                        if subdir_name
-                        else f"{execution}/{filename}"
-                    )
-                    dsm_views.append(
-                        {
-                            "key": filename.replace(".html", ""),
-                            "label": label,
-                            "url": f"/view/{url_path}",
-                        }
-                    )
+            for alternatives, label in dsm_file_alternatives:
+                if label in found_labels:
+                    continue  # Already found this view type
+                for filename in alternatives:
+                    filepath = search_path / filename
+                    if filepath.exists():
+                        found_labels.add(label)
+                        # Build URL with subdir if needed
+                        url_path = (
+                            f"{execution}/{subdir_name}/{filename}"
+                            if subdir_name
+                            else f"{execution}/{filename}"
+                        )
+                        dsm_views.append(
+                            {
+                                "key": filename.replace(".html", ""),
+                                "label": label,
+                                "url": f"/view/{url_path}",
+                            }
+                        )
+                        break  # Found one alternative, move to next view type
 
         # Try to load relations JSON for statistics (search in subfolders too)
         relations_data = None
