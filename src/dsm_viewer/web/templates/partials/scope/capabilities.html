@@ -1,0 +1,104 @@
+<!-- Business Capabilities Ranked List -->
+<div class="bg-white border border-ink-200">
+    <div class="px-4 py-3 border-b border-ink-100">
+        <h3 class="text-sm font-medium text-ink-700">Business Capabilities</h3>
+        <p class="text-xs text-ink-500 mt-0.5">Ranked by business priority and effort investment</p>
+    </div>
+    <div class="divide-y divide-ink-100">
+        {% for feature in stakeholder_scope.capabilities[:10] %}
+            <button type="button"
+                    onclick="openFeatureModal(PROJECT_NAME, '{{ feature.id }}', '{{ feature.name|e }}')"
+                    class="w-full text-left p-4 hover:bg-ink-50 flex items-center gap-4 transition-colors cursor-pointer group">
+                <!-- Rank Number -->
+                <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 {% if loop.index <= 3 %}bg-accent-100 text-accent-700 {% else %}bg-ink-100 text-ink-500{% endif %}">
+                    <span class="text-sm font-medium">{{ loop.index }}</span>
+                </div>
+                <!-- Content -->
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <p class="text-sm font-medium text-ink-800 truncate group-hover:text-accent-700">{{ feature.name }}</p>
+                        {% if feature.is_mvp %}
+                            <span class="text-[10px] px-1.5 py-0.5 bg-positive-100 text-positive-700 font-medium uppercase">MVP</span>
+                        {% endif %}
+                    </div>
+                    {% if feature.value_description %}
+                        <p class="text-xs text-ink-500 mt-0.5 truncate">{{ feature.value_description }}</p>
+                    {% endif %}
+                </div>
+                <!-- Priority Badge -->
+                <div class="flex items-center gap-3 flex-shrink-0">
+                    <!-- MoSCoW breakdown mini -->
+                    {% if feature.moscow.must > 0 or feature.moscow.should > 0 or feature.moscow.could > 0 %}
+                        <div class="flex items-center gap-1 text-[10px]">
+                            {% if feature.moscow.must > 0 %}
+                                <span class="px-1 bg-negative-100 text-negative-600">M{{ feature.moscow.must }}</span>
+                            {% endif %}
+                            {% if feature.moscow.should > 0 %}
+                                <span class="px-1 bg-caution-100 text-caution-600">S{{ feature.moscow.should }}</span>
+                            {% endif %}
+                            {% if feature.moscow.could > 0 %}
+                                <span class="px-1 bg-ink-100 text-ink-500">C{{ feature.moscow.could }}</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    <span class="text-xs px-2 py-1 rounded {% if feature.business_priority == 'High' %}bg-negative-100 text-negative-700 {% elif feature.business_priority == 'Medium' %}bg-caution-100 text-caution-700 {% else %}bg-ink-100 text-ink-600{% endif %}">
+                        {{ feature.business_priority }}
+                    </span>
+                    <!-- Effort -->
+                    <span class="text-sm text-ink-600 font-medium w-16 text-right"
+                          title="Effort days (person-days)">{{ "%.0f"|format(feature.effort_days) }}d</span>
+                    <!-- Chevron -->
+                    <svg class="w-4 h-4 text-ink-300 group-hover:text-accent-500"
+                         fill="none"
+                         stroke="currentColor"
+                         viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </button>
+        {% endfor %}
+    </div>
+    {% if stakeholder_scope.capabilities|length > 10 %}
+        <div class="px-4 py-3 border-t border-ink-100 text-center">
+            <button type="button"
+                    onclick="document.getElementById('all-capabilities').classList.toggle('hidden')"
+                    class="text-xs text-accent-600 hover:text-accent-800 font-medium">
+                Show {{ stakeholder_scope.capabilities|length - 10 }} more capabilities
+            </button>
+        </div>
+        <div id="all-capabilities"
+             class="hidden divide-y divide-ink-100 border-t border-ink-100">
+            {% for feature in stakeholder_scope.capabilities[10:] %}
+                <button type="button"
+                        onclick="openFeatureModal(PROJECT_NAME, '{{ feature.id }}', '{{ feature.name|e }}')"
+                        class="w-full text-left p-4 hover:bg-ink-50 flex items-center gap-4 transition-colors cursor-pointer group">
+                    <div class="w-8 h-8 rounded-full bg-ink-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-sm font-medium text-ink-500">{{ loop.index + 10 }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <p class="text-sm font-medium text-ink-800 truncate group-hover:text-accent-700">{{ feature.name }}</p>
+                            {% if feature.is_mvp %}
+                                <span class="text-[10px] px-1.5 py-0.5 bg-positive-100 text-positive-700 font-medium uppercase">MVP</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 flex-shrink-0">
+                        <span class="text-xs px-2 py-1 rounded {% if feature.business_priority == 'High' %}bg-negative-100 text-negative-700 {% elif feature.business_priority == 'Medium' %}bg-caution-100 text-caution-700 {% else %}bg-ink-100 text-ink-600{% endif %}">
+                            {{ feature.business_priority }}
+                        </span>
+                        <span class="text-sm text-ink-600 font-medium w-16 text-right"
+                              title="Effort days (person-days)">{{ "%.0f"|format(feature.effort_days) }}d</span>
+                        <!-- Chevron -->
+                        <svg class="w-4 h-4 text-ink-300 group-hover:text-accent-500"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </button>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>

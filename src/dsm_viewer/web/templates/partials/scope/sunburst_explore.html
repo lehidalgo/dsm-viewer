@@ -1,0 +1,39 @@
+<!-- Technical Exploration - Sunburst (for developers) -->
+<div class="bg-white border border-ink-200">
+    <div class="px-4 py-3 border-b border-ink-100 flex items-center justify-between">
+        <div>
+            <h3 class="text-sm font-medium text-ink-700">Technical Deep Dive</h3>
+            <p class="text-xs text-ink-500 mt-0.5">Interactive hierarchy: Features > Stories > Tasks</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="resetSunburst()"
+                    class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">Reset View</button>
+            <button onclick="toggleMvpOnly()"
+                    id="mvp-toggle"
+                    class="text-xs px-3 py-1.5 border border-ink-200 text-ink-600 hover:bg-ink-50">
+                Show MVP Only
+            </button>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3">
+        <!-- Sunburst Chart -->
+        <div class="lg:col-span-2">
+            <div id="sunburst-chart" class="w-full" style="height: 450px;"></div>
+        </div>
+        <!-- Feature Quick List -->
+        <div class="border-l border-ink-100">
+            <div class="px-3 py-2 border-b border-ink-100 bg-ink-50">
+                <p class="text-xs text-ink-500 font-medium">Features by Effort</p>
+            </div>
+            <div id="feature-list"
+                 class="divide-y divide-ink-100 max-h-[410px] overflow-y-auto">
+                <div class="p-4 text-center text-ink-400">
+                    <svg class="w-6 h-6 animate-spin mx-auto" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

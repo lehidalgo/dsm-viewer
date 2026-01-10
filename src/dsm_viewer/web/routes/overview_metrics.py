@@ -156,11 +156,12 @@ def get_first_milestone_with_fallback(
 
     # Fallback: P50 duration + today
     if cost_data:
-        # Get slot-specific data or first available
+        # Get slot-specific data or minimum slot (lowest team size)
         if slot and slot in cost_data:
             slot_data = cost_data[slot]
         else:
-            slot_data = next(iter(cost_data.values()), {})
+            min_slot = min(cost_data.keys(), key=int) if cost_data else None
+            slot_data = cost_data.get(min_slot, {}) if min_slot else {}
 
         if isinstance(slot_data, dict):
             duration = slot_data.get("duration", {})
@@ -205,12 +206,12 @@ def get_delivery_estimates(cost_data: dict[str, Any] | None, slot: str | None) -
     if not cost_data:
         return result
 
-    # Get slot-specific data or first available
+    # Get slot-specific data or minimum slot (lowest team size)
     if slot and slot in cost_data:
         slot_data = cost_data[slot]
     else:
-        # Get first available slot
-        slot_data = next(iter(cost_data.values()), {})
+        min_slot = min(cost_data.keys(), key=int) if cost_data else None
+        slot_data = cost_data.get(min_slot, {}) if min_slot else {}
 
     if not isinstance(slot_data, dict):
         return result

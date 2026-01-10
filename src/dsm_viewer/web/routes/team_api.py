@@ -136,9 +136,11 @@ def _build_capacity_data(project: UnifiedProject) -> dict[str, Any]:
         result["estimated_effort_hours"] = round(total_effort * 8, 2)
         result["effort_std_dev_days"] = round(std_dev, 2)
 
-    # Get team configuration from DACU
+    # Get team configuration from DACU (use minimum slot / lowest team size)
     if project.dacu_data and project.dacu_data.cost_analysis:
-        first_slot = next(iter(project.dacu_data.cost_analysis.values()), None)
+        cost_analysis = project.dacu_data.cost_analysis
+        min_slot_key = min(cost_analysis.keys(), key=int) if cost_analysis else None
+        first_slot = cost_analysis.get(min_slot_key) if min_slot_key else None
         if first_slot:
             team_config = first_slot.team
             result["has_capacity_data"] = True

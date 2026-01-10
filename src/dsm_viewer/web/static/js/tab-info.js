@@ -523,6 +523,669 @@ const TabInfo = {
           <strong>End of narrative arc.</strong> Return to Overview for summary.
         </p>
       `
+    },
+
+    scope: {
+      title: 'Scope - Business Capabilities Guide',
+      html: `
+        <div class="space-y-5">
+          <!-- The Core Narrative -->
+          <div class="bg-accent-50 border border-accent-200 p-4">
+            <h3 class="text-sm font-semibold text-accent-800 mb-2">The Scope Narrative</h3>
+            <blockquote class="text-accent-700 italic">
+              "This is what you're getting, this is what comes later, and here's how each capability supports your business goals."
+            </blockquote>
+          </div>
+
+          <!-- Purpose -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Purpose of This Page</h3>
+            <p class="text-ink-600 text-sm">
+              The Scope tab provides <strong>business capability visibility</strong>, answering the fundamental
+              questions every stakeholder has: "What am I getting?" and "What comes next?" Every element is
+              designed to support investment decisions and set clear expectations.
+            </p>
+          </div>
+
+          <!-- Value Criteria -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">What Stakeholders Care About</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Question</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Element</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr><td class="px-3 py-2 text-ink-700">What's included in the first release?</td><td class="px-3 py-2 text-ink-600">In Scope (MVP) column</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What comes in future phases?</td><td class="px-3 py-2 text-ink-600">Future Releases column</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Which capabilities matter most?</td><td class="px-3 py-2 text-ink-600">Business Capabilities ranking</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How much effort for each feature?</td><td class="px-3 py-2 text-ink-600">Effort days & percentage per feature</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What exactly does this feature include?</td><td class="px-3 py-2 text-ink-600">Click any feature &rarr; Detail modal</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What's the MVP vs total split?</td><td class="px-3 py-2 text-ink-600">Summary cards at top</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Two Views -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Two Views: Business vs Technical</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-positive-50 border border-positive-200 p-3">
+                <p class="font-medium text-positive-800 mb-2">Stakeholder View (Default)</p>
+                <ul class="text-positive-700 space-y-1">
+                  <li>&bull; MVP vs Future summary cards</li>
+                  <li>&bull; In Scope / Out of Scope columns</li>
+                  <li>&bull; Business Capabilities ranking (Top 10+)</li>
+                  <li>&bull; Click any feature for full breakdown</li>
+                </ul>
+                <p class="text-positive-600 text-xs mt-2 italic">Best for: Executive presentations, sales meetings</p>
+              </div>
+              <div class="bg-ink-50 border border-ink-200 p-3">
+                <p class="font-medium text-ink-700 mb-2">Developer View (Toggle)</p>
+                <ul class="text-ink-600 space-y-1">
+                  <li>&bull; Sunburst hierarchy visualization</li>
+                  <li>&bull; Feature &rarr; Story &rarr; Task drill-down</li>
+                  <li>&bull; MVP vs Non-MVP effort bar</li>
+                  <li>&bull; Interactive chart exploration</li>
+                </ul>
+                <p class="text-ink-500 text-xs mt-2 italic">Best for: Technical discussions, sprint planning</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reading Order -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Recommended Reading Order</h3>
+            <ol class="text-sm text-ink-600 space-y-3">
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">1</span>
+                <div>
+                  <strong class="text-ink-700">Summary Cards (MVP vs Future)</strong><br/>
+                  <span class="text-ink-500">Start here. Shows the split between MVP capabilities and future phases. Establishes scope boundaries immediately.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">2</span>
+                <div>
+                  <strong class="text-ink-700">In Scope (MVP) Column</strong><br/>
+                  <span class="text-ink-500">The green column shows what's committed for the first release. Each feature shows priority, story count, and effort days.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">3</span>
+                <div>
+                  <strong class="text-ink-700">Future Releases Column</strong><br/>
+                  <span class="text-ink-500">Shows what's planned for subsequent releases. Helps stakeholders understand the full roadmap beyond MVP.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">4</span>
+                <div>
+                  <strong class="text-ink-700">Business Capabilities Ranking</strong><br/>
+                  <span class="text-ink-500">All capabilities ranked by business priority and effort. Shows MoSCoW breakdown (Must/Should/Could) for each.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">5</span>
+                <div>
+                  <strong class="text-ink-700">Feature Detail Modal (Click any feature)</strong><br/>
+                  <span class="text-ink-500">Click any feature row to see the full breakdown: stories, tasks, PERT estimates, KPIs, ROI, and acceptance criteria.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Feature Modal Details -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Feature Detail Modal</h3>
+            <p class="text-ink-600 text-sm mb-3">
+              Click any feature to open a detailed slide-out panel showing:
+            </p>
+            <div class="bg-ink-50 border border-ink-200 p-3 text-sm space-y-2">
+              <p><strong class="text-ink-700">Header:</strong> <span class="text-ink-600">Feature name, MVP badge, business priority, value description</span></p>
+              <p><strong class="text-ink-700">Summary Stats:</strong> <span class="text-ink-600">Story count, task count, total effort days, % of project</span></p>
+              <p><strong class="text-ink-700">Effort by Priority:</strong> <span class="text-ink-600">Must/Should/Could breakdown in days</span></p>
+              <p><strong class="text-ink-700">KPIs & ROI:</strong> <span class="text-ink-600">Success metrics and expected return (if defined)</span></p>
+              <p><strong class="text-ink-700">Stories & Tasks:</strong> <span class="text-ink-600">Expandable list with PERT estimates, team assignments, dependencies</span></p>
+            </div>
+          </div>
+
+          <!-- Key Metrics -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Understanding the Metrics</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">What It Means</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Business Priority</td>
+                    <td class="px-3 py-2 text-ink-600">High/Medium/Low - reflects business value and strategic importance</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">MoSCoW (M/S/C)</td>
+                    <td class="px-3 py-2 text-ink-600">Story-level: Must (critical), Should (important), Could (nice-to-have)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Effort Days</td>
+                    <td class="px-3 py-2 text-ink-600">PERT-estimated development effort (weighted average)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Effort %</td>
+                    <td class="px-3 py-2 text-ink-600">Feature's share of total project effort&mdash;shows relative investment</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">PERT (O/M/P)</td>
+                    <td class="px-3 py-2 text-ink-600">Optimistic/Most Likely/Pessimistic estimates in days</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">FF/FB Badges</td>
+                    <td class="px-3 py-2 text-ink-600">Feed-forwards (dependencies) and Feedbacks (iteration loops)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Visual Cues -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Visual Status Indicators</h3>
+            <div class="grid grid-cols-1 gap-2 text-sm">
+              <div class="flex items-center gap-2 p-2 bg-positive-50 border border-positive-200">
+                <span class="px-2 py-0.5 bg-positive-100 text-positive-700 text-xs font-medium">MVP</span>
+                <span class="text-positive-700">Included in initial release&mdash;committed deliverable</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-red-50 border border-red-200">
+                <span class="px-2 py-0.5 bg-negative-100 text-negative-700 text-xs">High</span>
+                <span class="text-red-700">High business priority&mdash;critical for success</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-amber-50 border border-amber-200">
+                <span class="px-2 py-0.5 bg-caution-100 text-caution-700 text-xs">Medium</span>
+                <span class="text-amber-700">Medium priority&mdash;important but not blocking</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-ink-50 border border-ink-200">
+                <span class="px-2 py-0.5 bg-ink-100 text-ink-600 text-xs">Low</span>
+                <span class="text-ink-600">Lower priority&mdash;nice to have</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Talk Track -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Stakeholder Talk Track</h3>
+            <blockquote class="border-l-4 border-accent-300 bg-accent-50 pl-4 py-3 text-ink-700 italic text-sm">
+              "Let me walk you through what's in scope. The MVP includes <strong>[X] capabilities</strong>
+              representing <strong>[Y]%</strong> of the total effort&mdash;shown in the green 'In Scope' column.
+              <br/><br/>
+              Each capability is ranked by business priority. The top-ranked items deliver the most value for
+              your investment. Click any feature to see the full breakdown: stories, tasks, estimates, and
+              acceptance criteria.
+              <br/><br/>
+              The remaining <strong>[Z] capabilities</strong> are planned for future releases. This gives you
+              a clear roadmap beyond the MVP."
+            </blockquote>
+          </div>
+
+          <!-- Interactive Elements -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Interactive Elements</h3>
+            <ul class="text-sm text-ink-600 space-y-2">
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-accent-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+                </svg>
+                <span><strong>Click any feature row</strong> to open detailed breakdown with stories, tasks, estimates, and KPIs</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Stakeholder/Developer toggle</strong> to switch between business and technical views</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>"Show more capabilities"</strong> to expand the full list beyond top 10</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Developer view: Sunburst chart</strong> shows Feature &rarr; Story &rarr; Task hierarchy</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Expand story rows</strong> (in modal) to see individual tasks with PERT estimates</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- The 6-Element Summary -->
+          <div class="bg-ink-50 border border-ink-200 p-4">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">The Scope Story in 6 Elements</h3>
+            <p class="text-xs text-ink-500 mb-3">If you only have 60 seconds, focus on these:</p>
+            <ol class="text-sm text-ink-600 space-y-1">
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">1</span>
+                <span>MVP feature count & effort percentage (establishes scope)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">2</span>
+                <span>In Scope column (what they're getting first)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">3</span>
+                <span>Future Releases column (what comes next)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">4</span>
+                <span>Business priority ranking (value prioritization)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">5</span>
+                <span>Click-through to feature details (credibility)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-accent-100 text-accent-700 flex items-center justify-center text-xs font-medium">6</span>
+                <span>MoSCoW breakdown per feature (priority transparency)</span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Navigation -->
+          <div class="pt-2 border-t border-ink-200">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Dashboard Navigation</h3>
+            <p class="text-sm text-ink-600">
+              <strong>This tab:</strong> What's being built&mdash;MVP vs future capabilities<br/>
+              <strong>Related:</strong> <em>Overview</em> &rarr; Executive summary with delivery timeline<br/>
+              <strong>Related:</strong> <em>Timeline</em> &rarr; When each capability gets delivered
+            </p>
+          </div>
+        </div>
+      `
+    },
+
+    risk: {
+      title: 'Risk - Reputational Risk Control Guide',
+      html: `
+        <div class="space-y-5">
+          <!-- The Core Narrative -->
+          <div class="bg-amber-50 border border-amber-200 p-4">
+            <h3 class="text-sm font-semibold text-amber-800 mb-2">The Risk Narrative</h3>
+            <blockquote class="text-amber-700 italic">
+              "Reputational risk under control: security, privacy, and answer quality&mdash;tracked with owners and due dates."
+            </blockquote>
+          </div>
+
+          <!-- Purpose -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Purpose of This Page</h3>
+            <p class="text-ink-600 text-sm">
+              The Risk tab provides <strong>comprehensive risk visibility</strong> for stakeholders who need
+              assurance that project, technical, and reputational risks are being actively managed. Every element
+              shows not just what could go wrong, but <em>what we're doing about it</em> with owners and deadlines.
+            </p>
+          </div>
+
+          <!-- Value Criteria -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">What Stakeholders Care About</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Question</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Element</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr><td class="px-3 py-2 text-ink-700">What's the overall risk posture?</td><td class="px-3 py-2 text-ink-600">Critical Risks Traffic Light (at-a-glance)</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What are the specific risks?</td><td class="px-3 py-2 text-ink-600">RAID Register (Risks, Assumptions, Issues, Dependencies)</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Is our data handling compliant?</td><td class="px-3 py-2 text-ink-600">Data Privacy Controls status</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Will the AI give bad answers?</td><td class="px-3 py-2 text-ink-600">Hallucination Guardrails & answer quality</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">When will risks be addressed?</td><td class="px-3 py-2 text-ink-600">Mitigation Roadmap with due dates</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How are we measuring risk?</td><td class="px-3 py-2 text-ink-600">Quantitative Scorecards</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Prioritized Elements -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Key Risk Elements (Prioritized)</h3>
+            <ol class="text-sm text-ink-600 space-y-3">
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs font-medium">1</span>
+                <div>
+                  <strong class="text-ink-700">Critical Risks Traffic Light</strong><br/>
+                  <span class="text-ink-500">At-a-glance status: Green (no critical), Amber (active mitigation), Red (needs attention). Stakeholders see overall posture in 1 second.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-medium">2</span>
+                <div>
+                  <strong class="text-ink-700">Mini RAID Register</strong><br/>
+                  <span class="text-ink-500">Compact table of Risks, Assumptions, Issues, Dependencies&mdash;each with severity, owner, and status. The backbone of risk management.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">3</span>
+                <div>
+                  <strong class="text-ink-700">Data Privacy Controls</strong><br/>
+                  <span class="text-ink-500">GDPR/compliance checklist showing data handling practices. Critical for enterprise clients and regulated industries.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-medium">4</span>
+                <div>
+                  <strong class="text-ink-700">Hallucination Guardrails</strong><br/>
+                  <span class="text-ink-500">AI answer quality controls: RAG configuration, citation requirements, confidence thresholds. Shows we take AI reliability seriously.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-positive-100 text-positive-700 flex items-center justify-center text-xs font-medium">5</span>
+                <div>
+                  <strong class="text-ink-700">Mitigation Roadmap</strong><br/>
+                  <span class="text-ink-500">Timeline showing when each risk mitigation is scheduled. Due dates + owners = accountability.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="flex-shrink-0 w-6 h-6 rounded-full bg-ink-100 text-ink-700 flex items-center justify-center text-xs font-medium">6</span>
+                <div>
+                  <strong class="text-ink-700">Quantitative Scorecards</strong><br/>
+                  <span class="text-ink-500">Numeric risk scores where applicable (security scan results, test coverage, etc.). Data-driven risk assessment.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Primary vs Drill-down -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Primary View vs Drill-Down</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-positive-50 border border-positive-200 p-3">
+                <p class="font-medium text-positive-800 mb-2">Primary (Always Visible)</p>
+                <ul class="text-positive-700 space-y-1">
+                  <li>&bull; Traffic light status</li>
+                  <li>&bull; Critical/High risks summary</li>
+                  <li>&bull; Active mitigations count</li>
+                  <li>&bull; Next mitigation deadline</li>
+                </ul>
+                <p class="text-positive-600 text-xs mt-2 italic">Show these in the first 10 seconds</p>
+              </div>
+              <div class="bg-ink-50 border border-ink-200 p-3">
+                <p class="font-medium text-ink-700 mb-2">Drill-Down (On Expand)</p>
+                <ul class="text-ink-600 space-y-1">
+                  <li>&bull; Full RAID register table</li>
+                  <li>&bull; Detailed privacy controls</li>
+                  <li>&bull; AI guardrail configuration</li>
+                  <li>&bull; Historical trend data</li>
+                </ul>
+                <p class="text-ink-500 text-xs mt-2 italic">Available when stakeholders want depth</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Risk Categories -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Risk Severity Indicators</h3>
+            <div class="grid grid-cols-1 gap-2 text-sm">
+              <div class="flex items-center gap-2 p-2 bg-red-50 border border-red-200">
+                <span class="w-4 h-4 rounded-full bg-red-500"></span>
+                <span class="px-2 py-0.5 bg-red-100 text-red-700 text-xs font-medium">Critical/High</span>
+                <span class="text-red-700">Requires immediate attention&mdash;blocks progress or creates liability</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-amber-50 border border-amber-200">
+                <span class="w-4 h-4 rounded-full bg-amber-500"></span>
+                <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium">Medium</span>
+                <span class="text-amber-700">Active monitoring&mdash;mitigation in progress with deadline</span>
+              </div>
+              <div class="flex items-center gap-2 p-2 bg-positive-50 border border-positive-200">
+                <span class="w-4 h-4 rounded-full bg-positive-500"></span>
+                <span class="px-2 py-0.5 bg-positive-100 text-positive-700 text-xs font-medium">Low/Mitigated</span>
+                <span class="text-positive-700">Under control&mdash;standard procedures in place</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Key Metrics -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Understanding the Metrics</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">What It Means</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Risk Count by Severity</td>
+                    <td class="px-3 py-2 text-ink-600">Total risks grouped by Critical/High/Medium/Low</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Mitigation Coverage</td>
+                    <td class="px-3 py-2 text-ink-600">% of identified risks with active mitigation plans</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Open Issues</td>
+                    <td class="px-3 py-2 text-ink-600">Items requiring stakeholder decisions or external input</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Dependencies</td>
+                    <td class="px-3 py-2 text-ink-600">External factors that could impact risk posture</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Next Mitigation Due</td>
+                    <td class="px-3 py-2 text-ink-600">Nearest deadline for a risk mitigation action</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Talk Track -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Stakeholder Talk Track</h3>
+            <blockquote class="border-l-4 border-amber-300 bg-amber-50 pl-4 py-3 text-ink-700 italic text-sm">
+              "Let me show you how we're managing risk. Our overall status is <strong>[GREEN/AMBER/RED]</strong>.
+              We've identified <strong>[X] risks</strong>, with <strong>[Y] high-severity</strong> items actively
+              being mitigated.
+              <br/><br/>
+              For data privacy, we have <strong>[controls summary]</strong> in place. For AI answer quality, we've
+              implemented <strong>[guardrails summary]</strong> to prevent hallucinations.
+              <br/><br/>
+              Each risk has an owner and a deadline. The next mitigation is due <strong>[DATE]</strong> for
+              <strong>[RISK NAME]</strong>. There are <strong>[Z] open items</strong> that need your input."
+            </blockquote>
+          </div>
+
+          <!-- Interactive Elements -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Interactive Elements</h3>
+            <ul class="text-sm text-ink-600 space-y-2">
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/>
+                </svg>
+                <span><strong>Click any risk row</strong> to see full details: description, impact, mitigation plan, owner, and timeline</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Expand RAID sections</strong> to view Assumptions, Issues, and Dependencies separately</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>Filter by severity</strong> to focus on Critical/High risks only</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-ink-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+                <span><strong>View mitigation timeline</strong> to see when each action is scheduled</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- The 6-Element Summary -->
+          <div class="bg-ink-50 border border-ink-200 p-4">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">The Risk Story in 6 Elements</h3>
+            <p class="text-xs text-ink-500 mb-3">If you only have 60 seconds, focus on these:</p>
+            <ol class="text-sm text-ink-600 space-y-1">
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-red-100 text-red-700 flex items-center justify-center text-xs font-medium">1</span>
+                <span>Traffic light status (overall posture in 1 second)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-medium">2</span>
+                <span>Critical/High risk count (magnitude of concern)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-medium">3</span>
+                <span>Data privacy status (compliance confidence)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-medium">4</span>
+                <span>AI guardrails status (answer quality assurance)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-positive-100 text-positive-700 flex items-center justify-center text-xs font-medium">5</span>
+                <span>Mitigation coverage % (active management proof)</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded bg-ink-100 text-ink-700 flex items-center justify-center text-xs font-medium">6</span>
+                <span>Next action due date (accountability demonstration)</span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Navigation -->
+          <div class="pt-2 border-t border-ink-200">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Dashboard Navigation</h3>
+            <p class="text-sm text-ink-600">
+              <strong>This tab:</strong> What could go wrong and how we're managing it<br/>
+              <strong>Previous:</strong> <em>Scope</em> &rarr; What we're building<br/>
+              <strong>Related:</strong> <em>Overview</em> &rarr; Shows #1 risk in the hero banner<br/>
+              <strong>Next:</strong> <em>Team</em> &rarr; Who is doing the work
+            </p>
+          </div>
+        </div>
+      `
+    },
+
+    team: {
+      title: 'Team - Resource & Capacity Guide',
+      html: `
+        <div class="space-y-5">
+          <!-- The Core Narrative -->
+          <div class="bg-accent-50 border border-accent-200 p-4">
+            <h3 class="text-sm font-semibold text-accent-800 mb-2">The Team Narrative</h3>
+            <blockquote class="text-accent-700 italic">
+              "Here's who is working on this, how much capacity we have, and how the work is distributed across the team."
+            </blockquote>
+          </div>
+
+          <!-- Purpose -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Purpose of This Page</h3>
+            <p class="text-ink-600 text-sm">
+              The Team tab provides <strong>resource and capacity visibility</strong>, showing stakeholders
+              the team composition, workload distribution, and capacity utilization for the project.
+            </p>
+          </div>
+
+          <!-- Questions Answered -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Questions This Answers</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Question</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Element</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr><td class="px-3 py-2 text-ink-700">Who is on the team?</td><td class="px-3 py-2 text-ink-600">Team composition summary</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How much capacity do we have?</td><td class="px-3 py-2 text-ink-600">Weekly capacity metrics</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">How is work distributed?</td><td class="px-3 py-2 text-ink-600">Workload charts by team/person</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">Are we over/under capacity?</td><td class="px-3 py-2 text-ink-600">Utilization indicators</td></tr>
+                  <tr><td class="px-3 py-2 text-ink-700">What's the task breakdown?</td><td class="px-3 py-2 text-ink-600">Task distribution by status/priority</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Key Metrics -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Understanding the Metrics</h3>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-sm">
+                <thead class="bg-ink-50">
+                  <tr>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">Metric</th>
+                    <th class="px-3 py-2 text-left text-xs font-medium text-ink-500 uppercase">What It Means</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-ink-100">
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Team Size</td>
+                    <td class="px-3 py-2 text-ink-600">Number of developers allocated to the project</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Hours/Week/Dev</td>
+                    <td class="px-3 py-2 text-ink-600">Weekly hours each developer can commit</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Focus Factor</td>
+                    <td class="px-3 py-2 text-ink-600">Percentage of time on productive work (vs meetings, etc.)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2 text-ink-700 font-medium">Effective Capacity</td>
+                    <td class="px-3 py-2 text-ink-600">Team Size × Hours × Focus Factor = actual productive hours</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Talk Track -->
+          <div>
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Stakeholder Talk Track</h3>
+            <blockquote class="border-l-4 border-accent-300 bg-accent-50 pl-4 py-3 text-ink-700 italic text-sm">
+              "The team consists of <strong>[X] developers</strong> with <strong>[Y] effective hours</strong>
+              per week. The workload distribution shows <strong>[ASSESSMENT]</strong>. Based on current
+              capacity, we're tracking to deliver within the timeline estimates."
+            </blockquote>
+          </div>
+
+          <!-- Navigation -->
+          <div class="pt-2 border-t border-ink-200">
+            <h3 class="text-sm font-medium text-ink-800 mb-2">Dashboard Navigation</h3>
+            <p class="text-sm text-ink-600">
+              <strong>This tab:</strong> Who is doing the work and capacity analysis<br/>
+              <strong>Previous:</strong> <em>Risk</em> &rarr; What could go wrong<br/>
+              <strong>Next:</strong> <em>Timeline</em> &rarr; When things get delivered
+            </p>
+          </div>
+        </div>
+      `
     }
   },
 
@@ -616,7 +1279,9 @@ const TabInfo = {
         <span class="text-xs">Info</span>
       `;
       infoBtn.onclick = () => {
-        const activeTab = document.querySelector('.dashboard-tab.border-ink-800');
+        // Support both tab systems: .tab-btn (index.html) and .dashboard-tab (dashboard_nav.html)
+        const activeTab = document.querySelector('.tab-btn.border-ink-800') ||
+                          document.querySelector('.dashboard-tab.border-ink-800');
         const tabId = activeTab?.dataset.tab || 'overview';
         TabInfo.open(tabId);
       };

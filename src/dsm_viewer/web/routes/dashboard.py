@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from ..dependencies import get_costing_config, get_input_dir, get_stakeholder_mode, get_templates
-from .dashboard_data import prepare_overview_data
+from .dashboard_data import prepare_overview_data, prepare_scope_data
 from .overview_metrics import get_all_decisions, get_client_dependencies
 from .utils import (
     find_html_visualizations,
@@ -364,7 +364,7 @@ async def dashboard_sidebar(
 
     # Get slot list
     slots = list(cost_data.keys()) if cost_data else []
-    current_slot = slot or (slots[0] if slots else "1")
+    current_slot = slot or (min(slots, key=int) if slots else "1")
 
     # Use app config as the source of truth (not pre-generated data)
     config = {
@@ -441,14 +441,19 @@ async def dashboard_compare(
 async def dashboard_scope(
     request: Request,
     execution: str,
+    input_dir: Path = Depends(get_input_dir),
     templates: Jinja2Templates = Depends(get_templates),
 ) -> HTMLResponse:
     """Render the Scope tab - feature hierarchy and effort distribution."""
+    execution_path = Path(execution)
+    scope_data = prepare_scope_data(execution_path, input_dir)
+
     return templates.TemplateResponse(
         "partials/scope.html",
         {
             "request": request,
             "execution": execution,
+            **scope_data,
         },
     )
 

@@ -76,7 +76,7 @@ function renderAllProfitabilityCharts(data) {
 
     // Render break-even for first slot or selected slot
     const slots = Object.keys(data.break_even_curves);
-    const targetSlot = profitSelectedSlot || (slots.length > 0 ? slots[0] : null);
+    const targetSlot = profitSelectedSlot || (slots.length > 0 ? String(Math.min(...slots.map(Number))) : null);
     if (targetSlot) {
         renderBreakEvenChart(data.break_even_curves, targetSlot);
     }
@@ -116,7 +116,7 @@ function renderProfitabilityKPIs(data) {
     // Get break-even rate from curves
     if (data.break_even_curves) {
         const slots = Object.keys(data.break_even_curves);
-        const targetSlot = profitSelectedSlot || (slots.length > 0 ? slots[0] : null);
+        const targetSlot = profitSelectedSlot || (slots.length > 0 ? String(Math.min(...slots.map(Number))) : null);
         if (targetSlot && data.break_even_curves[targetSlot]) {
             breakEvenRate = data.break_even_curves[targetSlot].break_even_rate || 0;
         }

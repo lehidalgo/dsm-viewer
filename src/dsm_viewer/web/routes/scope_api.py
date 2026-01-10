@@ -183,3 +183,225 @@ def _get_team_color(team: str | None) -> str:
     if not team:
         return "#94a3b8"  # Default gray
     return team_colors.get(team.lower(), "#64748b")
+
+
+@router.get("/{project_name}/stakeholder")
+async def get_stakeholder_scope(
+    project_name: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
+    """Get stakeholder-focused scope data for executive view.
+
+    Returns MVP vs Future breakdown, business capabilities, and effort ranking.
+    """
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
+
+    # Calculate effort per feature
+    task_effort_by_story: dict[str, float] = {}
+    for task in dsm.tasks:
+        story_id = task.story_id
+        task_effort_by_story[story_id] = task_effort_by_story.get(story_id, 0) + task.pert_expected
+
+    story_effort_by_feature: dict[str, float] = {}
+    story_count_by_feature: dict[str, int] = {}
+    stories_by_feature: dict[str, list[dict[str, Any]]] = {}
+
+    for story in dsm.stories:
+        feature_id = story.feature_id
+        effort = task_effort_by_story.get(story.id, 0)
+        story_effort_by_feature[feature_id] = story_effort_by_feature.get(feature_id, 0) + effort
+        story_count_by_feature[feature_id] = story_count_by_feature.get(feature_id, 0) + 1
+
+        # Track stories by feature for MoSCoW breakdown
+        if feature_id not in stories_by_feature:
+            stories_by_feature[feature_id] = []
+        stories_by_feature[feature_id].append(
+            {
+                "id": story.id,
+                "title": story.title,
+                "priority": story.priority,  # MoSCoW: Must/Should/Could/Won't
+                "effort_days": effort,
+            }
+        )
+
+    total_effort = dsm.total_pert_expected
+
+    # Build feature data with capabilities
+    mvp_features: list[dict[str, Any]] = []
+    future_features: list[dict[str, Any]] = []
+
+    for feature in dsm.features:
+        effort = story_effort_by_feature.get(feature.id, 0)
+        feature_stories = stories_by_feature.get(feature.id, [])
+
+        # Count MoSCoW priorities
+        must_count = sum(1 for s in feature_stories if s["priority"] == "Must")
+        should_count = sum(1 for s in feature_stories if s["priority"] == "Should")
+        could_count = sum(1 for s in feature_stories if s["priority"] == "Could")
+
+        feature_data = {
+            "id": feature.id,
+            "name": feature.name,
+            "value_description": feature.value_description or "",
+            "business_priority": feature.business_priority.value
+            if feature.business_priority
+            else "Medium",
+            "is_mvp": feature.is_mvp,
+            "effort_days": effort,
+            "effort_pct": (effort / total_effort * 100) if total_effort > 0 else 0,
+            "story_count": story_count_by_feature.get(feature.id, 0),
+            "moscow": {
+                "must": must_count,
+                "should": should_count,
+                "could": could_count,
+            },
+        }
+
+        if feature.is_mvp:
+            mvp_features.append(feature_data)
+        else:
+            future_features.append(feature_data)
+
+    # Sort by effort descending
+    mvp_features.sort(key=lambda f: f["effort_days"], reverse=True)
+    future_features.sort(key=lambda f: f["effort_days"], reverse=True)
+
+    # Calculate totals
+    mvp_effort = sum(f["effort_days"] for f in mvp_features)
+    future_effort = sum(f["effort_days"] for f in future_features)
+
+    # Business capabilities (all features sorted by priority then effort)
+    all_features = mvp_features + future_features
+    priority_order = {"High": 0, "Medium": 1, "Low": 2}
+    capabilities = sorted(
+        all_features,
+        key=lambda f: (priority_order.get(f["business_priority"], 1), -f["effort_days"]),
+    )
+
+    return {
+        "summary": {
+            "total_features": len(dsm.features),
+            "mvp_features": len(mvp_features),
+            "future_features": len(future_features),
+            "total_effort_days": total_effort,
+            "mvp_effort_days": mvp_effort,
+            "future_effort_days": future_effort,
+            "mvp_effort_pct": (mvp_effort / total_effort * 100) if total_effort > 0 else 0,
+        },
+        "mvp_features": mvp_features,
+        "future_features": future_features,
+        "capabilities": capabilities,
+    }
+
+
+@router.get("/{project_name}/feature/{feature_id}")
+async def get_feature_detail(
+    project_name: str,
+    feature_id: str,
+    loader: ProjectLoader = Depends(get_loader),
+) -> dict[str, Any]:
+    """Get detailed feature report with all stories and tasks.
+
+    Returns complete feature breakdown for modal drill-down.
+    """
+    project = get_project(project_name)
+    dsm = require_dsm_data(project)
+
+    # Find the feature
+    feature = next((f for f in dsm.features if f.id == feature_id), None)
+    if not feature:
+        return {"error": f"Feature not found: {feature_id}"}
+
+    # Get all stories for this feature
+    feature_stories = [s for s in dsm.stories if s.feature_id == feature_id]
+
+    # Get all tasks grouped by story
+    tasks_by_story: dict[str, list[dict[str, Any]]] = {}
+    for task in dsm.tasks:
+        if task.story_id not in tasks_by_story:
+            tasks_by_story[task.story_id] = []
+        tasks_by_story[task.story_id].append(
+            {
+                "id": task.id,
+                "name": task.name,
+                "team": task.team or "",
+                "status": task.status.value if task.status else "PENDING",
+                "optimistic": task.optimistic,
+                "most_likely": task.most_likely,
+                "pessimistic": task.pessimistic,
+                "pert_expected": task.pert_expected,
+                "pert_variance": task.pert_variance,
+                "priority": task.priority.value if task.priority else "Medium",
+                "feedbacks": task.feedbacks or [],
+                "feed_forwards": task.feed_forwards or [],
+                "rework_probability": task.rework_probability,
+                "research_reference": task.research_reference or "",
+                "persona_id": task.persona_id or "",
+            }
+        )
+
+    # Build story details with tasks
+    stories_detail: list[dict[str, Any]] = []
+    total_effort = 0.0
+
+    for story in feature_stories:
+        story_tasks = tasks_by_story.get(story.id, [])
+        story_effort = sum(t["pert_expected"] for t in story_tasks)
+        total_effort += story_effort
+
+        stories_detail.append(
+            {
+                "id": story.id,
+                "title": story.title,
+                "priority": story.priority,  # MoSCoW
+                "acceptance_criteria": story.acceptance_criteria or "",
+                "user_story": story.user_story or "",
+                "story_points": story.story_points,
+                "status": story.status or "",
+                "invest_score": story.invest_score,
+                "persona_id": story.persona_id or "",
+                "dependencies": story.dependencies or [],
+                "effort_days": story_effort,
+                "task_count": len(story_tasks),
+                "tasks": story_tasks,
+            }
+        )
+
+    # Sort stories by priority (Must first) then by effort
+    priority_order = {"Must": 0, "Should": 1, "Could": 2, "Won't": 3}
+    stories_detail.sort(key=lambda s: (priority_order.get(s["priority"], 2), -s["effort_days"]))
+
+    # Calculate totals
+    total_project_effort = dsm.total_pert_expected
+    must_effort = sum(s["effort_days"] for s in stories_detail if s["priority"] == "Must")
+    should_effort = sum(s["effort_days"] for s in stories_detail if s["priority"] == "Should")
+    could_effort = sum(s["effort_days"] for s in stories_detail if s["priority"] == "Could")
+
+    return {
+        "feature": {
+            "id": feature.id,
+            "name": feature.name,
+            "project": feature.project or "",
+            "value_description": feature.value_description or "",
+            "kpis": feature.kpis or "",
+            "expected_roi": feature.expected_roi or "",
+            "business_priority": feature.business_priority.value
+            if feature.business_priority
+            else "Medium",
+            "is_mvp": feature.is_mvp,
+            "target_personas": feature.target_personas or [],
+        },
+        "summary": {
+            "story_count": len(stories_detail),
+            "task_count": sum(s["task_count"] for s in stories_detail),
+            "total_effort_days": total_effort,
+            "effort_pct": (total_effort / total_project_effort * 100)
+            if total_project_effort > 0
+            else 0,
+            "must_effort": must_effort,
+            "should_effort": should_effort,
+            "could_effort": could_effort,
+        },
+        "stories": stories_detail,
+    }

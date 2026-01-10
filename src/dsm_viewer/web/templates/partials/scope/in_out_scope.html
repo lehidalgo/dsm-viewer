@@ -1,0 +1,104 @@
+<!-- In Scope / Out of Scope Columns -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- In Scope (MVP) -->
+    <div class="bg-white border border-positive-200">
+        <div class="px-4 py-3 border-b border-positive-100 bg-positive-50">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-positive-600"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <h3 class="text-sm font-medium text-positive-800">In Scope (MVP)</h3>
+            </div>
+            <p class="text-xs text-positive-600 mt-1">Committed deliverables for initial release</p>
+        </div>
+        <div class="divide-y divide-ink-100 max-h-[400px] overflow-y-auto">
+            {% for feature in stakeholder_scope.mvp_features %}
+                <button type="button"
+                        onclick="openFeatureModal(PROJECT_NAME, '{{ feature.id }}', '{{ feature.name|e }}')"
+                        class="w-full text-left p-4 hover:bg-ink-50 transition-colors cursor-pointer group">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-ink-800 group-hover:text-accent-700">{{ feature.name }}</p>
+                            {% if feature.value_description %}
+                                <p class="text-xs text-ink-500 mt-1 line-clamp-2">{{ feature.value_description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-2 ml-2">
+                            <span class="text-xs px-2 py-1 rounded-full {% if feature.business_priority == 'High' %}bg-negative-100 text-negative-700 {% elif feature.business_priority == 'Medium' %}bg-caution-100 text-caution-700 {% else %}bg-ink-100 text-ink-600{% endif %}">
+                                {{ feature.business_priority }}
+                            </span>
+                            <svg class="w-4 h-4 text-ink-300 group-hover:text-accent-500"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mt-2 text-xs text-ink-400">
+                        <span>{{ feature.story_count }} stories</span>
+                        <span>{{ "%.0f"|format(feature.effort_days) }}d effort</span>
+                        <span class="text-positive-600 font-medium">{{ "%.1f"|format(feature.effort_pct) }}%</span>
+                    </div>
+                </button>
+            {% else %}
+                <div class="p-8 text-center text-ink-400">
+                    <p>No MVP features defined</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- Out of Scope (Future) -->
+    <div class="bg-white border border-ink-200">
+        <div class="px-4 py-3 border-b border-ink-100 bg-ink-50">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-ink-400"
+                     fill="none"
+                     stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h3 class="text-sm font-medium text-ink-700">Future Releases</h3>
+            </div>
+            <p class="text-xs text-ink-500 mt-1">Planned for subsequent releases</p>
+        </div>
+        <div class="divide-y divide-ink-100 max-h-[400px] overflow-y-auto">
+            {% for feature in stakeholder_scope.future_features %}
+                <button type="button"
+                        onclick="openFeatureModal(PROJECT_NAME, '{{ feature.id }}', '{{ feature.name|e }}')"
+                        class="w-full text-left p-4 hover:bg-ink-50 transition-colors cursor-pointer group">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-ink-700 group-hover:text-accent-700">{{ feature.name }}</p>
+                            {% if feature.value_description %}
+                                <p class="text-xs text-ink-500 mt-1 line-clamp-2">{{ feature.value_description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-2 ml-2">
+                            <span class="text-xs px-2 py-1 rounded-full {% if feature.business_priority == 'High' %}bg-negative-100 text-negative-700 {% elif feature.business_priority == 'Medium' %}bg-caution-100 text-caution-700 {% else %}bg-ink-100 text-ink-600{% endif %}">
+                                {{ feature.business_priority }}
+                            </span>
+                            <svg class="w-4 h-4 text-ink-300 group-hover:text-accent-500"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 mt-2 text-xs text-ink-400">
+                        <span>{{ feature.story_count }} stories</span>
+                        <span>{{ "%.0f"|format(feature.effort_days) }}d effort</span>
+                    </div>
+                </button>
+            {% else %}
+                <div class="p-8 text-center text-ink-400">
+                    <p>All capabilities included in MVP</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

@@ -192,6 +192,52 @@ function openDependenciesModal() {
     ModalSystem.openFromUrl('Dependencies', url);
 }
 
+/**
+ * Open feature detail modal
+ * @param {string} projectName - Project name for API call
+ * @param {string} featureId - Feature ID to fetch
+ * @param {string} featureName - Feature name for modal title
+ */
+async function openFeatureModal(projectName, featureId, featureName) {
+    if (!ModalSystem.container) ModalSystem.init();
+
+    // Show loading state
+    ModalSystem.open(featureName || 'Feature Details', `
+        <div class="flex items-center justify-center py-12">
+            <svg class="animate-spin h-8 w-8 text-ink-400" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+        </div>
+    `);
+
+    try {
+        const response = await fetch(`/api/scope/${projectName}/feature/${featureId}`);
+        const data = await response.json();
+
+        if (window.renderFeatureModal) {
+            ModalSystem.content.innerHTML = window.renderFeatureModal(data);
+        } else {
+            // Fallback if render function not loaded
+            ModalSystem.content.innerHTML = `
+                <pre class="text-xs overflow-auto">${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+
+        // Update title with actual feature name
+        if (data.feature?.name) {
+            ModalSystem.titleEl.textContent = data.feature.name;
+        }
+    } catch (error) {
+        ModalSystem.content.innerHTML = `
+            <div class="text-center py-12 text-ink-500">
+                <p>Failed to load feature details</p>
+                <p class="text-sm mt-2">${error.message}</p>
+            </div>
+        `;
+    }
+}
+
 // Initialize on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
     ModalSystem.init();

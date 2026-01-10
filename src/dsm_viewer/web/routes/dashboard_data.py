@@ -198,11 +198,13 @@ def _build_summary_metrics(
     }
 
     if cost_data:
-        # Get slot-specific or first slot config data
+        # Get slot-specific or minimum slot config data
         if slot and slot in cost_data:
             slot_data: dict[str, Any] = cost_data[slot]
         else:
-            slot_data = next(iter(cost_data.values()), {})
+            # Default to minimum slot (lowest team size)
+            min_slot = min(cost_data.keys(), key=int) if cost_data else None
+            slot_data = cost_data.get(min_slot, {}) if min_slot else {}
 
         if isinstance(slot_data, dict):
             summary["cost_p85"] = slot_data.get("cost", {}).get("p85")
@@ -470,3 +472,148 @@ def get_available_projects(input_dir: Path) -> list[dict[str, Any]]:
     except Exception:
         logger.exception("Error listing projects")
         return []
+
+
+# =============================================================================
+# Scope Data Helpers
+# =============================================================================
+
+
+def prepare_scope_data(
+    execution_path: Path,
+    input_dir: Path,
+) -> dict[str, Any]:
+    """Prepare stakeholder scope data for the scope dashboard.
+
+    Args:
+        execution_path: Path to execution directory.
+        input_dir: Base input directory.
+
+    Returns:
+        Dictionary with stakeholder scope template data.
+    """
+    project_name = execution_path.name if execution_path.name else None
+
+    if not project_name:
+        return {"stakeholder_scope": None}
+
+    try:
+        from dsm_viewer.ingestion import ProjectLoader
+    except ImportError:
+        logger.warning("Ingestion module not available")
+        return {"stakeholder_scope": None}
+
+    try:
+        loader = ProjectLoader(input_dir)
+        project = loader.load_project(project_name)
+
+        if project is None or project.dsm_data is None:
+            return {"stakeholder_scope": None}
+
+        dsm = project.dsm_data
+
+        # Calculate effort per feature (same logic as scope_api.py)
+        task_effort_by_story: dict[str, float] = {}
+        for task in dsm.tasks:
+            story_id = task.story_id
+            task_effort_by_story[story_id] = (
+                task_effort_by_story.get(story_id, 0) + task.pert_expected
+            )
+
+        story_effort_by_feature: dict[str, float] = {}
+        story_count_by_feature: dict[str, int] = {}
+        stories_by_feature: dict[str, list[dict[str, Any]]] = {}
+
+        for story in dsm.stories:
+            feature_id = story.feature_id
+            effort = task_effort_by_story.get(story.id, 0)
+            story_effort_by_feature[feature_id] = (
+                story_effort_by_feature.get(feature_id, 0) + effort
+            )
+            story_count_by_feature[feature_id] = story_count_by_feature.get(feature_id, 0) + 1
+
+            if feature_id not in stories_by_feature:
+                stories_by_feature[feature_id] = []
+            stories_by_feature[feature_id].append(
+                {
+                    "id": story.id,
+                    "title": story.title,
+                    "priority": story.priority,
+                    "effort_days": effort,
+                }
+            )
+
+        total_effort = dsm.total_pert_expected
+
+        # Build feature data with capabilities
+        mvp_features: list[dict[str, Any]] = []
+        future_features: list[dict[str, Any]] = []
+
+        for feature in dsm.features:
+            effort = story_effort_by_feature.get(feature.id, 0)
+            feature_stories = stories_by_feature.get(feature.id, [])
+
+            # Count MoSCoW priorities
+            must_count = sum(1 for s in feature_stories if s["priority"] == "Must")
+            should_count = sum(1 for s in feature_stories if s["priority"] == "Should")
+            could_count = sum(1 for s in feature_stories if s["priority"] == "Could")
+
+            feature_data = {
+                "id": feature.id,
+                "name": feature.name,
+                "value_description": feature.value_description or "",
+                "business_priority": feature.business_priority.value
+                if feature.business_priority
+                else "Medium",
+                "is_mvp": feature.is_mvp,
+                "effort_days": effort,
+                "effort_pct": (effort / total_effort * 100) if total_effort > 0 else 0,
+                "story_count": story_count_by_feature.get(feature.id, 0),
+                "moscow": {
+                    "must": must_count,
+                    "should": should_count,
+                    "could": could_count,
+                },
+            }
+
+            if feature.is_mvp:
+                mvp_features.append(feature_data)
+            else:
+                future_features.append(feature_data)
+
+        # Sort by effort descending
+        mvp_features.sort(key=lambda f: f["effort_days"], reverse=True)
+        future_features.sort(key=lambda f: f["effort_days"], reverse=True)
+
+        # Calculate totals
+        mvp_effort = sum(f["effort_days"] for f in mvp_features)
+        future_effort = sum(f["effort_days"] for f in future_features)
+
+        # Business capabilities (all features sorted by priority then effort)
+        all_features = mvp_features + future_features
+        priority_order = {"High": 0, "Medium": 1, "Low": 2}
+        capabilities = sorted(
+            all_features,
+            key=lambda f: (priority_order.get(f["business_priority"], 1), -f["effort_days"]),
+        )
+
+        stakeholder_scope = {
+            "summary": {
+                "total_features": len(dsm.features),
+                "mvp_features": len(mvp_features),
+                "future_features": len(future_features),
+                "total_effort_days": total_effort,
+                "mvp_effort_days": mvp_effort,
+                "future_effort_days": future_effort,
+                "mvp_effort_pct": (mvp_effort / total_effort * 100) if total_effort > 0 else 0,
+            },
+            "mvp_features": mvp_features,
+            "future_features": future_features,
+            "capabilities": capabilities,
+        }
+
+        return {"stakeholder_scope": stakeholder_scope}
+
+    except Exception as e:
+        logger.exception("Error preparing scope data")
+        return {"stakeholder_scope": None, "scope_error": str(e)}

@@ -127,10 +127,10 @@ async def calculate_whatif(
             detail="No cost analysis found for this execution",
         )
 
-    # Get the slot config to use
+    # Get the slot config to use (default to minimum slot / lowest team size)
     slot_config = request.slot_config
     if not slot_config or slot_config not in original_cost:
-        slot_config = next(iter(original_cost.keys()))
+        slot_config = min(original_cost.keys(), key=int)
 
     original_slot = original_cost[slot_config]
 
