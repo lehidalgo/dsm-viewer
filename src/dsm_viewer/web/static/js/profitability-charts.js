@@ -128,45 +128,65 @@ function renderProfitabilityKPIs(data) {
     const probColor = profitProb >= 85 ? 'text-green-600' : profitProb >= 50 ? 'text-amber-600' : 'text-red-600';
 
     container.innerHTML = `
-        <div class="bg-white border border-ink-200 p-4">
+        <div class="bg-white border border-ink-200 p-4 relative group/safedisc">
             <div class="flex items-center gap-2 mb-2">
                 <div class="w-2 h-2 rounded-full bg-green-500"></div>
                 <span class="text-xs text-ink-500 uppercase tracking-wider">Max Safe Discount</span>
+                <svg class="w-3 h-3 text-ink-300 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
             </div>
             <p class="text-2xl font-light text-green-600">${maxSafeDiscount}%</p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Highest discount with 85%+ profit probability across all configurations.
-            </p>
+            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">85%+ profit probability</p>
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/safedisc:visible group-hover/safedisc:opacity-100 transition-all duration-200 z-50">
+                Highest discount that maintains 85%+ profit probability across all team configurations.
+                <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+            </div>
         </div>
-        <div class="bg-white border border-ink-200 p-4">
+        <div class="bg-white border border-ink-200 p-4 relative group/profprob">
             <div class="flex items-center gap-2 mb-2">
                 <div class="w-2 h-2 rounded-full ${profitProb >= 85 ? 'bg-green-500' : profitProb >= 50 ? 'bg-amber-500' : 'bg-red-500'}"></div>
                 <span class="text-xs text-ink-500 uppercase tracking-wider">Profit Probability</span>
+                <svg class="w-3 h-3 text-ink-300 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
             </div>
             <p class="text-2xl font-light ${probColor}">${profitProb}%</p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Chance of profit at current selection. Above 85% is safe for planning.
-            </p>
+            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">At current selection</p>
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/profprob:visible group-hover/profprob:opacity-100 transition-all duration-200 z-50">
+                Monte Carlo probability of profit at current team size and discount. Above 85% is safe for planning.
+                <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+            </div>
         </div>
-        <div class="bg-white border border-ink-200 p-4">
+        <div class="bg-white border border-ink-200 p-4 relative group/breakeven">
             <div class="flex items-center gap-2 mb-2">
                 <div class="w-2 h-2 rounded-full bg-ink-400"></div>
                 <span class="text-xs text-ink-500 uppercase tracking-wider">Break-Even Rate</span>
+                <svg class="w-3 h-3 text-ink-300 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
             </div>
             <p class="text-2xl font-light text-ink-700">$${breakEvenRate.toFixed(0)}/hr</p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Minimum hourly rate to cover costs. Below this guarantees a loss.
-            </p>
+            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">Minimum viable rate</p>
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/breakeven:visible group-hover/breakeven:opacity-100 transition-all duration-200 z-50">
+                Minimum hourly rate to cover all project costs. Charging below this rate guarantees a loss.
+                <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+            </div>
         </div>
-        <div class="bg-white border border-ink-200 p-4">
+        <div class="bg-white border border-ink-200 p-4 relative group/margin">
             <div class="flex items-center gap-2 mb-2">
                 <div class="w-2 h-2 rounded-full ${marginP85 >= 0 ? 'bg-green-500' : 'bg-red-500'}"></div>
                 <span class="text-xs text-ink-500 uppercase tracking-wider">Margin P85</span>
+                <svg class="w-3 h-3 text-ink-300 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
             </div>
             <p class="text-2xl font-light ${marginColor}">${marginSign}$${Math.abs(marginP85).toLocaleString()}</p>
-            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">
-                Expected profit at 85% confidence. Negative means loss risk.
-            </p>
+            <p class="text-xs text-ink-400 mt-2 border-t border-ink-100 pt-2">${marginP85 >= 0 ? 'Expected profit' : 'Expected loss'}</p>
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-52 p-2 bg-ink-800 text-white text-xs rounded shadow-lg invisible opacity-0 group-hover/margin:visible group-hover/margin:opacity-100 transition-all duration-200 z-50">
+                Expected profit/loss at 85% confidence level. Negative values indicate loss risk at current pricing.
+                <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-ink-800"></div>
+            </div>
         </div>
     `;
 }

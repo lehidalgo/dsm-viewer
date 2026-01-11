@@ -164,6 +164,13 @@
             document.getElementById('risk-dev-loading').classList.add('hidden');
             document.getElementById('risk-dev-content').classList.remove('hidden');
 
+            // Trigger resize after container is visible to fix chart dimensions
+            setTimeout(() => {
+                if (networkChart) {
+                    networkChart.resize();
+                }
+            }, 50);
+
         } catch (error) {
             console.error('Risk developer view init error:', error);
             document.getElementById('risk-dev-loading').classList.add('hidden');
@@ -254,6 +261,10 @@
 
         networkChart = echarts.init(container);
 
+        // Get container dimensions for centering
+        const width = container.clientWidth || 800;
+        const height = container.clientHeight || 500;
+
         const option = {
             tooltip: {
                 trigger: 'item',
@@ -283,6 +294,14 @@
                 categories: data.categories,
                 roam: true,
                 draggable: true,
+                // Center the graph
+                center: ['50%', '45%'],
+                // Symbol size based on connections
+                symbolSize: function(value, params) {
+                    const node = params.data;
+                    const connections = (node.out_count || 0) + (node.in_count || 0);
+                    return Math.max(8, Math.min(25, 8 + connections * 2));
+                },
                 label: {
                     show: false,
                     position: 'right',
@@ -298,16 +317,25 @@
                     }
                 },
                 force: {
-                    repulsion: 100,
-                    edgeLength: [50, 150],
-                    gravity: 0.1
+                    // Initialize nodes at center
+                    initLayout: 'circular',
+                    // Stronger repulsion for better spacing
+                    repulsion: 200,
+                    edgeLength: [80, 200],
+                    // Higher gravity to pull nodes toward center
+                    gravity: 0.3,
+                    // Friction for smoother animation
+                    friction: 0.6,
+                    // Layout iterations
+                    layoutAnimation: true
                 },
                 circular: {
                     rotateLabel: true
                 },
                 lineStyle: {
                     curveness: 0.3,
-                    opacity: 0.6
+                    opacity: 0.6,
+                    width: 1.5
                 }
             }]
         };

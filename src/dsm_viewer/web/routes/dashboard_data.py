@@ -58,11 +58,15 @@ def prepare_overview_data(
     # Load cost analysis data
     cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
+    # Default to minimum slot (lowest team size) if not specified
+    slots = list(cost_data.keys()) if cost_data else []
+    selected_slot = slot or (min(slots, key=int) if slots else None)
+
     # Load pricing data for selected slot or first available
-    pricing_data = _load_pricing_data(execution_path, input_dir, slot)
+    pricing_data = _load_pricing_data(execution_path, input_dir, selected_slot)
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, selected_slot)
     selected_discount = int(discount) if discount else 0
     selected_discount_data = next(
         (d for d in discount_data if int(d.get("discount_pct", -1)) == selected_discount),

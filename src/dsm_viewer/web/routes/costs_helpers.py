@@ -21,10 +21,11 @@ def calculate_phase_costs(
     if not cost_data:
         return phases
 
-    # Get first slot's cost data for calculations
-    first_slot: dict[str, Any] = next(iter(cost_data.values()), {})
-    total_cost_p85 = first_slot.get("cost", {}).get("p85", 0)
-    total_cost_p50 = first_slot.get("cost", {}).get("p50", 0)
+    # Get minimum slot's cost data (lowest team size)
+    min_slot_key = min(cost_data.keys(), key=int)
+    slot_data: dict[str, Any] = cost_data.get(min_slot_key, {})
+    total_cost_p85 = slot_data.get("cost", {}).get("p85", 0)
+    total_cost_p50 = slot_data.get("cost", {}).get("p50", 0)
 
     if not total_cost_p85:
         return phases
@@ -100,13 +101,15 @@ def calculate_fixed_vs_variable(cost_data: dict[str, Any] | None) -> dict[str, A
     if not cost_data:
         return {"fixed": 0, "variable": 0, "total": 0, "breakdown": []}
 
-    first_slot: dict[str, Any] = next(iter(cost_data.values()), {})
-    total_cost = first_slot.get("cost", {}).get("p85", 0)
+    # Get minimum slot's cost data (lowest team size)
+    min_slot_key = min(cost_data.keys(), key=int)
+    slot_data: dict[str, Any] = cost_data.get(min_slot_key, {})
+    total_cost = slot_data.get("cost", {}).get("p85", 0)
 
     # Get cost configuration
-    costs_config = first_slot.get("costs", {})
-    team_config = first_slot.get("team", {})
-    duration = first_slot.get("duration", {}).get("p85", 0)
+    costs_config = slot_data.get("costs", {})
+    team_config = slot_data.get("team", {})
+    duration = slot_data.get("duration", {}).get("p85", 0)
 
     labor_rate = costs_config.get("labor_rate_per_hour", 50)
     hours_per_week = team_config.get("hours_per_week_per_dev", 40)
@@ -166,8 +169,10 @@ def build_cost_drivers_waterfall(cost_data: dict[str, Any] | None) -> list[dict[
     if not cost_data:
         return []
 
-    first_slot: dict[str, Any] = next(iter(cost_data.values()), {})
-    total_cost = first_slot.get("cost", {}).get("p85", 0)
+    # Get minimum slot's cost data (lowest team size)
+    min_slot_key = min(cost_data.keys(), key=int)
+    slot_data: dict[str, Any] = cost_data.get(min_slot_key, {})
+    total_cost = slot_data.get("cost", {}).get("p85", 0)
 
     if not total_cost:
         return []
@@ -229,8 +234,10 @@ def build_optimization_options(
     if not cost_data:
         return options
 
-    first_slot: dict[str, Any] = next(iter(cost_data.values()), {})
-    total_cost = first_slot.get("cost", {}).get("p85", 0)
+    # Get minimum slot's cost data (lowest team size)
+    min_slot_key = min(cost_data.keys(), key=int)
+    slot_data: dict[str, Any] = cost_data.get(min_slot_key, {})
+    total_cost = slot_data.get("cost", {}).get("p85", 0)
 
     if not total_cost:
         return options
@@ -285,9 +292,11 @@ def build_roi_comparison(cost_data: dict[str, Any] | None, dsm_data: Any | None)
             "assumptions": [],
         }
 
-    first_slot: dict[str, Any] = next(iter(cost_data.values()), {})
-    total_cost = first_slot.get("cost", {}).get("p85", 0)
-    costs_config = first_slot.get("costs", {})
+    # Get minimum slot's cost data (lowest team size)
+    min_slot_key = min(cost_data.keys(), key=int)
+    slot_data: dict[str, Any] = cost_data.get(min_slot_key, {})
+    total_cost = slot_data.get("cost", {}).get("p85", 0)
+    costs_config = slot_data.get("costs", {})
     fixed_monthly = costs_config.get("fixed_monthly", 0)
 
     # Estimate manual process cost (assumptions)
@@ -327,8 +336,23 @@ def build_roi_comparison(cost_data: dict[str, Any] | None, dsm_data: Any | None)
     }
 
 
-def get_cost_summary(cost_data: dict[str, Any] | None, slot: str | None) -> dict[str, Any]:
-    """Get summary cost metrics for display."""
+def get_cost_summary(
+    cost_data: dict[str, Any] | None,
+    slot: str | None,
+    discount: int = 0,
+    discount_data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Get summary cost metrics for display.
+
+    Args:
+        cost_data: Cost analysis data by slot.
+        slot: Selected slot configuration.
+        discount: Discount percentage (0-100).
+        discount_data: Row from discount_viability.csv for selected slot+discount.
+
+    Returns:
+        Summary metrics including client price if discount data available.
+    """
     if not cost_data:
         return {
             "total_p50": 0,
@@ -338,11 +362,24 @@ def get_cost_summary(cost_data: dict[str, Any] | None, slot: str | None) -> dict
             "break_even_rate": 0,
         }
 
-    # Use specified slot or first available
+    # Use specified slot or minimum slot (highest team size = fastest delivery)
     if slot and slot in cost_data:
         slot_data = cost_data[slot]
     else:
-        slot_data = next(iter(cost_data.values()), {})
+        min_slot = min(cost_data.keys(), key=int) if cost_data else None
+        slot_data = cost_data.get(min_slot, {}) if min_slot else {}
+
+    # Extract client price from discount data if available
+    client_price_p85 = None
+    effective_rate = None
+    margin_pct = None
+    is_safe_discount = None
+
+    if discount_data:
+        client_price_p85 = discount_data.get("revenue_p85")
+        effective_rate = discount_data.get("effective_rate")
+        margin_pct = discount_data.get("margin_pct_p50")
+        is_safe_discount = discount_data.get("is_safe")
 
     return {
         "total_p50": slot_data.get("cost", {}).get("p50", 0),
@@ -353,4 +390,10 @@ def get_cost_summary(cost_data: dict[str, Any] | None, slot: str | None) -> dict
         "team_size": slot_data.get("team", {}).get("devs", 1),
         "break_even_rate": slot_data.get("break_even_rate", {}).get("p50", 0),
         "max_safe_discount": slot_data.get("max_safe_discount", 0),
+        # Client-facing price data from discount viability
+        "client_price_p85": client_price_p85,
+        "effective_rate": effective_rate,
+        "margin_pct": margin_pct,
+        "is_safe_discount": is_safe_discount,
+        "selected_discount": discount,
     }

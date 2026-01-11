@@ -19,7 +19,7 @@ from .costs_helpers import (
     calculate_phase_costs,
     get_cost_summary,
 )
-from .utils import load_json_file
+from .utils import load_discount_viability, load_json_file
 
 router = APIRouter(prefix="/api/costs", tags=["costs"])
 
@@ -28,6 +28,7 @@ router = APIRouter(prefix="/api/costs", tags=["costs"])
 async def get_cost_stakeholder_summary(
     project_name: str,
     slot: str | None = None,
+    discount: int = 0,
     input_dir: Path = Depends(get_input_dir),
 ) -> dict[str, Any]:
     """Get stakeholder-focused cost summary.
@@ -54,8 +55,15 @@ async def get_cost_stakeholder_summary(
     else:
         filtered_cost_data = cost_data
 
+    # Load discount viability data to get client prices
+    discount_data = load_discount_viability(execution_path, input_dir, slot)
+    selected_discount_data = next(
+        (d for d in discount_data if int(d.get("discount_pct", -1)) == discount),
+        None,
+    )
+
     # Build stakeholder summary components
-    summary = get_cost_summary(filtered_cost_data, slot)
+    summary = get_cost_summary(filtered_cost_data, slot, discount, selected_discount_data)
     phase_costs = calculate_phase_costs(filtered_cost_data, dsm_data)
     fixed_variable = calculate_fixed_vs_variable(filtered_cost_data)
     waterfall = build_cost_drivers_waterfall(filtered_cost_data)
@@ -90,7 +98,7 @@ async def get_phase_breakdown(
         cost_data = {slot: cost_data[slot]}
 
     phases = calculate_phase_costs(cost_data, dsm_data)
-    summary = get_cost_summary(cost_data, slot)
+    summary = get_cost_summary(cost_data, slot, 0, None)
 
     return {
         "phases": phases,
@@ -116,7 +124,7 @@ async def get_optimization_options(
         cost_data = {slot: cost_data[slot]}
 
     options = build_optimization_options(cost_data, dsm_data)
-    summary = get_cost_summary(cost_data, slot)
+    summary = get_cost_summary(cost_data, slot, 0, None)
 
     return {
         "options": options,

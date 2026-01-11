@@ -468,9 +468,15 @@
         hideSidebar();
     }
 
+    // Track tab load request version to prevent race conditions
+    let tabLoadVersion = 0;
+
     function loadDashboardTab(tab) {
         const execution = appState.state.execution;
         if (!execution) return;
+
+        // Increment version to invalidate any pending requests
+        const currentVersion = ++tabLoadVersion;
 
         appState.setActiveTab(tab);
         updateUrl();
@@ -491,8 +497,25 @@
         if (discount && discount !== '0') params.set('discount', discount);
         if (params.toString()) url += '?' + params.toString();
 
+        // Store current version in URL for tracking
+        const tabContent = document.getElementById('tab-content');
+        tabContent.dataset.loadVersion = currentVersion;
+
         htmx.ajax('GET', url, { target: '#tab-content', swap: 'innerHTML' });
     }
+
+    // Cancel stale HTMX swaps when a newer request is pending
+    document.body.addEventListener('htmx:beforeSwap', function(evt) {
+        const target = evt.detail.target;
+        if (target && target.id === 'tab-content') {
+            const targetVersion = parseInt(target.dataset.loadVersion || '0', 10);
+            if (targetVersion < tabLoadVersion) {
+                // This is a stale response - cancel the swap
+                evt.detail.shouldSwap = false;
+                return;
+            }
+        }
+    });
 
     function openInNewTab() {
         const execution = appState.state.execution;

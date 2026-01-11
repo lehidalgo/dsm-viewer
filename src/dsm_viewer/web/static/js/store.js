@@ -683,6 +683,11 @@ function hydrateContent(data, params, pricing, discount) {
         'pricing-effective-rate': `${formatNumber(effectiveRate, 2)} EUR/h`,
         'pricing-revenue': `${formatNumber(revenue)} EUR`,
         'pricing-margin': `${formatNumber(margin)} EUR`,
+
+        // Costs tab (stakeholder view)
+        'costs-effective-rate': `${formatNumber(effectiveRate, 1)} EUR/h`,
+        'costs-labor': `${formatNumber(laborCost)} EUR`,
+        'costs-fixed': `${formatNumber(fixedCost)} EUR`,
     };
 
     // Add pricing values if available

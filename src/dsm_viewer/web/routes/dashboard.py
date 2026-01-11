@@ -224,13 +224,21 @@ async def dashboard_costs(
     execution_path = Path(execution)
     cost_data = load_json_file(execution_path, "cost_analysis.json", input_dir)
 
+    # Default to minimum slot (lowest team size) if not specified
+    slots = list(cost_data.keys()) if cost_data else []
+    selected_slot = slot or (min(slots, key=int) if slots else None)
+
     # Filter cost data by slot if specified
     filtered_cost_data = None
     if cost_data:
-        filtered_cost_data = {slot: cost_data[slot]} if slot and slot in cost_data else cost_data
+        filtered_cost_data = (
+            {selected_slot: cost_data[selected_slot]}
+            if selected_slot and selected_slot in cost_data
+            else cost_data
+        )
 
     # Load discount viability data
-    discount_data = load_discount_viability(execution_path, input_dir, slot)
+    discount_data = load_discount_viability(execution_path, input_dir, selected_slot)
 
     # Get selected discount data (default to 0% if not specified)
     selected_discount = int(discount) if discount else 0
@@ -240,7 +248,7 @@ async def dashboard_costs(
     )
 
     # Find pre-generated HTML visualizations (filtered by slot)
-    html_viz = find_html_visualizations(execution_path, input_dir, slot)
+    html_viz = find_html_visualizations(execution_path, input_dir, selected_slot)
 
     return templates.TemplateResponse(
         "partials/costs.html",
@@ -255,7 +263,7 @@ async def dashboard_costs(
             "cost_distributions": html_viz.get("cost_distribution", []),
             "break_evens": html_viz.get("break_even", []),
             "other_charts": html_viz.get("other", []),
-            "selected_slot": slot,
+            "selected_slot": selected_slot,
             "stakeholder_mode": stakeholder_mode,
         },
     )
