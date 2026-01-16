@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Analysis - 4 slots</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2 { color: #333; }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .card .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        .card .subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        .card.optimal .value { color: #2e7d32; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #333;
+            color: white;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        tr:hover { background: #f9f9f9; }
+        tr.optimal {
+            background: #e8f5e9;
+            font-weight: bold;
+        }
+        tr.optimal:hover { background: #c8e6c9; }
+        .price { text-align: left; font-weight: 500; }
+        .assessment { text-align: left; }
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pricing Analysis - 4 slots</h1>
+
+    <h2>Cost Basis</h2>
+    <div class="summary-cards">
+        <div class="card">
+            <h3>Cost P50</h3>
+            <div class="value">€24,393</div>
+            <div class="subtitle">Median cost estimate</div>
+        </div>
+        <div class="card">
+            <h3>Cost P85</h3>
+            <div class="value">€27,574</div>
+            <div class="subtitle">Likely maximum</div>
+        </div>
+        <div class="card">
+            <h3>Cost P95</h3>
+            <div class="value">€29,198</div>
+            <div class="subtitle">Worst case</div>
+        </div>
+        <div class="card">
+            <h3>Hours P85</h3>
+            <div class="value">1883</div>
+            <div class="subtitle">Total hours</div>
+        </div>
+    </div>
+
+    <h2>Recommended Prices</h2>
+    <div class="summary-cards">
+        <div class="card">
+            <h3>Minimum Viable</h3>
+            <div class="value">€27,574</div>
+            <div class="subtitle">Break-even at P85</div>
+        </div>
+        <div class="card">
+            <h3>Safe Price</h3>
+            <div class="value">€29,300</div>
+            <div class="subtitle">Max 5% loss risk</div>
+        </div>
+        <div class="card">
+            <h3>Target Price</h3>
+            <div class="value">€39,391</div>
+            <div class="subtitle">30% margin target</div>
+        </div>
+        <div class="card optimal">
+            <h3>Optimal Price</h3>
+            <div class="value">€39,391</div>
+            <div class="subtitle">Best risk/reward</div>
+        </div>
+    </div>
+
+    <h2>Price Comparison</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="text-align: left">Price</th>
+                <th>Profit P50</th>
+                <th>Profit P85</th>
+                <th>Margin Exp.</th>
+                <th>Margin P15</th>
+                <th>Loss Risk</th>
+                <th style="text-align: left">Assessment</th>
+            </tr>
+        </thead>
+        <tbody>
+            
+        <tr class="">
+            <td class="price">€27,500</td>
+            <td class="profit">€3,107</td>
+            <td class="profit">€6,064</td>
+            <td class="margin">11.1%</td>
+            <td class="margin">-0.3%</td>
+            <td class="risk">15.7%</td>
+            <td class="assessment">⚠️ high_risk</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€29,000</td>
+            <td class="profit">€4,607</td>
+            <td class="profit">€7,564</td>
+            <td class="margin">15.7%</td>
+            <td class="margin">4.9%</td>
+            <td class="risk">6.3%</td>
+            <td class="assessment">✓ acceptable</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€29,500</td>
+            <td class="profit">€5,107</td>
+            <td class="profit">€8,064</td>
+            <td class="margin">17.1%</td>
+            <td class="margin">6.5%</td>
+            <td class="risk">3.6%</td>
+            <td class="assessment">★ recommended</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€32,000</td>
+            <td class="profit">€7,607</td>
+            <td class="profit">€10,564</td>
+            <td class="margin">23.6%</td>
+            <td class="margin">13.8%</td>
+            <td class="risk">0.2%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€36,000</td>
+            <td class="profit">€11,607</td>
+            <td class="profit">€14,564</td>
+            <td class="margin">32.1%</td>
+            <td class="margin">23.4%</td>
+            <td class="risk">0.0%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€39,500</td>
+            <td class="profit">€15,107</td>
+            <td class="profit">€18,064</td>
+            <td class="margin">38.1%</td>
+            <td class="margin">30.2%</td>
+            <td class="risk">0.0%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€40,500</td>
+            <td class="profit">€16,107</td>
+            <td class="profit">€19,064</td>
+            <td class="margin">39.6%</td>
+            <td class="margin">31.9%</td>
+            <td class="risk">0.0%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€46,500</td>
+            <td class="profit">€22,107</td>
+            <td class="profit">€25,064</td>
+            <td class="margin">47.4%</td>
+            <td class="margin">40.7%</td>
+            <td class="risk">0.0%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        <tr class="">
+            <td class="price">€55,000</td>
+            <td class="profit">€30,607</td>
+            <td class="profit">€33,564</td>
+            <td class="margin">55.5%</td>
+            <td class="margin">49.9%</td>
+            <td class="risk">0.0%</td>
+            <td class="assessment">✓ conservative</td>
+        </tr>
+        
+        </tbody>
+    </table>
+
+    <div class="legend">
+        <strong>Legend:</strong>
+        * = Optimal price |
+        P50/P85 = Median/85th percentile |
+        P15 = Worst-case (15th percentile) |
+        Assessment levels: conservative &lt; recommended &lt; acceptable &lt; high_risk &lt; too_risky
+    </div>
+</body>
+</html>

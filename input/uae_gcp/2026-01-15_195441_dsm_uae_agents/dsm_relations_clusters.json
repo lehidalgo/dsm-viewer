@@ -1,0 +1,2881 @@
+{
+  "stories": [
+    {
+      "id": "RADC-T-001 | Implement natural language input parser for regulatory quest",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval",
+        "RADC-T-006 | Performance test for 5 second p95 latency under load",
+        "RADC-T-045 | Build scenario context parser for user facts"
+      ]
+    },
+    {
+      "id": "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-001 | Implement natural language input parser for regulatory quest",
+        "RADC-T-029 | Create vector embeddings and populate search index"
+      ],
+      "out": [
+        "RADC-T-003 | Implement response formatting with structured sections",
+        "RADC-T-006 | Performance test for 5 second p95 latency under load",
+        "RADC-T-008 | Implement Vertex AI Check Grounding for citation validation",
+        "RADC-T-063 | Update RAG logic to prioritize firm context"
+      ]
+    },
+    {
+      "id": "RADC-T-003 | Implement response formatting with structured sections",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval"
+      ],
+      "out": [
+        "RADC-T-004 | Build chat frontal component with form validation",
+        "RADC-T-006 | Performance test for 5 second p95 latency under load"
+      ]
+    },
+    {
+      "id": "RADC-T-004 | Build chat frontal component with form validation",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "7",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-003 | Implement response formatting with structured sections"
+      ],
+      "out": [
+        "RADC-T-005 | Implement authentication and basic RBAC for Agent 1",
+        "RADC-T-006 | Performance test for 5 second p95 latency under load"
+      ]
+    },
+    {
+      "id": "RADC-T-005 | Implement authentication and basic RBAC for Agent 1",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-004 | Build chat frontal component with form validation"
+      ],
+      "out": [
+        "RADC-T-006 | Performance test for 5 second p95 latency under load",
+        "RADC-T-041 | Implement RBAC for document upload (Admin only)",
+        "RADC-T-086 | Secure endpoints with user ownership checks"
+      ]
+    },
+    {
+      "id": "RADC-T-006 | Performance test for 5 second p95 latency under load",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-001 | Implement natural language input parser for regulatory quest",
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval",
+        "RADC-T-003 | Implement response formatting with structured sections",
+        "RADC-T-004 | Build chat frontal component with form validation",
+        "RADC-T-005 | Implement authentication and basic RBAC for Agent 1"
+      ],
+      "out": [
+        "RADC-T-009 | Automated integration tests for end-to-end Q&A flow"
+      ]
+    },
+    {
+      "id": "RADC-T-007 | Implement conversation session state and memory persistence",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-010 | Implement conversation state storage in Firestore"
+      ],
+      "out": [
+        "RADC-T-011 | Build context window manager for multi-turn interaction"
+      ]
+    },
+    {
+      "id": "RADC-T-008 | Implement Vertex AI Check Grounding for citation validation",
+      "metadata": {
+        "Optimistic": "5",
+        "Most_Likely": "7",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval"
+      ],
+      "out": [
+        "RADC-T-009 | Automated integration tests for end-to-end Q&A flow",
+        "RADC-T-016 | Implement Vertex AI Check Grounding confidence scoring",
+        "RADC-T-087 | Implement retrieval verification layer"
+      ]
+    },
+    {
+      "id": "RADC-T-009 | Automated integration tests for end-to-end Q&A flow",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-006 | Performance test for 5 second p95 latency under load",
+        "RADC-T-008 | Implement Vertex AI Check Grounding for citation validation"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-010 | Implement conversation state storage in Firestore",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-007 | Implement conversation session state and memory persistence",
+        "RADC-T-011 | Build context window manager for multi-turn interaction",
+        "RADC-T-013 | Create response review queue in Firestore"
+      ]
+    },
+    {
+      "id": "RADC-T-011 | Build context window manager for multi-turn interaction",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-007 | Implement conversation session state and memory persistence",
+        "RADC-T-010 | Implement conversation state storage in Firestore"
+      ],
+      "out": [
+        "RADC-T-012 | Add conversation history UI and session restoration"
+      ]
+    },
+    {
+      "id": "RADC-T-012 | Add conversation history UI and session restoration",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-011 | Build context window manager for multi-turn interaction"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-013 | Create response review queue in Firestore",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-010 | Implement conversation state storage in Firestore"
+      ],
+      "out": [
+        "RADC-T-014 | Build compliance review interface",
+        "RADC-T-015 | Implement audit logging for review actions",
+        "RADC-T-096 | Implement HITL review routing logic"
+      ]
+    },
+    {
+      "id": "RADC-T-014 | Build compliance review interface",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-013 | Create response review queue in Firestore"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-015 | Implement audit logging for review actions",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "7",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-013 | Create response review queue in Firestore"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-016 | Implement Vertex AI Check Grounding confidence scoring",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-008 | Implement Vertex AI Check Grounding for citation validation"
+      ],
+      "out": [
+        "RADC-T-017 | Create review queue for low-confidence responses",
+        "RADC-T-018 | Test citation accuracy against 8 regulatory domains"
+      ]
+    },
+    {
+      "id": "RADC-T-017 | Create review queue for low-confidence responses",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-016 | Implement Vertex AI Check Grounding confidence scoring"
+      ],
+      "out": [
+        "RADC-T-024 | Build human review UI for low-confidence hits"
+      ]
+    },
+    {
+      "id": "RADC-T-018 | Test citation accuracy against 8 regulatory domains",
+      "metadata": {
+        "Optimistic": "4",
+        "Most_Likely": "5",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-016 | Implement Vertex AI Check Grounding confidence scoring"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-019 | Extract citation locations from document metadata",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-026 | Build PDF parsing framework for UAE regulators"
+      ],
+      "out": [
+        "RADC-T-021 | Aggregate and normalize citations for export",
+        "RADC-T-095 | Develop citation syntax validator (UAE)"
+      ]
+    },
+    {
+      "id": "RADC-T-020 | Create citation export formatter (Text/List)",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-021 | Aggregate and normalize citations for export"
+      ],
+      "out": [
+        "RADC-T-022 | Implement 'Export Citations' UI action"
+      ]
+    },
+    {
+      "id": "RADC-T-021 | Aggregate and normalize citations for export",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-019 | Extract citation locations from document metadata"
+      ],
+      "out": [
+        "RADC-T-020 | Create citation export formatter (Text/List)",
+        "RADC-T-023 | QA test citation export formatting and traceability",
+        "RADC-T-025 | Add audit logging for citation validation"
+      ]
+    },
+    {
+      "id": "RADC-T-022 | Implement 'Export Citations' UI action",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-020 | Create citation export formatter (Text/List)"
+      ],
+      "out": [
+        "RADC-T-023 | QA test citation export formatting and traceability"
+      ]
+    },
+    {
+      "id": "RADC-T-023 | QA test citation export formatting and traceability",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-021 | Aggregate and normalize citations for export",
+        "RADC-T-022 | Implement 'Export Citations' UI action"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-024 | Build human review UI for low-confidence hits",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-017 | Create review queue for low-confidence responses"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-025 | Add audit logging for citation validation",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-021 | Aggregate and normalize citations for export"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-026 | Build PDF parsing framework for UAE regulators",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-019 | Extract citation locations from document metadata",
+        "RADC-T-027 | Index VARA DIFC ADGM and federal laws"
+      ]
+    },
+    {
+      "id": "RADC-T-027 | Index VARA DIFC ADGM and federal laws",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-026 | Build PDF parsing framework for UAE regulators",
+        "RADC-T-039 | Define regulatory domain taxonomy and schema"
+      ],
+      "out": [
+        "RADC-T-028 | Chunk regulatory documents with token overlap",
+        "RADC-T-049 | Create caveat corpus from regulatory docs",
+        "RADC-T-069 | Create negation type corpus and impact maps"
+      ]
+    },
+    {
+      "id": "RADC-T-028 | Chunk regulatory documents with token overlap",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-027 | Index VARA DIFC ADGM and federal laws"
+      ],
+      "out": [
+        "RADC-T-029 | Create vector embeddings and populate search index",
+        "RADC-T-040 | Extract rule identifiers during chunking"
+      ]
+    },
+    {
+      "id": "RADC-T-029 | Create vector embeddings and populate search index",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-028 | Chunk regulatory documents with token overlap"
+      ],
+      "out": [
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval",
+        "RADC-T-030 | Tag chunks with jurisdiction metadata and references",
+        "RADC-T-046 | Implement rule-to-scenario semantic matching"
+      ]
+    },
+    {
+      "id": "RADC-T-030 | Tag chunks with jurisdiction metadata and references",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-029 | Create vector embeddings and populate search index"
+      ],
+      "out": [
+        "RADC-T-031 | Test cross-jurisdiction filtering accuracy",
+        "RADC-T-053 | Implement regulator-specific retrieval filters"
+      ]
+    },
+    {
+      "id": "RADC-T-031 | Test cross-jurisdiction filtering accuracy",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-030 | Tag chunks with jurisdiction metadata and references"
+      ],
+      "out": [
+        "RADC-T-044 | Validate multi-domain relevance classification",
+        "RADC-T-074 | Implement cross-regulator alternative logic"
+      ]
+    },
+    {
+      "id": "RADC-T-032 | Build file upload API endpoint with validation",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-041 | Implement RBAC for document upload (Admin only)"
+      ],
+      "out": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger",
+        "RADC-T-042 | Add document versioning and audit for uploads",
+        "RADC-T-054 | Implement internal file upload endpoint"
+      ]
+    },
+    {
+      "id": "RADC-T-033 | Implement Cloud Storage ingestion trigger",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-032 | Build file upload API endpoint with validation"
+      ],
+      "out": [
+        "RADC-T-034 | Build file upload UI for Document Controller",
+        "RADC-T-035 | Test indexing performance for 1-hour SLA",
+        "RADC-T-043 | Implement ingestion monitoring and SLA alerts",
+        "RRAD-T-010 | Implement Agent 1 knowledge refresh trigger",
+        "RRAD-T-033 | Implement knowledge refresh webhook for Agent 1"
+      ]
+    },
+    {
+      "id": "RADC-T-034 | Build file upload UI for Document Controller",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger"
+      ],
+      "out": [
+        "RADC-T-035 | Test indexing performance for 1-hour SLA",
+        "RADC-T-062 | Implement drag-and-drop UI for firm docs"
+      ]
+    },
+    {
+      "id": "RADC-T-035 | Test indexing performance for 1-hour SLA",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger",
+        "RADC-T-034 | Build file upload UI for Document Controller"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-036 | Build web scraping framework for regulator portals",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-037 | Index DFSA and FSRA rulebooks",
+        "RADC-T-038 | Index CBU and SCA circulars"
+      ]
+    },
+    {
+      "id": "RADC-T-037 | Index DFSA and FSRA rulebooks",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "7",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-036 | Build web scraping framework for regulator portals",
+        "RADC-T-039 | Define regulatory domain taxonomy and schema"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-038 | Index CBU and SCA circulars",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-036 | Build web scraping framework for regulator portals",
+        "RADC-T-039 | Define regulatory domain taxonomy and schema"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-039 | Define regulatory domain taxonomy and schema",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-027 | Index VARA DIFC ADGM and federal laws",
+        "RADC-T-037 | Index DFSA and FSRA rulebooks",
+        "RADC-T-038 | Index CBU and SCA circulars",
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ]
+    },
+    {
+      "id": "RADC-T-040 | Extract rule identifiers during chunking",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-028 | Chunk regulatory documents with token overlap"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-041 | Implement RBAC for document upload (Admin only)",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-005 | Implement authentication and basic RBAC for Agent 1"
+      ],
+      "out": [
+        "RADC-T-032 | Build file upload API endpoint with validation"
+      ]
+    },
+    {
+      "id": "RADC-T-042 | Add document versioning and audit for uploads",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-032 | Build file upload API endpoint with validation"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-043 | Implement ingestion monitoring and SLA alerts",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-044 | Validate multi-domain relevance classification",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-031 | Test cross-jurisdiction filtering accuracy"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-045 | Build scenario context parser for user facts",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-001 | Implement natural language input parser for regulatory quest"
+      ],
+      "out": [
+        "RADC-T-046 | Implement rule-to-scenario semantic matching"
+      ]
+    },
+    {
+      "id": "RADC-T-046 | Implement rule-to-scenario semantic matching",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-029 | Create vector embeddings and populate search index",
+        "RADC-T-045 | Build scenario context parser for user facts"
+      ],
+      "out": [
+        "RADC-T-047 | Implement chain-of-thought prompt templates"
+      ]
+    },
+    {
+      "id": "RADC-T-047 | Implement chain-of-thought prompt templates",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-046 | Implement rule-to-scenario semantic matching"
+      ],
+      "out": [
+        "RADC-T-051 | Test reasoning latency for scenarios",
+        "RADC-T-052 | Develop structured 3-part advisory generator"
+      ]
+    },
+    {
+      "id": "RADC-T-048 | Implement regex and NER for caveat detection",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-049 | Create caveat corpus from regulatory docs"
+      ],
+      "out": [
+        "RADC-T-050 | Test caveat detection accuracy",
+        "RADC-T-052 | Develop structured 3-part advisory generator"
+      ]
+    },
+    {
+      "id": "RADC-T-049 | Create caveat corpus from regulatory docs",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-027 | Index VARA DIFC ADGM and federal laws"
+      ],
+      "out": [
+        "RADC-T-048 | Implement regex and NER for caveat detection"
+      ]
+    },
+    {
+      "id": "RADC-T-050 | Test caveat detection accuracy",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-048 | Implement regex and NER for caveat detection"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-051 | Test reasoning latency for scenarios",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-047 | Implement chain-of-thought prompt templates"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-052 | Develop structured 3-part advisory generator",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-047 | Implement chain-of-thought prompt templates",
+        "RADC-T-048 | Implement regex and NER for caveat detection"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-053 | Implement regulator-specific retrieval filters",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-030 | Tag chunks with jurisdiction metadata and references"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-054 | Implement internal file upload endpoint",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-032 | Build file upload API endpoint with validation"
+      ],
+      "out": [
+        "RADC-T-055 | Implement malware scanning for uploads"
+      ]
+    },
+    {
+      "id": "RADC-T-055 | Implement malware scanning for uploads",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-054 | Implement internal file upload endpoint"
+      ],
+      "out": [
+        "RADC-T-056 | Build Document AI integration for firm docs"
+      ]
+    },
+    {
+      "id": "RADC-T-056 | Build Document AI integration for firm docs",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-055 | Implement malware scanning for uploads"
+      ],
+      "out": [
+        "RADC-T-057 | Update search index with firm document chunks"
+      ]
+    },
+    {
+      "id": "RADC-T-057 | Update search index with firm document chunks",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-056 | Build Document AI integration for firm docs"
+      ],
+      "out": [
+        "RADC-T-058 | Add user-scoped data isolation",
+        "RADC-T-060 | Build real-time progress tracking via WebSockets",
+        "RADC-T-063 | Update RAG logic to prioritize firm context"
+      ]
+    },
+    {
+      "id": "RADC-T-058 | Add user-scoped data isolation",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-057 | Update search index with firm document chunks"
+      ],
+      "out": [
+        "RADC-T-059 | Test file upload security and isolation",
+        "RADC-T-065 | Build Context Management dashboard"
+      ]
+    },
+    {
+      "id": "RADC-T-059 | Test file upload security and isolation",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-058 | Add user-scoped data isolation"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-060 | Build real-time progress tracking via WebSockets",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-057 | Update search index with firm document chunks"
+      ],
+      "out": [
+        "RADC-T-061 | Build progress tracking UI component"
+      ]
+    },
+    {
+      "id": "RADC-T-061 | Build progress tracking UI component",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-060 | Build real-time progress tracking via WebSockets"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-062 | Implement drag-and-drop UI for firm docs",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-034 | Build file upload UI for Document Controller"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-063 | Update RAG logic to prioritize firm context",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-002 | Connect to Vertex AI RAG engine for document retrieval",
+        "RADC-T-057 | Update search index with firm document chunks"
+      ],
+      "out": [
+        "RADC-T-064 | End-to-end validation of context-aware responses"
+      ]
+    },
+    {
+      "id": "RADC-T-064 | End-to-end validation of context-aware responses",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-063 | Update RAG logic to prioritize firm context"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-065 | Build Context Management dashboard",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-058 | Add user-scoped data isolation"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-066 | Implement negation marker detection",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-067 | Add dependency parsing for negation scope"
+      ]
+    },
+    {
+      "id": "RADC-T-067 | Add dependency parsing for negation scope",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-066 | Implement negation marker detection"
+      ],
+      "out": [
+        "RADC-T-068 | Implement semantic classification of negations"
+      ]
+    },
+    {
+      "id": "RADC-T-068 | Implement semantic classification of negations",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-067 | Add dependency parsing for negation scope"
+      ],
+      "out": [
+        "RADC-T-070 | Test negation impact on rule application",
+        "RADC-T-071 | Implement audit logging for detections",
+        "RADC-T-073 | Design Gemini templates for negative reasoning"
+      ]
+    },
+    {
+      "id": "RADC-T-069 | Create negation type corpus and impact maps",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-027 | Index VARA DIFC ADGM and federal laws"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-070 | Test negation impact on rule application",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-068 | Implement semantic classification of negations"
+      ],
+      "out": [
+        "RADC-T-072 | Test negation detection accuracy on docs"
+      ]
+    },
+    {
+      "id": "RADC-T-071 | Implement audit logging for detections",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-068 | Implement semantic classification of negations"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-072 | Test negation detection accuracy on docs",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-070 | Test negation impact on rule application"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-073 | Design Gemini templates for negative reasoning",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-068 | Implement semantic classification of negations"
+      ],
+      "out": [
+        "RADC-T-074 | Implement cross-regulator alternative logic"
+      ]
+    },
+    {
+      "id": "RADC-T-074 | Implement cross-regulator alternative logic",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-031 | Test cross-jurisdiction filtering accuracy",
+        "RADC-T-073 | Design Gemini templates for negative reasoning"
+      ],
+      "out": [
+        "RADC-T-075 | Implement multi-regulator sub-article formatter"
+      ]
+    },
+    {
+      "id": "RADC-T-075 | Implement multi-regulator sub-article formatter",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-074 | Implement cross-regulator alternative logic"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-076 | Design Firestore schema for active sessions",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ]
+    },
+    {
+      "id": "RADC-T-077 | Implement session CRUD API endpoints",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-076 | Design Firestore schema for active sessions"
+      ],
+      "out": [
+        "RADC-T-078 | Implement context window manager for state",
+        "RADC-T-080 | Build Pub/Sub for real-time session sync",
+        "RADC-T-081 | Implement session archival cleanup",
+        "RADC-T-082 | Build full-text search on history",
+        "RADC-T-086 | Secure endpoints with user ownership checks"
+      ]
+    },
+    {
+      "id": "RADC-T-078 | Implement context window manager for state",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ],
+      "out": [
+        "RADC-T-079 | Integrate Gemini 1.5 Flash for summarization",
+        "RADC-T-085 | Implement session rehydration in Chat UI"
+      ]
+    },
+    {
+      "id": "RADC-T-079 | Integrate Gemini 1.5 Flash for summarization",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-078 | Implement context window manager for state"
+      ],
+      "out": [
+        "RADC-T-084 | Test conversation context accuracy"
+      ]
+    },
+    {
+      "id": "RADC-T-080 | Build Pub/Sub for real-time session sync",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-081 | Implement session archival cleanup",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-082 | Build full-text search on history",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ],
+      "out": [
+        "RADC-T-083 | Create session list UI with search"
+      ]
+    },
+    {
+      "id": "RADC-T-083 | Create session list UI with search",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-082 | Build full-text search on history"
+      ],
+      "out": [
+        "RADC-T-085 | Implement session rehydration in Chat UI"
+      ]
+    },
+    {
+      "id": "RADC-T-084 | Test conversation context accuracy",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-079 | Integrate Gemini 1.5 Flash for summarization"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-085 | Implement session rehydration in Chat UI",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-078 | Implement context window manager for state",
+        "RADC-T-083 | Create session list UI with search"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-086 | Secure endpoints with user ownership checks",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-005 | Implement authentication and basic RBAC for Agent 1",
+        "RADC-T-077 | Implement session CRUD API endpoints"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-087 | Implement retrieval verification layer",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-008 | Implement Vertex AI Check Grounding for citation validation"
+      ],
+      "out": [
+        "RADC-T-088 | Add generation entropy tracking",
+        "RADC-T-089 | Build self-consistency detection"
+      ]
+    },
+    {
+      "id": "RADC-T-088 | Add generation entropy tracking",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-087 | Implement retrieval verification layer"
+      ],
+      "out": [
+        "RADC-T-090 | Implement composite confidence scoring"
+      ]
+    },
+    {
+      "id": "RADC-T-089 | Build self-consistency detection",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-087 | Implement retrieval verification layer"
+      ],
+      "out": [
+        "RADC-T-090 | Implement composite confidence scoring"
+      ]
+    },
+    {
+      "id": "RADC-T-090 | Implement composite confidence scoring",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-088 | Add generation entropy tracking",
+        "RADC-T-089 | Build self-consistency detection"
+      ],
+      "out": [
+        "RADC-T-091 | Build remediation UI for problematic claims",
+        "RADC-T-092 | Integrate detection across all paths",
+        "RADC-T-096 | Implement HITL review routing logic"
+      ]
+    },
+    {
+      "id": "RADC-T-091 | Build remediation UI for problematic claims",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-090 | Implement composite confidence scoring"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-092 | Integrate detection across all paths",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-090 | Implement composite confidence scoring"
+      ],
+      "out": [
+        "RADC-T-093 | Build monitoring dashboard for hallucinations",
+        "RADC-T-094 | Test detection on benchmark benchmarks"
+      ]
+    },
+    {
+      "id": "RADC-T-093 | Build monitoring dashboard for hallucinations",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-092 | Integrate detection across all paths"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-094 | Test detection on benchmark benchmarks",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-092 | Integrate detection across all paths"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-095 | Develop citation syntax validator (UAE)",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-019 | Extract citation locations from document metadata"
+      ],
+      "out": []
+    },
+    {
+      "id": "RADC-T-096 | Implement HITL review routing logic",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-013 | Create response review queue in Firestore",
+        "RADC-T-090 | Implement composite confidence scoring"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-001 | Design metrics schema for monitoring",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RRAD-T-002 | Build Cloud Scheduler jobs for aggregation",
+        "RRAD-T-005 | Build Cloud Monitoring for compliance",
+        "RRAD-T-034 | Design Power BI dashboard schema"
+      ]
+    },
+    {
+      "id": "RRAD-T-002 | Build Cloud Scheduler jobs for aggregation",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-001 | Design metrics schema for monitoring"
+      ],
+      "out": [
+        "RRAD-T-006 | Create automated weekly report distribution"
+      ]
+    },
+    {
+      "id": "RRAD-T-003 | Implement alert threshold logic",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-011 | Implement change detection and snapshotting"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-004 | Set up email and Google Chat delivery",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-039 | Build notification service (Multi-channel)"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-005 | Build Cloud Monitoring for compliance",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-001 | Design metrics schema for monitoring"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-006 | Create automated weekly report distribution",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-002 | Build Cloud Scheduler jobs for aggregation",
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-007 | Develop scraping modules for 8 UAE regulators",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-039 | Define regulatory domain taxonomy and schema"
+      ],
+      "out": [
+        "RRAD-T-008 | Build AI 3-level summarization engine",
+        "RRAD-T-011 | Implement change detection and snapshotting",
+        "RRAD-T-013 | Develop API for ad-hoc scan triggers",
+        "RRAD-T-023 | Analyze domains for coverage gaps",
+        "RRAD-T-032 | Automate extraction of effective dates"
+      ]
+    },
+    {
+      "id": "RRAD-T-008 | Build AI 3-level summarization engine",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "7",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ],
+      "out": [
+        "RRAD-T-015 | Design report templates for summaries",
+        "RRAD-T-025 | Build framework for cross-reg conflict detection"
+      ]
+    },
+    {
+      "id": "RRAD-T-009 | Develop SharePoint/OneDrive connectors",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RRAD-T-021 | Integrate SharePoint topic tagging",
+        "RRAD-T-036 | Establish automated ingestion to Power BI",
+        "RRAD-T-041 | Implement SharePoint knowledge base publish"
+      ]
+    },
+    {
+      "id": "RRAD-T-010 | Implement Agent 1 knowledge refresh trigger",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger",
+        "RRAD-T-011 | Implement change detection and snapshotting"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-011 | Implement change detection and snapshotting",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ],
+      "out": [
+        "RRAD-T-003 | Implement alert threshold logic",
+        "RRAD-T-010 | Implement Agent 1 knowledge refresh trigger",
+        "RRAD-T-012 | Configure LLM classification pipeline",
+        "RRAD-T-033 | Implement knowledge refresh webhook for Agent 1",
+        "RRAD-T-040 | Implement significance classification via Gemini",
+        "RRAD-T-042 | Develop Regulatory Change Log for Power BI"
+      ]
+    },
+    {
+      "id": "RRAD-T-012 | Configure LLM classification pipeline",
+      "metadata": {
+        "Optimistic": "4",
+        "Most_Likely": "6",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-011 | Implement change detection and snapshotting"
+      ],
+      "out": [
+        "RRAD-T-030 | Develop update classification logic"
+      ]
+    },
+    {
+      "id": "RRAD-T-013 | Develop API for ad-hoc scan triggers",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ],
+      "out": [
+        "RRAD-T-014 | Implement Scan Now button on dashboard"
+      ]
+    },
+    {
+      "id": "RRAD-T-014 | Implement Scan Now button on dashboard",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-013 | Develop API for ad-hoc scan triggers"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-015 | Design report templates for summaries",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-008 | Build AI 3-level summarization engine"
+      ],
+      "out": [
+        "RRAD-T-016 | Implement narrative generation via Gemini",
+        "RRAD-T-019 | Develop prompts for 1000-word articles"
+      ]
+    },
+    {
+      "id": "RRAD-T-016 | Implement narrative generation via Gemini",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-015 | Design report templates for summaries",
+        "RRAD-T-019 | Develop prompts for 1000-word articles"
+      ],
+      "out": [
+        "RRAD-T-006 | Create automated weekly report distribution",
+        "RRAD-T-017 | Build quarterly comprehensive reports",
+        "RRAD-T-020 | Implement multi-format export module",
+        "RRAD-T-021 | Integrate SharePoint topic tagging",
+        "RRAD-T-022 | Develop article review and redline dashboard",
+        "RRAD-T-046 | Develop feedback collection UI components"
+      ]
+    },
+    {
+      "id": "RRAD-T-017 | Build quarterly comprehensive reports",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-018 | Implement PDF formatting and digital signs",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-020 | Implement multi-format export module"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-019 | Develop prompts for 1000-word articles",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-015 | Design report templates for summaries"
+      ],
+      "out": [
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ]
+    },
+    {
+      "id": "RRAD-T-020 | Implement multi-format export module",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": [
+        "RRAD-T-018 | Implement PDF formatting and digital signs",
+        "RRAD-T-041 | Implement SharePoint knowledge base publish"
+      ]
+    },
+    {
+      "id": "RRAD-T-021 | Integrate SharePoint topic tagging",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-009 | Develop SharePoint/OneDrive connectors",
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-022 | Develop article review and redline dashboard",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-023 | Analyze domains for coverage gaps",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ],
+      "out": [
+        "RRAD-T-024 | Identify stale docs and jurisdiction gaps"
+      ]
+    },
+    {
+      "id": "RRAD-T-024 | Identify stale docs and jurisdiction gaps",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-023 | Analyze domains for coverage gaps"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-025 | Build framework for cross-reg conflict detection",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-008 | Build AI 3-level summarization engine"
+      ],
+      "out": [
+        "RRAD-T-026 | Apply conflict detection to domain pairs"
+      ]
+    },
+    {
+      "id": "RRAD-T-026 | Apply conflict detection to domain pairs",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-025 | Build framework for cross-reg conflict detection"
+      ],
+      "out": [
+        "RRAD-T-027 | Test conflict detection on known samples",
+        "RRAD-T-028 | Implement business impact scoring"
+      ]
+    },
+    {
+      "id": "RRAD-T-027 | Test conflict detection on known samples",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-026 | Apply conflict detection to domain pairs"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-028 | Implement business impact scoring",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-026 | Apply conflict detection to domain pairs"
+      ],
+      "out": [
+        "RRAD-T-029 | Generate prioritized remediation recs"
+      ]
+    },
+    {
+      "id": "RRAD-T-029 | Generate prioritized remediation recs",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-028 | Implement business impact scoring"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-030 | Develop update classification logic",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-012 | Configure LLM classification pipeline"
+      ],
+      "out": [
+        "RRAD-T-031 | Extract affected compliance areas"
+      ]
+    },
+    {
+      "id": "RRAD-T-031 | Extract affected compliance areas",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-030 | Develop update classification logic"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-032 | Automate extraction of effective dates",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-007 | Develop scraping modules for 8 UAE regulators"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-033 | Implement knowledge refresh webhook for Agent 1",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "1",
+        "Pessimistic": "2",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RADC-T-033 | Implement Cloud Storage ingestion trigger",
+        "RRAD-T-011 | Implement change detection and snapshotting"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-034 | Design Power BI dashboard schema",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-001 | Design metrics schema for monitoring"
+      ],
+      "out": [
+        "RRAD-T-035 | Build Power BI reports for metrics coverage",
+        "RRAD-T-036 | Establish automated ingestion to Power BI",
+        "RRAD-T-037 | Develop DAX measures for QA KPIs",
+        "RRAD-T-042 | Develop Regulatory Change Log for Power BI",
+        "RRAD-T-048 | Implement feedback and QA pass rate dashboard"
+      ]
+    },
+    {
+      "id": "RRAD-T-035 | Build Power BI reports for metrics coverage",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-034 | Design Power BI dashboard schema",
+        "RRAD-T-036 | Establish automated ingestion to Power BI"
+      ],
+      "out": [
+        "RRAD-T-038 | End-to-end validation of dashboard accuracy"
+      ]
+    },
+    {
+      "id": "RRAD-T-036 | Establish automated ingestion to Power BI",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-009 | Develop SharePoint/OneDrive connectors",
+        "RRAD-T-034 | Design Power BI dashboard schema"
+      ],
+      "out": [
+        "RRAD-T-035 | Build Power BI reports for metrics coverage"
+      ]
+    },
+    {
+      "id": "RRAD-T-037 | Develop DAX measures for QA KPIs",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-034 | Design Power BI dashboard schema"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-038 | End-to-end validation of dashboard accuracy",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-035 | Build Power BI reports for metrics coverage"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-039 | Build notification service (Multi-channel)",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RRAD-T-004 | Set up email and Google Chat delivery"
+      ]
+    },
+    {
+      "id": "RRAD-T-040 | Implement significance classification via Gemini",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-011 | Implement change detection and snapshotting"
+      ],
+      "out": [
+        "RRAD-T-043 | Implement Agent-to-Agent refresh trigger"
+      ]
+    },
+    {
+      "id": "RRAD-T-041 | Implement SharePoint knowledge base publish",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-009 | Develop SharePoint/OneDrive connectors",
+        "RRAD-T-020 | Implement multi-format export module"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-042 | Develop Regulatory Change Log for Power BI",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-011 | Implement change detection and snapshotting",
+        "RRAD-T-034 | Design Power BI dashboard schema"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-043 | Implement Agent-to-Agent refresh trigger",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-040 | Implement significance classification via Gemini"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-044 | Build feedback collection API",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "RRAD-T-045 | Implement feedback analysis pipeline"
+      ]
+    },
+    {
+      "id": "RRAD-T-045 | Implement feedback analysis pipeline",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-044 | Build feedback collection API"
+      ],
+      "out": [
+        "RRAD-T-047 | End-to-end testing of feedback loop",
+        "RRAD-T-048 | Implement feedback and QA pass rate dashboard"
+      ]
+    },
+    {
+      "id": "RRAD-T-046 | Develop feedback collection UI components",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-016 | Implement narrative generation via Gemini"
+      ],
+      "out": [
+        "RRAD-T-047 | End-to-end testing of feedback loop"
+      ]
+    },
+    {
+      "id": "RRAD-T-047 | End-to-end testing of feedback loop",
+      "metadata": {
+        "Optimistic": "0.5",
+        "Most_Likely": "1",
+        "Pessimistic": "2",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-045 | Implement feedback analysis pipeline",
+        "RRAD-T-046 | Develop feedback collection UI components"
+      ],
+      "out": []
+    },
+    {
+      "id": "RRAD-T-048 | Implement feedback and QA pass rate dashboard",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "RRAD-T-034 | Design Power BI dashboard schema",
+        "RRAD-T-045 | Implement feedback analysis pipeline"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-001 | Build Intake Stage (01) automation",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-002 | Build KYC/CDD Stage (02) orchestration"
+      ]
+    },
+    {
+      "id": "WFLO-T-002 | Build KYC/CDD Stage (02) orchestration",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-001 | Build Intake Stage (01) automation"
+      ],
+      "out": [
+        "WFLO-T-003 | Build Scoping/Proposal (03) stage"
+      ]
+    },
+    {
+      "id": "WFLO-T-003 | Build Scoping/Proposal (03) stage",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-002 | Build KYC/CDD Stage (02) orchestration"
+      ],
+      "out": [
+        "WFLO-T-004 | Build Business Plan Stage (04) automation"
+      ]
+    },
+    {
+      "id": "WFLO-T-004 | Build Business Plan Stage (04) automation",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-003 | Build Scoping/Proposal (03) stage"
+      ],
+      "out": [
+        "WFLO-T-005 | Build Internal QA/Approval (05) stage"
+      ]
+    },
+    {
+      "id": "WFLO-T-005 | Build Internal QA/Approval (05) stage",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-004 | Build Business Plan Stage (04) automation"
+      ],
+      "out": [
+        "WFLO-T-006 | Build Regulator Submission (06) flow"
+      ]
+    },
+    {
+      "id": "WFLO-T-006 | Build Regulator Submission (06) flow",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-005 | Build Internal QA/Approval (05) stage"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-007 | Design central Dataverse tracker schema",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-008 | Build Power Automate flow for SP folder structure",
+        "WFLO-T-017 | Integrate centralized logging for Power BI",
+        "WFLO-T-022 | Configure tracking fields in Dataverse",
+        "WFLO-T-026 | Develop Dataverse event triggers for notifications"
+      ]
+    },
+    {
+      "id": "WFLO-T-008 | Build Power Automate flow for SP folder structure",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-007 | Design central Dataverse tracker schema"
+      ],
+      "out": [
+        "WFLO-T-010 | Implement stage transition and email alerts"
+      ]
+    },
+    {
+      "id": "WFLO-T-009 | Prepare standard doc templates for mapping",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-016 | Implement automated doc template population"
+      ]
+    },
+    {
+      "id": "WFLO-T-010 | Implement stage transition and email alerts",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-008 | Build Power Automate flow for SP folder structure"
+      ],
+      "out": [
+        "WFLO-T-021 | Implement milestone escalation in Power Automate"
+      ]
+    },
+    {
+      "id": "WFLO-T-011 | Develop Power BI Authorisation Dashboard",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "7",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-017 | Integrate centralized logging for Power BI",
+        "WFLO-T-022 | Configure tracking fields in Dataverse"
+      ],
+      "out": [
+        "WFLO-T-020 | Develop SLA Compliance Dashboard in Power BI"
+      ]
+    },
+    {
+      "id": "WFLO-T-012 | Design workflow template schema (YAML)",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-013 | Implement workflow execution engine"
+      ]
+    },
+    {
+      "id": "WFLO-T-013 | Implement workflow execution engine",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-012 | Design workflow template schema (YAML)"
+      ],
+      "out": [
+        "WFLO-T-014 | Develop Stage and Template Selection UI",
+        "WFLO-T-015 | Implement SP folder structure creation logic",
+        "WFLO-T-017 | Integrate centralized logging for Power BI"
+      ]
+    },
+    {
+      "id": "WFLO-T-014 | Develop Stage and Template Selection UI",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-013 | Implement workflow execution engine"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-015 | Implement SP folder structure creation logic",
+      "metadata": {
+        "Optimistic": "3",
+        "Most_Likely": "5",
+        "Pessimistic": "8",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-013 | Implement workflow execution engine"
+      ],
+      "out": [
+        "WFLO-T-016 | Implement automated doc template population"
+      ]
+    },
+    {
+      "id": "WFLO-T-016 | Implement automated doc template population",
+      "metadata": {
+        "Optimistic": "4",
+        "Most_Likely": "6",
+        "Pessimistic": "10",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-009 | Prepare standard doc templates for mapping",
+        "WFLO-T-015 | Implement SP folder structure creation logic"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-017 | Integrate centralized logging for Power BI",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-007 | Design central Dataverse tracker schema",
+        "WFLO-T-013 | Implement workflow execution engine"
+      ],
+      "out": [
+        "WFLO-T-011 | Develop Power BI Authorisation Dashboard"
+      ]
+    },
+    {
+      "id": "WFLO-T-018 | Define SLA targets and SLO tracking",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-019 | Implement SLO alerting in Google Cloud"
+      ]
+    },
+    {
+      "id": "WFLO-T-019 | Implement SLO alerting in Google Cloud",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-018 | Define SLA targets and SLO tracking"
+      ],
+      "out": [
+        "WFLO-T-020 | Develop SLA Compliance Dashboard in Power BI"
+      ]
+    },
+    {
+      "id": "WFLO-T-020 | Develop SLA Compliance Dashboard in Power BI",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-011 | Develop Power BI Authorisation Dashboard",
+        "WFLO-T-019 | Implement SLO alerting in Google Cloud"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-021 | Implement milestone escalation in Power Automate",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "4",
+        "Pessimistic": "6",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-010 | Implement stage transition and email alerts"
+      ],
+      "out": [
+        "WFLO-T-023 | Create escalation email templates"
+      ]
+    },
+    {
+      "id": "WFLO-T-022 | Configure tracking fields in Dataverse",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-007 | Design central Dataverse tracker schema"
+      ],
+      "out": [
+        "WFLO-T-011 | Develop Power BI Authorisation Dashboard"
+      ]
+    },
+    {
+      "id": "WFLO-T-023 | Create escalation email templates",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "1",
+        "Pessimistic": "2",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-021 | Implement milestone escalation in Power Automate"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-024 | Implement multi-channel alert router",
+      "metadata": {
+        "Optimistic": "2",
+        "Most_Likely": "3",
+        "Pessimistic": "5",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [],
+      "out": [
+        "WFLO-T-025 | Build alert escalation and deduplication logic",
+        "WFLO-T-026 | Develop Dataverse event triggers for notifications",
+        "WFLO-T-027 | Create and manage Google Chat/Email templates"
+      ]
+    },
+    {
+      "id": "WFLO-T-025 | Build alert escalation and deduplication logic",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-024 | Implement multi-channel alert router"
+      ],
+      "out": [
+        "WFLO-T-028 | Implement 3-5 day unacknowledged escalation to Founders"
+      ]
+    },
+    {
+      "id": "WFLO-T-026 | Develop Dataverse event triggers for notifications",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "4",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-007 | Design central Dataverse tracker schema",
+        "WFLO-T-024 | Implement multi-channel alert router"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-027 | Create and manage Google Chat/Email templates",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-024 | Implement multi-channel alert router"
+      ],
+      "out": []
+    },
+    {
+      "id": "WFLO-T-028 | Implement 3-5 day unacknowledged escalation to Founders",
+      "metadata": {
+        "Optimistic": "1",
+        "Most_Likely": "2",
+        "Pessimistic": "3",
+        "Team": "DEV"
+      },
+      "cluster": null,
+      "color": null,
+      "in": [
+        "WFLO-T-025 | Build alert escalation and deduplication logic"
+      ],
+      "out": []
+    }
+  ],
+  "clusters": []
+}

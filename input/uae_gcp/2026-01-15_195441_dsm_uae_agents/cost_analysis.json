@@ -1,0 +1,282 @@
+{
+  "8": {
+    "slot_config": "8",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 142.82,
+      "p85": 169.25,
+      "p95": 181.64,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 16733.25,
+      "p85": 19829.74,
+      "p95": 21281.52,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "3": {
+    "slot_config": "3",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 256.7,
+      "p85": 280.99,
+      "p95": 293.5,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 30075.67,
+      "p85": 32921.16,
+      "p95": 34387.29,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "2": {
+    "slot_config": "2",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 346.06,
+      "p85": 372.24,
+      "p95": 386.04,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 40545.02,
+      "p85": 43612.5,
+      "p95": 45229.25,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "1": {
+    "slot_config": "1",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 610.67,
+      "p85": 635.26,
+      "p95": 649.27,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 71546.92,
+      "p85": 74428.59,
+      "p95": 76069.48,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "5": {
+    "slot_config": "5",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 182.27,
+      "p85": 206.86,
+      "p95": 218.57,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 21354.53,
+      "p85": 24235.91,
+      "p95": 25608.04,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "4": {
+    "slot_config": "4",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 208.2,
+      "p85": 235.35,
+      "p95": 249.21,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 24393.04,
+      "p85": 27573.77,
+      "p95": 29198.2,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "6": {
+    "slot_config": "6",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 166.16,
+      "p85": 188.94,
+      "p95": 199.14,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 19467.81,
+      "p85": 22136.31,
+      "p95": 23331.97,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  },
+  "7": {
+    "slot_config": "7",
+    "n_simulations": 1000,
+    "duration": {
+      "p50": 153.52,
+      "p85": 177.77,
+      "p95": 191.87,
+      "unit": "days"
+    },
+    "cost": {
+      "p50": 17986.54,
+      "p85": 20827.39,
+      "p95": 22479.8,
+      "unit": "EUR"
+    },
+    "break_even_rate": {
+      "p50": 14.65,
+      "p85": 14.65,
+      "unit": "EUR/hour"
+    },
+    "max_safe_discount": 70,
+    "safe_probability_threshold": 0.85,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.65
+    },
+    "costs": {
+      "labor_rate_per_hour": 10.5,
+      "fixed_monthly": 700.0
+    },
+    "pricing": {
+      "market_rate": 67.0
+    }
+  }
+}

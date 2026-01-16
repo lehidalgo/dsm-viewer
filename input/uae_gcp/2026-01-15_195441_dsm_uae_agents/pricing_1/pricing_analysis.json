@@ -1,0 +1,137 @@
+{
+  "cost_basis": {
+    "p50": 71546.92,
+    "p85": 74428.59,
+    "p95": 76069.48,
+    "total_hours_p85": 5082.11
+  },
+  "recommended_prices": {
+    "minimum_viable": 74428.59,
+    "safe_price": 76100.0,
+    "target_price": 106326.56,
+    "optimal_price": 106326.56
+  },
+  "price_analyses": [
+    {
+      "price": 74500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 3006.18,
+      "profit_p15": 71.41,
+      "profit_p50": 2953.08,
+      "profit_p85": 5988.49,
+      "margin_expected": 4.0,
+      "margin_p15": 0.1,
+      "loss_probability": 14.5,
+      "loss_amount_if_loss": 1482.72
+    },
+    {
+      "price": 76000,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 4506.18,
+      "profit_p15": 1571.41,
+      "profit_p50": 4453.08,
+      "profit_p85": 7488.49,
+      "margin_expected": 5.9,
+      "margin_p15": 2.1,
+      "loss_probability": 5.5,
+      "loss_amount_if_loss": 1182.11
+    },
+    {
+      "price": 78500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 7006.18,
+      "profit_p15": 4071.41,
+      "profit_p50": 6953.08,
+      "profit_p85": 9988.49,
+      "margin_expected": 8.9,
+      "margin_p15": 5.2,
+      "loss_probability": 0.8,
+      "loss_amount_if_loss": 901.38
+    },
+    {
+      "price": 86500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 15006.18,
+      "profit_p15": 12071.41,
+      "profit_p50": 14953.08,
+      "profit_p85": 17988.49,
+      "margin_expected": 17.3,
+      "margin_p15": 14.0,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    },
+    {
+      "price": 96500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 25006.18,
+      "profit_p15": 22071.41,
+      "profit_p50": 24953.08,
+      "profit_p85": 27988.49,
+      "margin_expected": 25.9,
+      "margin_p15": 22.9,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    },
+    {
+      "price": 106500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 35006.18,
+      "profit_p15": 32071.41,
+      "profit_p50": 34953.08,
+      "profit_p85": 37988.49,
+      "margin_expected": 32.9,
+      "margin_p15": 30.1,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    },
+    {
+      "price": 109500,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 38006.18,
+      "profit_p15": 35071.41,
+      "profit_p50": 37953.08,
+      "profit_p85": 40988.49,
+      "margin_expected": 34.7,
+      "margin_p15": 32.0,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    },
+    {
+      "price": 126000,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 54506.18,
+      "profit_p15": 51571.41,
+      "profit_p50": 54453.08,
+      "profit_p85": 57488.49,
+      "margin_expected": 43.3,
+      "margin_p15": 40.9,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    },
+    {
+      "price": 149000,
+      "cost_p85": 74428.59,
+      "total_hours_p85": 5082.11,
+      "profit_expected": 77506.18,
+      "profit_p15": 74571.41,
+      "profit_p50": 77453.08,
+      "profit_p85": 80488.49,
+      "margin_expected": 52.0,
+      "margin_p15": 50.0,
+      "loss_probability": 0.0,
+      "loss_amount_if_loss": 0.0
+    }
+  ],
+  "constraints": {
+    "target_margin": 0.3,
+    "max_loss_risk": 0.05
+  }
+}

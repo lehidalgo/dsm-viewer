@@ -1,0 +1,174 @@
+ID,Project,Feature_ID,Story_ID,Team,Name,MVP,FeedForwards,Optimistic,Most_Likely,Pessimistic,Feedbacks,Rework_Probs,Priority,Status,Research_Reference,Proposed_Approach
+RADC-T-001,RADC,RADC-FF-01,US-001,DEV,Implement natural language input parser for regulatory questions,TRUE,,1,2,4,RADC-T-001,0.15,Must,DRAFT,RADC-FF-01_research.md,Use Vertex AI NLP for intent classification
+RADC-T-002,RADC,RADC-FF-01,US-001,DEV,Connect to Vertex AI RAG engine for document retrieval,TRUE,"RADC-T-001,RADC-T-029",2,3,5,RADC-T-001,0.15,Must,DRAFT,RADC-FF-01_research.md,Vertex AI Search/RAG integration
+RADC-T-003,RADC,RADC-FF-01,US-001,DEV,Implement response formatting with structured sections,TRUE,RADC-T-002,1,2,4,RADC-T-002,0.1,Must,DRAFT,RADC-FF-01_research.md,Response template with Rules/Application/Caveats per US-008
+RADC-T-004,RADC,RADC-FF-01,US-001,DEV,Build chat frontal component with form validation,TRUE,RADC-T-003,3,5,7,RADC-T-004,0.1,Must,DRAFT,RADC-FF-01_research.md,React chat UI with input validation
+RADC-T-005,RADC,RADC-FF-01,US-001,DEV,Implement authentication and basic RBAC for Agent 1,TRUE,RADC-T-004,2,3,5,,0.2,Must,DRAFT,RADC-FF-01_research.md,Identity Platform (OIDC) for Director/Standard roles
+RADC-T-006,RADC,RADC-FF-01,US-001,DEV,Performance test for 5 second p95 latency under load,TRUE,"RADC-T-001,RADC-T-002,RADC-T-003,RADC-T-004,RADC-T-005",2,3,5,"RADC-T-001,RADC-T-002,RADC-T-003",0.2,Must,DRAFT,RADC-FF-01_research.md,k6 load test for 5s response SLA (AC1)
+RADC-T-007,RADC,RADC-FF-01,US-002,DEV,Implement conversation session state and memory persistence,TRUE,RADC-T-010,1,2,4,RADC-T-010,0.2,Must,DRAFT,RADC-FF-01_research.md,Firestore session schema for multi-turn context
+RADC-T-008,RADC,RADC-FF-02,US-005,DEV,Implement Vertex AI Check Grounding for citation validation,TRUE,RADC-T-002,5,7,10,RADC-T-002,0.25,Must,DRAFT,RADC-FF-02_research.md,Validate citations via Vertex Grounding API
+RADC-T-009,RADC,RADC-FF-01,US-001,DEV,Automated integration tests for end-to-end Q&A flow,TRUE,"RADC-T-006,RADC-T-008",2,4,6,"RADC-T-001,RADC-T-008",0.2,Must,DRAFT,RADC-FF-01_research.md,API tests covering question->retrieval->grounding
+RADC-T-010,RADC,RADC-FF-01,US-002,DEV,Implement conversation state storage in Firestore,TRUE,,2,3,5,,0.15,Should,DRAFT,RADC-FF-01_research.md,Store conversation tuples with User ID
+RADC-T-011,RADC,RADC-FF-01,US-002,DEV,Build context window manager for multi-turn interaction,TRUE,"RADC-T-007,RADC-T-010",2,3,5,RADC-T-007,0.2,Should,DRAFT,RADC-FF-01_research.md,Manage 10-turn Gemini context window
+RADC-T-012,RADC,RADC-FF-01,US-002,DEV,Add conversation history UI and session restoration,TRUE,RADC-T-011,1,2,4,RADC-T-011,0.1,Should,DRAFT,RADC-FF-01_research.md,UI for resuming previous sessions (US-021)
+RADC-T-013,RADC,RADC-FF-01,US-003,DEV,Create response review queue in Firestore,FALSE,RADC-T-010,1,2,4,,0.15,Must,DRAFT,RADC-FF-01_research.md,Firestore-based approval workflow for Directors
+RADC-T-014,RADC,RADC-FF-01,US-003,DEV,Build compliance review interface,FALSE,RADC-T-013,2,3,5,RADC-T-013,0.15,Must,DRAFT,RADC-FF-01_research.md,Dashboard for Director approval of Q&A
+RADC-T-015,RADC,RADC-FF-01,US-003,DEV,Implement audit logging for review actions,TRUE,RADC-T-013,3,5,7,,0.1,Must,DRAFT,RADC-FF-01_research.md,Log Director actions to Cloud Audit Logs
+RADC-T-016,RADC,RADC-FF-02,US-005,DEV,Implement Vertex AI Check Grounding confidence scoring,TRUE,RADC-T-008,2,3,5,RADC-T-008,0.15,Must,DRAFT,RADC-FF-02_research.md,Vertex AI Grounding with 0.85 threshold
+RADC-T-017,RADC,RADC-FF-02,US-005,DEV,Create review queue for low-confidence responses,FALSE,RADC-T-016,2,3,5,RADC-T-016,0.15,Must,DRAFT,RADC-FF-02_research.md,Auto-route ungrounded responses to human review
+RADC-T-018,RADC,RADC-FF-02,US-005,DEV,Test citation accuracy against 8 regulatory domains,TRUE,RADC-T-016,4,5,8,"RADC-T-008,RADC-T-016",0.2,Must,DRAFT,RADC-FF-02_research.md,Manual verification of citations per US-005
+RADC-T-019,RADC,RADC-FF-02,US-004,DEV,Extract citation locations from document metadata,TRUE,RADC-T-026,1,2,4,RADC-T-026,0.15,Must,DRAFT,RADC-FF-02_research.md,Map metadata to Regulator/Module/Article/Sub-article
+RADC-T-020,RADC,RADC-FF-02,US-004,DEV,Create citation export formatter (Text/List),FALSE,RADC-T-021,1,2,4,RADC-T-021,0.1,Must,DRAFT,RADC-FF-02_research.md,React component for formatted citation export
+RADC-T-021,RADC,RADC-FF-02,US-004,DEV,Aggregate and normalize citations for export,FALSE,RADC-T-019,2,3,5,RADC-T-019,0.15,Must,DRAFT,RADC-FF-02_research.md,Backend normalization logic for export
+RADC-T-022,RADC,RADC-FF-02,US-004,DEV,Implement 'Export Citations' UI action,FALSE,RADC-T-020,1,2,4,RADC-T-020,0.15,Must,DRAFT,RADC-FF-02_research.md,Add UI trigger for US-004 export
+RADC-T-023,RADC,RADC-FF-02,US-004,DEV,QA test citation export formatting and traceability,TRUE,"RADC-T-021,RADC-T-022",2,3,5,RADC-T-021,0.2,Must,DRAFT,RADC-FF-02_research.md,Verify copy-paste readiness per US-004
+RADC-T-024,RADC,RADC-FF-02,US-005,DEV,Build human review UI for low-confidence hits,FALSE,RADC-T-017,2,3,6,RADC-T-017,0.2,Must,DRAFT,RADC-FF-02_research.md,Admin dashboard for response release
+RADC-T-025,RADC,RADC-FF-02,US-005,DEV,Add audit logging for citation validation,TRUE,RADC-T-021,1,2,4,,0.15,Must,DRAFT,RADC-FF-02_research.md,Persist validation outcomes for traceability
+RADC-T-026,RADC,RADC-FF-03,US-006,DEV,Build PDF parsing framework for UAE regulators,TRUE,,3,5,10,,0.1,Must,DRAFT,RADC-FF-03_research.md,Document AI for PDF text extraction
+RADC-T-027,RADC,RADC-FF-03,US-006,DEV,Index VARA DIFC ADGM and federal laws,TRUE,"RADC-T-026,RADC-T-039",3,5,10,RADC-T-026,0.15,Must,DRAFT,RADC-FF-03_research.md,Deploy Vertex AI Index for 8 UAE domains
+RADC-T-028,RADC,RADC-FF-03,US-007,DEV,Chunk regulatory documents with token overlap,TRUE,RADC-T-027,2,3,5,RADC-T-027,0.2,Must,DRAFT,RADC-FF-03_research.md,Chunking logic optimized for UAE rulebooks
+RADC-T-029,RADC,RADC-FF-03,US-007,DEV,Create vector embeddings and populate search index,TRUE,RADC-T-028,2,3,5,RADC-T-028,0.1,Must,DRAFT,RADC-FF-03_research.md,Vertex AI Vector Search population
+RADC-T-030,RADC,RADC-FF-03,US-006,DEV,Tag chunks with jurisdiction metadata and references,TRUE,RADC-T-029,1,2,4,RADC-T-029,0.15,Must,DRAFT,RADC-FF-03_research.md,Apply DFSA/FSRA/VARA tags to chunks
+RADC-T-031,RADC,RADC-FF-03,US-006,DEV,Test cross-jurisdiction filtering accuracy,TRUE,RADC-T-030,1,2,4,RADC-T-030,0.1,Must,DRAFT,RADC-FF-03_research.md,Verify multi-domain search (US-006)
+RADC-T-032,RADC,RADC-FF-03,US-007,DEV,Build file upload API endpoint with validation,FALSE,RADC-T-041,2,3,5,RADC-T-041,0.15,Must,DRAFT,RADC-FF-03_research.md,Accept PDF rulebooks for US-007
+RADC-T-033,RADC,RADC-FF-03,US-007,DEV,Implement Cloud Storage ingestion trigger,FALSE,RADC-T-032,2,3,5,RADC-T-032,0.2,Must,DRAFT,RADC-FF-03_research.md,GCS to Vertex AI indexing pipeline
+RADC-T-034,RADC,RADC-FF-03,US-007,DEV,Build file upload UI for Document Controller,FALSE,RADC-T-033,1,2,4,RADC-T-033,0.15,Must,DRAFT,RADC-FF-03_research.md,React component for US-007 upload
+RADC-T-035,RADC,RADC-FF-03,US-007,DEV,Test indexing performance for 1-hour SLA,TRUE,"RADC-T-033,RADC-T-034",1,2,4,RADC-T-033,0.2,Must,DRAFT,RADC-FF-03_research.md,Verify upload-to-index time < 1 hour
+RADC-T-036,RADC,RADC-FF-03,US-006,DEV,Build web scraping framework for regulator portals,TRUE,,3,5,10,,0.15,Must,DRAFT,RADC-FF-03_research.md,Scrape official sites for 8+ UAE domains
+RADC-T-037,RADC,RADC-FF-03,US-006,DEV,Index DFSA and FSRA rulebooks,TRUE,"RADC-T-036,RADC-T-039",2,4,7,RADC-T-036,0.15,Must,DRAFT,RADC-FF-03_research.md,Primary domain indexing
+RADC-T-038,RADC,RADC-FF-03,US-006,DEV,Index CBU and SCA circulars,TRUE,"RADC-T-036,RADC-T-039",2,3,6,RADC-T-036,0.1,Must,DRAFT,RADC-FF-03_research.md,Federal banking domain indexing
+RADC-T-039,RADC,RADC-FF-03,US-006,DEV,Define regulatory domain taxonomy and schema,TRUE,,1,2,4,,0.2,Must,DRAFT,RADC-FF-03_research.md,Canonical Regulator/Module/Article schema
+RADC-T-040,RADC,RADC-FF-03,US-007,DEV,Extract rule identifiers during chunking,TRUE,RADC-T-028,2,3,6,RADC-T-028,0.2,Must,DRAFT,RADC-FF-03_research.md,Heading-to-citation mapping logic
+RADC-T-041,RADC,RADC-FF-03,US-007,DEV,Implement RBAC for document upload (Admin only),,RADC-T-005,2,3,6,RADC-T-005,0.15,Must,DRAFT,RADC-FF-03_research.md,Restrict US-007 to Persona P-05
+RADC-T-042,RADC,RADC-FF-03,US-007,DEV,Add document versioning and audit for uploads,FALSE,RADC-T-032,2,4,8,RADC-T-032,0.2,Must,DRAFT,RADC-FF-03_research.md,Track rulebook version changes (US-007)
+RADC-T-043,RADC,RADC-FF-03,US-007,DEV,Implement ingestion monitoring and SLA alerts,TRUE,RADC-T-033,1,2,4,,0.15,Must,DRAFT,RADC-FF-03_research.md,Monitoring for 1-hour indexing SLA
+RADC-T-044,RADC,RADC-FF-03,US-006,DEV,Validate multi-domain relevance classification,TRUE,RADC-T-031,2,3,6,RADC-T-030,0.2,Must,DRAFT,RADC-FF-03_research.md,Verify multi-jurisdiction search accuracy
+RADC-T-045,RADC,RADC-FF-04,US-008,DEV,Build scenario context parser for user facts,TRUE,RADC-T-001,1,3,5,RADC-T-001,0.1,Must,DRAFT,RADC-FF-04_research.md,Extract facts from US-008 user scenarios
+RADC-T-046,RADC,RADC-FF-04,US-008,DEV,Implement rule-to-scenario semantic matching,TRUE,"RADC-T-045,RADC-T-029",1,2,4,RADC-T-045,0.15,Must,DRAFT,RADC-FF-04_research.md,Semantic similarity for rule application
+RADC-T-047,RADC,RADC-FF-04,US-008,DEV,Implement chain-of-thought prompt templates,TRUE,RADC-T-046,1,2,4,RADC-T-046,0.1,Must,DRAFT,RADC-FF-04_research.md,Gemini-based step-by-step reasoning (US-008)
+RADC-T-048,RADC,RADC-FF-04,US-008,DEV,Implement regex and NER for caveat detection,TRUE,RADC-T-049,1,3,5,RADC-T-049,0.1,Must,DRAFT,RADC-FF-04_research.md,"Identify ""Limits/Caveats"" per US-008"
+RADC-T-049,RADC,RADC-FF-04,US-008,DEV,Create caveat corpus from regulatory docs,TRUE,RADC-T-027,1,2,4,,0.15,Should,DRAFT,RADC-FF-04_research.md,Index exception patterns in rules
+RADC-T-050,RADC,RADC-FF-04,US-008,DEV,Test caveat detection accuracy,TRUE,RADC-T-048,1,2,4,RADC-T-048,0.2,Must,DRAFT,RADC-FF-04_research.md,Verify >90% accuracy per US-008 AC2
+RADC-T-051,RADC,RADC-FF-04,US-008,DEV,Test reasoning latency for scenarios,TRUE,RADC-T-047,2,3,5,RADC-T-047,0.2,Must,DRAFT,RADC-FF-04_research.md,Verify latency per US-008 AC3
+RADC-T-052,RADC,RADC-FF-04,US-008,DEV,Develop structured 3-part advisory generator,TRUE,"RADC-T-047,RADC-T-048",1,2,4,RADC-T-047,0.1,Must,DRAFT,TBD,Format: A) Rules B) Application C) Caveats
+RADC-T-053,RADC,RADC-FF-04,US-008,DEV,Implement regulator-specific retrieval filters,TRUE,RADC-T-030,1,2,3,RADC-T-030,0.1,Must,DRAFT,TBD,Filter search by DFSA/FSRA/VARA tags
+RADC-T-054,RADC,RADC-FF-05,US-009,DEV,Implement internal file upload endpoint,FALSE,RADC-T-032,2,3,5,RADC-T-032,0.15,Must,DRAFT,RADC-FF-05_research.md,Accept Word/PDF firm-specific docs
+RADC-T-055,RADC,RADC-FF-05,US-009,DEV,Implement malware scanning for uploads,FALSE,RADC-T-054,2,3,5,RADC-T-054,0.1,Must,DRAFT,RADC-FF-05_research.md,Cloud Storage scan for US-009
+RADC-T-056,RADC,RADC-FF-05,US-009,DEV,Build Document AI integration for firm docs,FALSE,RADC-T-055,2,3,5,RADC-T-055,0.15,Must,DRAFT,RADC-FF-05_research.md,Extract text from internal firm policies
+RADC-T-057,RADC,RADC-FF-05,US-009,DEV,Update search index with firm document chunks,FALSE,RADC-T-056,1,2,4,RADC-T-056,0.1,Must,DRAFT,RADC-FF-05_research.md,Temporary indexing for firm context
+RADC-T-058,RADC,RADC-FF-05,US-009,DEV,Add user-scoped data isolation,FALSE,RADC-T-057,1,2,4,RADC-T-057,0.1,Must,DRAFT,RADC-FF-05_research.md,Ensure firm docs are isolated per User ID
+RADC-T-059,RADC,RADC-FF-05,US-009,DEV,Test file upload security and isolation,FALSE,RADC-T-058,2,3,5,RADC-T-058,0.2,Must,DRAFT,RADC-FF-05_research.md,Security audit for US-009
+RADC-T-060,RADC,RADC-FF-05,US-009,DEV,Build real-time progress tracking via WebSockets,FALSE,RADC-T-057,2,3,5,RADC-T-057,0.15,Should,DRAFT,RADC-FF-05_research.md,Notify client of processing status
+RADC-T-061,RADC,RADC-FF-05,US-009,DEV,Build progress tracking UI component,FALSE,RADC-T-060,1,2,4,RADC-T-060,0.1,Should,DRAFT,RADC-FF-05_research.md,React progress bar for US-009
+RADC-T-062,RADC,RADC-FF-05,US-009,DEV,Implement drag-and-drop UI for firm docs,,RADC-T-034,2,3,5,RADC-T-034,0.1,Must,DRAFT,RADC-FF-05_research.md,React-based picker for Word/PDF/PPT
+RADC-T-063,RADC,RADC-FF-05,US-009,DEV,Update RAG logic to prioritize firm context,,"RADC-T-057,RADC-T-002",2,3,5,RADC-T-063,0.15,Must,DRAFT,RADC-FF-05_research.md,Tailor answers to uploaded context (US-009)
+RADC-T-064,RADC,RADC-FF-05,US-009,DEV,End-to-end validation of context-aware responses,,RADC-T-063,3,4,6,RADC-T-063,0.25,Must,DRAFT,RADC-FF-05_research.md,Verify firm policy alignment in answers
+RADC-T-065,RADC,RADC-FF-05,US-009,DEV,Build Context Management dashboard,,RADC-T-058,2,3,5,RADC-T-058,0.1,Should,DRAFT,RADC-FF-05_research.md,UI to manage custom knowledge context
+RADC-T-066,RADC,RADC-FF-06,US-010,DEV,Implement negation marker detection,TRUE,,1,2,4,,0.1,Must,DRAFT,RADC-FF-06_research.md,"Lexicon lookup for ""shall not"" / ""does not"""
+RADC-T-067,RADC,RADC-FF-06,US-010,DEV,Add dependency parsing for negation scope,TRUE,RADC-T-066,2,3,5,RADC-T-066,0.15,Must,DRAFT,RADC-FF-06_research.md,Determine scope of rule denial (US-010)
+RADC-T-068,RADC,RADC-FF-06,US-010,DEV,Implement semantic classification of negations,TRUE,RADC-T-067,1,3,5,RADC-T-067,0.15,Must,DRAFT,RADC-FF-06_research.md,Classify prohibition vs exemption (US-010)
+RADC-T-069,RADC,RADC-FF-06,US-010,DEV,Create negation type corpus and impact maps,TRUE,RADC-T-027,1,2,4,,0.1,Should,DRAFT,RADC-FF-06_research.md,Index rules that modify applicability
+RADC-T-070,RADC,RADC-FF-06,US-010,DEV,Test negation impact on rule application,TRUE,RADC-T-068,1,2,4,RADC-T-068,0.15,Must,DRAFT,RADC-FF-06_research.md,Verify negation blocks rule triggers
+RADC-T-071,RADC,RADC-FF-06,US-010,DEV,Implement audit logging for detections,TRUE,RADC-T-068,1,2,4,,0.1,Must,DRAFT,RADC-FF-06_research.md,Log negation detections to BigQuery
+RADC-T-072,RADC,RADC-FF-06,US-010,DEV,Test negation detection accuracy on docs,TRUE,RADC-T-070,1,3,5,RADC-T-068,0.2,Must,DRAFT,RADC-FF-06_research.md,Verify 90%+ accuracy per US-010 AC1
+RADC-T-073,RADC,RADC-FF-06,US-010,DEV,Design Gemini templates for negative reasoning,TRUE,RADC-T-068,2,3,5,RADC-T-068,0.15,Must,DRAFT,TBD,"Populate ""Section C"" with justifications"
+RADC-T-074,RADC,RADC-FF-06,US-010,DEV,Implement cross-regulator alternative logic,TRUE,"RADC-T-073,RADC-T-031",2,3,4,RADC-T-073,0.1,Should,DRAFT,TBD,Suggest ADGM if DFSA does not apply
+RADC-T-075,RADC,RADC-FF-06,US-010,DEV,Implement multi-regulator sub-article formatter,TRUE,RADC-T-074,1,2,3,RADC-T-074,0.1,Must,DRAFT,TBD,Standard citation parser for all 8 regimes
+RADC-T-076,RADC,RADC-FF-07,US-021,DEV,Design Firestore schema for active sessions,FALSE,,1,2,4,,0.1,Must,DRAFT,RADC-FF-07_research.md,Schema for session rehydration (US-021)
+RADC-T-077,RADC,RADC-FF-07,US-021,DEV,Implement session CRUD API endpoints,FALSE,RADC-T-076,2,3,5,RADC-T-076,0.15,Must,DRAFT,RADC-FF-07_research.md,Firestore-backed REST API
+RADC-T-078,RADC,RADC-FF-07,US-021,DEV,Implement context window manager for state,FALSE,RADC-T-077,2,3,5,RADC-T-077,0.15,Must,DRAFT,RADC-FF-07_research.md,Maintain 10-turn history (US-021)
+RADC-T-079,RADC,RADC-FF-07,US-021,DEV,Integrate Gemini 1.5 Flash for summarization,FALSE,RADC-T-078,2,3,5,RADC-T-078,0.15,Must,DRAFT,RADC-FF-07_research.md,Use Gemini (Native) for turn-history compression
+RADC-T-080,RADC,RADC-FF-07,US-021,DEV,Build Pub/Sub for real-time session sync,FALSE,RADC-T-077,2,4,8,RADC-T-077,0.15,Should,DRAFT,RADC-FF-07_research.md,Sync sessions across devices via Google Pub/Sub
+RADC-T-081,RADC,RADC-FF-07,US-021,DEV,Implement session archival cleanup,FALSE,RADC-T-077,1,2,4,RADC-T-077,0.1,Should,DRAFT,RADC-FF-07_research.md,GDPR-compliant session deletion jobs
+RADC-T-082,RADC,RADC-FF-07,US-021,DEV,Build full-text search on history,FALSE,RADC-T-077,1,3,5,RADC-T-077,0.2,Should,DRAFT,RADC-FF-07_research.md,BigQuery native search for conversation history
+RADC-T-083,RADC,RADC-FF-07,US-021,DEV,Create session list UI with search,FALSE,RADC-T-082,1,2,4,RADC-T-082,0.1,Should,DRAFT,RADC-FF-07_research.md,React UI for history browsing
+RADC-T-084,RADC,RADC-FF-07,US-021,DEV,Test conversation context accuracy,FALSE,RADC-T-079,1,2,4,RADC-T-079,0.2,Must,DRAFT,RADC-FF-07_research.md,Manual verification of resumption (US-021)
+RADC-T-085,RADC,RADC-FF-07,US-021,DEV,Implement session rehydration in Chat UI,,"RADC-T-083,RADC-T-078",2,3,5,RADC-T-083,0.15,Must,DRAFT,RADC-FF-07_research.md,Populate chat state from historical ID
+RADC-T-086,RADC,RADC-FF-07,US-021,DEV,Secure endpoints with user ownership checks,,"RADC-T-077,RADC-T-005",1,2,4,RADC-T-077,0.1,Must,DRAFT,RADC-FF-07_research.md,Middleware to verify session owner ID
+RADC-T-087,RADC,RADC-FF-08,US-029,DEV,Implement retrieval verification layer,TRUE,RADC-T-008,2,3,5,RADC-T-008,0.15,Must,DRAFT,RADC-FF-08_research.md,Vertex AI Grounding for US-029
+RADC-T-088,RADC,RADC-FF-08,US-029,DEV,Add generation entropy tracking,TRUE,RADC-T-087,2,3,5,RADC-T-087,0.15,Must,DRAFT,RADC-FF-08_research.md,Detect hallucination via token probability
+RADC-T-089,RADC,RADC-FF-08,US-029,DEV,Build self-consistency detection,TRUE,RADC-T-087,2,3,5,RADC-T-087,0.2,Must,DRAFT,RADC-FF-08_research.md,Gemini-based reasoning verification
+RADC-T-090,RADC,RADC-FF-08,US-029,DEV,Implement composite confidence scoring,TRUE,"RADC-T-088,RADC-T-089",1,3,5,RADC-T-088,0.15,Must,DRAFT,RADC-FF-08_research.md,Weighted confidence score (0-1) for US-029
+RADC-T-091,RADC,RADC-FF-08,US-029,DEV,Build remediation UI for problematic claims,TRUE,RADC-T-090,1,3,5,RADC-T-090,0.1,Must,DRAFT,RADC-FF-08_research.md,Highlight ungrounded claims per US-029
+RADC-T-092,RADC,RADC-FF-08,US-029,DEV,Integrate detection across all paths,TRUE,RADC-T-090,2,4,8,RADC-T-090,0.15,Must,DRAFT,RADC-FF-08_research.md,Unified hallucination prevention (US-029)
+RADC-T-093,RADC,RADC-FF-08,US-029,DEV,Build monitoring dashboard for hallucinations,TRUE,RADC-T-092,1,3,5,RADC-T-092,0.1,Should,DRAFT,RADC-FF-08_research.md,Cloud Monitoring for hallucination rates
+RADC-T-094,RADC,RADC-FF-08,US-029,DEV,Test detection on benchmark benchmarks,TRUE,RADC-T-092,2,3,5,RADC-T-092,0.25,Must,DRAFT,RADC-FF-08_research.md,Verify 85%+ detection rate per US-029
+RADC-T-095,RADC,RADC-FF-08,US-029,DEV,Develop citation syntax validator (UAE),TRUE,RADC-T-019,2,3,5,RADC-T-019,0.2,Must,DRAFT,TBD,Regex checks for UAE-specific citations
+RADC-T-096,RADC,RADC-FF-08,US-029,DEV,Implement HITL review routing logic,TRUE,"RADC-T-090,RADC-T-013",2,4,6,RADC-T-090,0.15,Must,DRAFT,TBD,Route ungrounded docs to Director queue
+RRAD-T-001,RRAD,RRAD-FF-01,US-011,DEV,Design metrics schema for monitoring,TRUE,,1,2,4,,0.1,Must,DRAFT,RRAD-FF-01_research.md,BigQuery schema for weekly metrics (US-011)
+RRAD-T-002,RRAD,RRAD-FF-01,US-011,DEV,Build Cloud Scheduler jobs for aggregation,TRUE,RRAD-T-001,2,3,5,RRAD-T-001,0.15,Must,DRAFT,RRAD-FF-01_research.md,Weekly scan triggers (US-011)
+RRAD-T-003,RRAD,RRAD-FF-01,US-011,DEV,Implement alert threshold logic,TRUE,RRAD-T-011,1,3,5,RRAD-T-011,0.15,Must,DRAFT,RRAD-FF-01_research.md,Identify CRITICAL rule updates
+RRAD-T-004,RRAD,RRAD-FF-01,US-011,DEV,Set up email and Google Chat delivery,FALSE,RRAD-T-039,1,2,4,RRAD-T-039,0.1,Must,DRAFT,RRAD-FF-01_research.md,Google Chat Webhooks (Google Native)
+RRAD-T-005,RRAD,RRAD-FF-01,US-011,DEV,Build Cloud Monitoring for compliance,FALSE,RRAD-T-001,1,3,5,RRAD-T-001,0.15,Should,DRAFT,RRAD-FF-01_research.md,Visualization of system reliability
+RRAD-T-006,RRAD,RRAD-FF-01,US-011,DEV,Create automated weekly report distribution,FALSE,"RRAD-T-002,RRAD-T-016",1,2,4,RRAD-T-002,0.1,Should,DRAFT,RRAD-FF-01_research.md,Trend analysis email for stakeholders
+RRAD-T-007,RRAD,RRAD-FF-01,US-011,DEV,Develop scraping modules for 8 UAE regulators,TRUE,RADC-T-039,3,5,8,RADC-T-039,0.2,Must,DRAFT,RRAD-FF-01_research.md,Poll DFSA/FSRA/VARA/CBU etc. (US-011)
+RRAD-T-008,RRAD,RRAD-FF-01,US-011,DEV,Build AI 3-level summarization engine,TRUE,RRAD-T-007,2,4,7,RRAD-T-007,0.25,Must,DRAFT,RRAD-FF-01_research.md,Gemini-based Headline/Bullets/Implies
+RRAD-T-009,RRAD,RRAD-FF-01,US-011,DEV,Develop SharePoint/OneDrive connectors,FALSE,,2,3,5,,0.1,Must,DRAFT,RRAD-FF-01_research.md,Automated draft storage in SharePoint
+RRAD-T-010,RRAD,RRAD-FF-01,US-011,DEV,Implement Agent 1 knowledge refresh trigger,TRUE,"RRAD-T-011,RADC-T-033",1,2,3,RRAD-T-011,0.05,Must,DRAFT,RRAD-FF-01_research.md,Notify Agent 1 on rulebook version update
+RRAD-T-011,RRAD,RRAD-FF-01,US-011,DEV,Implement change detection and snapshotting,TRUE,RRAD-T-007,3,5,8,RRAD-T-007,0.1,Must,DRAFT,TBD,Compare scans against historical records
+RRAD-T-012,RRAD,RRAD-FF-01,US-011,DEV,Configure LLM classification pipeline,,RRAD-T-011,4,6,10,RRAD-T-011,0.15,Must,DRAFT,TBD,Categorize: Rule change/Guidance/Consult
+RRAD-T-013,RRAD,RRAD-FF-01,US-012,DEV,Develop API for ad-hoc scan triggers,FALSE,RRAD-T-007,2,4,6,RRAD-T-007,0.1,Could,DRAFT,TBD,"REST endpoint for ""Scan Now"" (US-012)"
+RRAD-T-014,RRAD,RRAD-FF-01,US-012,DEV,Implement Scan Now button on dashboard,FALSE,RRAD-T-013,1,2,4,RRAD-T-013,0.05,Could,DRAFT,TBD,UI trigger for ad-hoc update (US-012)
+RRAD-T-015,RRAD,RRAD-FF-02,US-013,DEV,Design report templates for summaries,FALSE,RRAD-T-008,1,2,4,RRAD-T-008,0.1,Must,DRAFT,RRAD-FF-02_research.md,Templates for weekly/monthly articles
+RRAD-T-016,RRAD,RRAD-FF-02,US-013,DEV,Implement narrative generation via Gemini,FALSE,"RRAD-T-015,RRAD-T-019",2,3,5,RRAD-T-015,0.15,Must,DRAFT,RRAD-FF-02_research.md,Generate compliance articles (US-013)
+RRAD-T-017,RRAD,RRAD-FF-02,US-013,DEV,Build quarterly comprehensive reports,FALSE,RRAD-T-016,1,2,4,RRAD-T-016,0.15,Should,DRAFT,RRAD-FF-02_research.md,Long-form trend analysis
+RRAD-T-018,RRAD,RRAD-FF-02,US-013,DEV,Implement PDF formatting and digital signs,FALSE,RRAD-T-020,1,3,5,RRAD-T-020,0.1,Must,DRAFT,RRAD-FF-02_research.md,Tamper-evident client alert PDFs
+RRAD-T-019,RRAD,RRAD-FF-02,US-013,DEV,Develop prompts for 1000-word articles,,RRAD-T-015,2,3,5,RRAD-T-015,0.2,Must,DRAFT,RRAD-FF-02_research.md,Configurable Gemini article chains
+RRAD-T-020,RRAD,RRAD-FF-02,US-013,DEV,Implement multi-format export module,,RRAD-T-016,1,2,4,RRAD-T-016,0.05,Must,DRAFT,RRAD-FF-02_research.md,Convert to styled Word/HTML/Markdown
+RRAD-T-021,RRAD,RRAD-FF-02,US-013,DEV,Integrate SharePoint topic tagging,,"RRAD-T-009,RRAD-T-016",1,2,3,RRAD-T-009,0.05,Must,DRAFT,RRAD-FF-02_research.md,Metadata: Jurisdiction/Topic (US-013)
+RRAD-T-022,RRAD,RRAD-FF-02,US-013,DEV,Develop article review and redline dashboard,,RRAD-T-016,2,3,6,RRAD-T-016,0.3,Must,DRAFT,RRAD-FF-02_research.md,UI for manual redlining (Director approval)
+RRAD-T-023,RRAD,RRAD-FF-03,US-014,DEV,Analyze domains for coverage gaps,FALSE,RRAD-T-007,1,2,4,RRAD-T-007,0.1,Must,DRAFT,RRAD-FF-03_research.md,Identify missing UAE rulebooks (US-014)
+RRAD-T-024,RRAD,RRAD-FF-03,US-014,DEV,Identify stale docs and jurisdiction gaps,FALSE,RRAD-T-023,1,2,4,RRAD-T-023,0.15,Must,DRAFT,RRAD-FF-03_research.md,Scan document timestamps for updates
+RRAD-T-025,RRAD,RRAD-FF-03,US-014,DEV,Build framework for cross-reg conflict detection,FALSE,RRAD-T-008,1,2,4,RRAD-T-008,0.1,Must,DRAFT,RRAD-FF-03_research.md,Identify DFSA vs VARA contradictions
+RRAD-T-026,RRAD,RRAD-FF-03,US-014,DEV,Apply conflict detection to domain pairs,FALSE,RRAD-T-025,1,2,4,RRAD-T-025,0.15,Must,DRAFT,RRAD-FF-03_research.md,Run detection across UAE regulators (US-014)
+RRAD-T-027,RRAD,RRAD-FF-03,US-014,DEV,Test conflict detection on known samples,FALSE,RRAD-T-026,1,2,4,RRAD-T-025,0.2,Must,DRAFT,RRAD-FF-03_research.md,Verify detection of regulatory mismatches
+RRAD-T-028,RRAD,RRAD-FF-03,US-014,DEV,Implement business impact scoring,FALSE,RRAD-T-026,1,3,5,RRAD-T-026,0.15,Should,DRAFT,RRAD-FF-03_research.md,Score gaps by criticality (US-014)
+RRAD-T-029,RRAD,RRAD-FF-03,US-014,DEV,Generate prioritized remediation recs,FALSE,RRAD-T-028,1,2,4,RRAD-T-028,0.1,Should,DRAFT,RRAD-FF-03_research.md,Actionable items for gap closing
+RRAD-T-030,RRAD,RRAD-FF-03,US-014,DEV,Develop update classification logic,,RRAD-T-012,1,2,3,RRAD-T-012,0.1,Must,DRAFT,RRAD-FF-03_research.md,Categorize: Implementation deadline/Rule
+RRAD-T-031,RRAD,RRAD-FF-03,US-014,DEV,Extract affected compliance areas,,RRAD-T-030,2,3,5,RRAD-T-030,0.2,Must,DRAFT,RRAD-FF-03_research.md,NLP identification of firm types impacted
+RRAD-T-032,RRAD,RRAD-FF-03,US-014,DEV,Automate extraction of effective dates,,RRAD-T-007,1,2,4,RRAD-T-007,0.15,Must,DRAFT,RRAD-FF-03_research.md,Parse enforcement dates from text
+RRAD-T-033,RRAD,RRAD-FF-03,US-014,DEV,Implement knowledge refresh webhook for Agent 1,,"RRAD-T-011,RADC-T-033",1,1,2,RRAD-T-011,0.05,Should,DRAFT,RRAD-FF-03_research.md,Auto-trigger Agent 1 sync (US-014)
+RRAD-T-034,RRAD,RRAD-FF-04,US-022,DEV,Design Power BI dashboard schema,FALSE,RRAD-T-001,1,2,4,RRAD-T-001,0.1,Must,DRAFT,RRAD-FF-04_research.md,Data model for regulatory change trends
+RRAD-T-035,RRAD,RRAD-FF-04,US-022,DEV,Build Power BI reports for metrics coverage,FALSE,"RRAD-T-034,RRAD-T-036",1,3,5,RRAD-T-034,0.15,Must,DRAFT,RRAD-FF-04_research.md,Visualization for leadership (US-022)
+RRAD-T-036,RRAD,RRAD-FF-04,US-022,DEV,Establish automated ingestion to Power BI,,"RRAD-T-009,RRAD-T-034",1,2,3,RRAD-T-009,0.1,Must,DRAFT,RRAD-FF-04_research.md,Connect MS 365 storage to BI service
+RRAD-T-037,RRAD,RRAD-FF-04,US-022,DEV,Develop DAX measures for QA KPIs,,RRAD-T-034,2,4,6,RRAD-T-034,0.2,Must,DRAFT,RRAD-FF-04_research.md,Time-to-detect and publish measures
+RRAD-T-038,RRAD,RRAD-FF-04,US-022,DEV,End-to-end validation of dashboard accuracy,,RRAD-T-035,1,3,5,RRAD-T-035,0.15,Must,DRAFT,RRAD-FF-04_research.md,Verify integrity from scraper to Power BI
+RRAD-T-039,RRAD,RRAD-FF-05,US-023,DEV,Build notification service (Multi-channel),FALSE,,1,2,4,,0.1,Must,DRAFT,RRAD-FF-05_research.md,Email and Google Chat alerts (US-023)
+RRAD-T-040,RRAD,RRAD-FF-05,US-023,DEV,Implement significance classification via Gemini,FALSE,RRAD-T-011,1,2,4,RRAD-T-011,0.15,Must,DRAFT,RRAD-FF-05_research.md,Target users by domain interest (US-023)
+RRAD-T-041,RRAD,RRAD-FF-05,US-023,DEV,Implement SharePoint knowledge base publish,,"RRAD-T-009,RRAD-T-020",2,3,5,RRAD-T-009,0.2,Must,DRAFT,TBD,Markdown publish to SharePoint folders
+RRAD-T-042,RRAD,RRAD-FF-05,US-023,DEV,Develop Regulatory Change Log for Power BI,,"RRAD-T-011,RRAD-T-034",1,2,4,RRAD-T-011,0.1,Must,DRAFT,TBD,Change metadata log for BI consumption
+RRAD-T-043,RRAD,RRAD-FF-05,US-023,DEV,Implement Agent-to-Agent refresh trigger,,RRAD-T-040,1,2,3,RRAD-T-040,0.05,Should,DRAFT,TBD,Trigger Agent 1 Knowledge Store (US-023)
+RRAD-T-044,RRAD,RRAD-FF-06,US-024,DEV,Build feedback collection API,FALSE,,1,2,4,,0.1,Must,DRAFT,RRAD-FF-06_research.md,Capture thumbs up/down on articles
+RRAD-T-045,RRAD,RRAD-FF-06,US-024,DEV,Implement feedback analysis pipeline,FALSE,RRAD-T-044,1,3,5,RRAD-T-044,0.15,Must,DRAFT,RRAD-FF-06_research.md,Monthly model style adjustment (US-024)
+RRAD-T-046,RRAD,RRAD-FF-06,US-024,DEV,Develop feedback collection UI components,,RRAD-T-016,1,2,3,RRAD-T-016,0.1,Must,DRAFT,RRAD-FF-06_research.md,React feedback box in Agent 2 summary
+RRAD-T-047,RRAD,RRAD-FF-06,US-024,DEV,End-to-end testing of feedback loop,,"RRAD-T-045,RRAD-T-046",0.5,1,2,RRAD-T-045,0.2,Must,DRAFT,RRAD-FF-06_research.md,Verify feedback captured in BigQuery
+RRAD-T-048,RRAD,RRAD-FF-06,US-024,DEV,Implement feedback and QA pass rate dashboard,,"RRAD-T-045,RRAD-T-034",1,2,4,RRAD-T-045,0.1,Must,DRAFT,RRAD-FF-06_research.md,Visualize style alignment (US-024)
+WFLO-T-001,WFLO,WFLO-FF-01,US-015,DEV,Build Intake Stage (01) automation,TRUE,,1,2,3,,0.1,Must,DRAFT,Laura Brief,Automated Intake email and SP folder creation
+WFLO-T-002,WFLO,WFLO-FF-01,US-015,DEV,Build KYC/CDD Stage (02) orchestration,TRUE,WFLO-T-001,2,3,5,WFLO-T-001,0.15,Must,DRAFT,Laura Brief,KYC template generation and UBO collection tracker
+WFLO-T-003,WFLO,WFLO-FF-01,US-015,DEV,Build Scoping/Proposal (03) stage,TRUE,WFLO-T-002,2,3,5,WFLO-T-002,0.15,Must,DRAFT,Laura Brief,Engagement letter template and risk assessment
+WFLO-T-004,WFLO,WFLO-FF-01,US-015,DEV,Build Business Plan Stage (04) automation,TRUE,WFLO-T-003,1,2,4,WFLO-T-003,0.1,Must,DRAFT,Laura Brief,Generate BP and Policy templates for firms
+WFLO-T-005,WFLO,WFLO-FF-01,US-015,DEV,Build Internal QA/Approval (05) stage,TRUE,WFLO-T-004,2,3,5,WFLO-T-004,0.15,Should,DRAFT,Laura Brief,Internal review checklists and Director sign-off
+WFLO-T-006,WFLO,WFLO-FF-01,US-015,DEV,Build Regulator Submission (06) flow,TRUE,WFLO-T-005,2,3,5,WFLO-T-005,0.15,Should,DRAFT,Laura Brief,Portal upload checklists and fee payment alerts
+WFLO-T-007,WFLO,WFLO-FF-01,US-015,DEV,Design central Dataverse tracker schema,TRUE,,1,2,3,,0.1,Must,DRAFT,Phase 1 Responses,8-stage tracking for authorisations
+WFLO-T-008,WFLO,WFLO-FF-01,US-015,DEV,Build Power Automate flow for SP folder structure,TRUE,WFLO-T-007,2,3,5,WFLO-T-007,0.1,Must,DRAFT,Laura Brief,Automated folders 01-08 per project
+WFLO-T-009,WFLO,WFLO-FF-01,US-015,DEV,Prepare standard doc templates for mapping,TRUE,,3,5,8,,0.2,Must,DRAFT,Templates,Map KYC/BP to Power Automate placeholders
+WFLO-T-010,WFLO,WFLO-FF-01,US-015,DEV,Implement stage transition and email alerts,TRUE,WFLO-T-008,2,4,6,WFLO-T-008,0.15,Must,DRAFT,Phase 1 Responses,PA logic for automated client status updates
+WFLO-T-011,WFLO,WFLO-FF-01,US-016,DEV,Develop Power BI Authorisation Dashboard,TRUE,"WFLO-T-017,WFLO-T-022",3,5,7,WFLO-T-017,0.1,Should,DRAFT,Laura Brief,Project status and bottlenecks view (US-016)
+WFLO-T-012,WFLO,WFLO-FF-02,US-026,DEV,Design workflow template schema (YAML),TRUE,,1,2,4,,0.1,Must,DRAFT,WFLO-FF-02_research.md,Reusable compliance workflows (US-026)
+WFLO-T-013,WFLO,WFLO-FF-02,US-026,DEV,Implement workflow execution engine,TRUE,WFLO-T-012,2,3,5,WFLO-T-012,0.15,Must,DRAFT,WFLO-FF-02_research.md,Google Cloud Workflows for orchestration
+WFLO-T-014,WFLO,WFLO-FF-02,US-017,DEV,Develop Stage and Template Selection UI,TRUE,WFLO-T-013,2,4,6,WFLO-T-013,0.2,Must,DRAFT,TBD,UI for manual project initialization (US-017)
+WFLO-T-015,WFLO,WFLO-FF-02,US-017,DEV,Implement SP folder structure creation logic,TRUE,WFLO-T-013,3,5,8,WFLO-T-013,0.1,Must,DRAFT,TBD,MS Graph API integration for folders
+WFLO-T-016,WFLO,WFLO-FF-02,US-017,DEV,Implement automated doc template population,TRUE,"WFLO-T-015,WFLO-T-009",4,6,10,WFLO-T-015,0.2,Must,DRAFT,TBD,Dynamic field injection in KYC/BP docs
+WFLO-T-017,WFLO,WFLO-FF-02,US-017,DEV,Integrate centralized logging for Power BI,TRUE,"WFLO-T-013,WFLO-T-007",2,3,5,WFLO-T-013,0.05,Must,DRAFT,TBD,Write timestamps to Dataverse (US-017)
+WFLO-T-018,WFLO,WFLO-FF-03,US-027,DEV,Define SLA targets and SLO tracking,,,1,2,4,,0.1,Must,DRAFT,WFLO-FF-03_research.md,SLA measurement in Cloud Monitoring (US-027)
+WFLO-T-019,WFLO,WFLO-FF-03,US-027,DEV,Implement SLO alerting in Google Cloud,,WFLO-T-018,1,2,4,WFLO-T-018,0.15,Must,DRAFT,WFLO-FF-03_research.md,Performance target alerting (US-027)
+WFLO-T-020,WFLO,WFLO-FF-03,US-019,DEV,Develop SLA Compliance Dashboard in Power BI,TRUE,"WFLO-T-019,WFLO-T-011",2,3,5,WFLO-T-019,0.2,Should,DRAFT,TBD,Time-in-stage analytics (US-019)
+WFLO-T-021,WFLO,WFLO-FF-03,US-018,DEV,Implement milestone escalation in Power Automate,,WFLO-T-010,2,4,6,WFLO-T-010,0.15,Must,DRAFT,TBD,48-hour deadline escalation (US-018)
+WFLO-T-022,WFLO,WFLO-FF-03,US-018,DEV,Configure tracking fields in Dataverse,TRUE,WFLO-T-007,1,2,3,WFLO-T-007,0.1,Must,DRAFT,TBD,Columns for Target vs Actual completion
+WFLO-T-023,WFLO,WFLO-FF-03,US-018,DEV,Create escalation email templates,TRUE,WFLO-T-021,1,1,2,WFLO-T-021,0.05,Must,DRAFT,TBD,Templated messages for delays (US-018)
+WFLO-T-024,WFLO,WFLO-FF-04,US-028,DEV,Implement multi-channel alert router,TRUE,,2,3,5,,0.15,Must,DRAFT,WFLO-FF-04_research.md,Router for Google Chat/Email/Mobile (US-028)
+WFLO-T-025,WFLO,WFLO-FF-04,US-028,DEV,Build alert escalation and deduplication logic,TRUE,WFLO-T-024,1,2,4,WFLO-T-024,0.1,Must,DRAFT,WFLO-FF-04_research.md,Suppress duplicate alerts within 1 hour
+WFLO-T-026,WFLO,WFLO-FF-04,US-020,DEV,Develop Dataverse event triggers for notifications,TRUE,"WFLO-T-007,WFLO-T-024",1,2,4,WFLO-T-024,0.1,Must,DRAFT,TBD,Watcher for stage changes (US-020)
+WFLO-T-027,WFLO,WFLO-FF-04,US-020,DEV,Create and manage Google Chat/Email templates,TRUE,WFLO-T-024,1,2,3,WFLO-T-024,0.2,Must,DRAFT,TBD,HTML/Markdown templates for team (US-020)
+WFLO-T-028,WFLO,WFLO-FF-04,US-028,DEV,Implement 3-5 day unacknowledged escalation to Founders,TRUE,WFLO-T-025,1,2,3,WFLO-T-025,0.1,Must,DRAFT,TBD,Founder escalation for high-priority RFIs (US-028)
+,,,,,,,,,,,,,,,,

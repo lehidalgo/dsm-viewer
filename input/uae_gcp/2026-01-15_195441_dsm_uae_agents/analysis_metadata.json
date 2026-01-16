@@ -1,0 +1,23 @@
+{
+  "analysis_type": "dsm_analysis",
+  "timestamp": "2026-01-15T19:54:41.538787",
+  "input": {
+    "original_path": "/Users/laht/projects/dsmplanning/output/dacu/uae_gcp/E3_3_tasks.csv",
+    "filename": "E3_3_tasks.csv",
+    "size_bytes": 32761
+  },
+  "output_directory": "/Users/laht/projects/dsmplanning/output/uae_agents_20260106_181207/2026-01-15_195441_e3_3_tasks",
+  "config": {
+    "config_file": "/Users/laht/projects/dsmplanning/config/uae_gcp.yaml",
+    "columns": {
+      "id": "ID",
+      "name": "Name",
+      "dependencies": "FeedForwards"
+    },
+    "analysis": {
+      "clustering": true,
+      "sequencing": true,
+      "sequencing_method": "networkx_scc"
+    }
+  }
+}

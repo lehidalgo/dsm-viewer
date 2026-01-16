@@ -1,0 +1,248 @@
+{
+  "currency": "EUR",
+  "calculation_method": "PERT (Optimistic + 4\u00d7Most_Likely + Pessimistic) / 6",
+  "pert_unit": "days",
+  "config": {
+    "discount": 0.3,
+    "team": {
+      "devs": 3,
+      "hours_per_week_per_dev": 20.0,
+      "focus_factor": 0.75,
+      "effective_hours_per_week": 45.0
+    },
+    "costs": {
+      "labor_rate_per_hour": 11,
+      "fixed_monthly": 800.0
+    },
+    "pricing": {
+      "market_rate": 60.0,
+      "target_margin": 0.1,
+      "client_rate_full": 66.0,
+      "client_rate_discounted": 46.199999999999996,
+      "max_loss_risk": 0.05
+    },
+    "contingency": 0.01
+  },
+  "duration": {
+    "total_days": 293.5,
+    "total_weeks": 65.7,
+    "total_hours": 2348.0,
+    "capacity_weeks": 58.400000000000006,
+    "project_months": 16.424999999999997
+  },
+  "costs": {
+    "internal_cost": 28907.999999999996,
+    "fixed_overhead": 13139.999999999998,
+    "total_internal": 42047.99999999999,
+    "client_cost_full": 173448.0,
+    "discount_amount": 52034.39999999999,
+    "client_cost_net": 121413.59999999999,
+    "contingency_amount": 1214.136,
+    "total_investment": 122627.736,
+    "gross_margin": 92505.59999999999,
+    "gross_margin_pct": 76.19047619047619,
+    "net_margin": 79365.59999999999
+  },
+  "scope": {
+    "mvp_feature_count": 11,
+    "phase2_feature_count": 7,
+    "mvp_task_count": 93
+  },
+  "run_costs": {
+    "monthly": "2400",
+    "annual": "28800"
+  },
+  "roi": {
+    "expected_roi_pct": 62.03512066797025,
+    "payback_months": 7.4058018721691,
+    "total_annual_benefits": 227500.0
+  },
+  "phase_costs": [
+    {
+      "Phase": "Phase 0: Pilot Validation",
+      "Duration_Days": 25.0,
+      "Duration_Hours": 200.0,
+      "Internal_Cost": 2200.0,
+      "Client_Cost_Full": 13200.0,
+      "Discount_Amount": 3960.0,
+      "Client_Cost": 9240.0,
+      "Margin": 7040.0,
+      "Total_Cost": 9332.4
+    },
+    {
+      "Phase": "Phase 1: Foundation",
+      "Duration_Days": 47.833333333333336,
+      "Duration_Hours": 382.6666666666667,
+      "Internal_Cost": 4209.333333333334,
+      "Client_Cost_Full": 25256.0,
+      "Discount_Amount": 7576.799999999999,
+      "Client_Cost": 17679.2,
+      "Margin": 13469.866666666667,
+      "Total_Cost": 17855.992000000002
+    },
+    {
+      "Phase": "Phase 2: Agent 1 Core",
+      "Duration_Days": 142.83333333333331,
+      "Duration_Hours": 1142.6666666666665,
+      "Internal_Cost": 12569.333333333332,
+      "Client_Cost_Full": 75415.99999999999,
+      "Discount_Amount": 22624.799999999996,
+      "Client_Cost": 52791.19999999999,
+      "Margin": 40221.866666666654,
+      "Total_Cost": 53319.11199999999
+    },
+    {
+      "Phase": "Phase 3: Agent 2 Core",
+      "Duration_Days": 24.833333333333336,
+      "Duration_Hours": 198.66666666666669,
+      "Internal_Cost": 2185.3333333333335,
+      "Client_Cost_Full": 13112.000000000002,
+      "Discount_Amount": 3933.6000000000004,
+      "Client_Cost": 9178.400000000001,
+      "Margin": 6993.0666666666675,
+      "Total_Cost": 9270.184000000001
+    },
+    {
+      "Phase": "Phase 4: Workflow Core",
+      "Duration_Days": 78.0,
+      "Duration_Hours": 624.0,
+      "Internal_Cost": 6864.0,
+      "Client_Cost_Full": 41184.0,
+      "Discount_Amount": 12355.199999999999,
+      "Client_Cost": 28828.800000000003,
+      "Margin": 21964.800000000003,
+      "Total_Cost": 29117.088000000003
+    },
+    {
+      "Phase": "Phase 5: Integration & Go-Live",
+      "Duration_Days": 10.0,
+      "Duration_Hours": 80.0,
+      "Internal_Cost": 880.0,
+      "Client_Cost_Full": 5280.0,
+      "Discount_Amount": 1584.0,
+      "Client_Cost": 3696.0,
+      "Margin": 2816.0,
+      "Total_Cost": 3732.96
+    }
+  ],
+  "feature_costs": [
+    {
+      "Feature_ID": "RADC-FF-01",
+      "Name": "Regulatory Question & Answer Engine",
+      "Project": "RADC",
+      "Duration_Days": 38.5,
+      "Duration_Hours": 308.0,
+      "Internal_Cost": 3388.0,
+      "Client_Cost": 14229.6,
+      "Total_Cost": 14371.896
+    },
+    {
+      "Feature_ID": "RADC-FF-02",
+      "Name": "Intelligent Citation Grounding",
+      "Project": "RADC",
+      "Duration_Days": 23.166666666666664,
+      "Duration_Hours": 185.33333333333331,
+      "Internal_Cost": 2038.6666666666665,
+      "Client_Cost": 8562.399999999998,
+      "Total_Cost": 8648.023999999998
+    },
+    {
+      "Feature_ID": "RADC-FF-03",
+      "Name": "Regulatory Domain Coverage",
+      "Project": "RADC",
+      "Duration_Days": 47.833333333333336,
+      "Duration_Hours": 382.6666666666667,
+      "Internal_Cost": 4209.333333333334,
+      "Client_Cost": 17679.2,
+      "Total_Cost": 17855.992000000002
+    },
+    {
+      "Feature_ID": "RADC-FF-04",
+      "Name": "Contextual Application & Reasoning",
+      "Project": "RADC",
+      "Duration_Days": 22.0,
+      "Duration_Hours": 176.0,
+      "Internal_Cost": 1936.0,
+      "Client_Cost": 8131.200000000001,
+      "Total_Cost": 8212.512
+    },
+    {
+      "Feature_ID": "RADC-FF-06",
+      "Name": "Negative Assertion Detection",
+      "Project": "RADC",
+      "Duration_Days": 26.0,
+      "Duration_Hours": 208.0,
+      "Internal_Cost": 2288.0,
+      "Client_Cost": 9609.6,
+      "Total_Cost": 9705.696
+    },
+    {
+      "Feature_ID": "RADC-FF-08",
+      "Name": "Hallucination Prevention & Validation",
+      "Project": "RADC",
+      "Duration_Days": 33.166666666666664,
+      "Duration_Hours": 265.3333333333333,
+      "Internal_Cost": 2918.6666666666665,
+      "Client_Cost": 12258.400000000001,
+      "Total_Cost": 12380.984000000002
+    },
+    {
+      "Feature_ID": "RRAD-FF-01",
+      "Name": "Weekly Regulatory Change Monitoring",
+      "Project": "RRAD",
+      "Duration_Days": 24.833333333333336,
+      "Duration_Hours": 198.66666666666669,
+      "Internal_Cost": 2185.3333333333335,
+      "Client_Cost": 9178.400000000001,
+      "Total_Cost": 9270.184000000001
+    },
+    {
+      "Feature_ID": "WFLO-FF-01",
+      "Name": "Licensing Project Orchestration",
+      "Project": "WFLO",
+      "Duration_Days": 36.166666666666664,
+      "Duration_Hours": 289.3333333333333,
+      "Internal_Cost": 3182.6666666666665,
+      "Client_Cost": 13367.2,
+      "Total_Cost": 13500.872000000001
+    },
+    {
+      "Feature_ID": "WFLO-FF-02",
+      "Name": "Dynamic Folder & Template Management",
+      "Project": "WFLO",
+      "Duration_Days": 24.0,
+      "Duration_Hours": 192.0,
+      "Internal_Cost": 2112.0,
+      "Client_Cost": 8870.4,
+      "Total_Cost": 8959.104
+    },
+    {
+      "Feature_ID": "WFLO-FF-03",
+      "Name": "SLA Milestone Tracking & Escalation",
+      "Project": "WFLO",
+      "Duration_Days": 6.333333333333333,
+      "Duration_Hours": 50.666666666666664,
+      "Internal_Cost": 557.3333333333333,
+      "Client_Cost": 2340.8,
+      "Total_Cost": 2364.208
+    },
+    {
+      "Feature_ID": "WFLO-FF-04",
+      "Name": "Automated Notification System",
+      "Project": "WFLO",
+      "Duration_Days": 11.5,
+      "Duration_Hours": 92.0,
+      "Internal_Cost": 1012.0,
+      "Client_Cost": 4250.4,
+      "Total_Cost": 4292.9039999999995
+    }
+  ],
+  "effort_by_role": [
+    {
+      "Role": "Backend Developer",
+      "Hours": 2348.0,
+      "% of MVP": 100.0,
+      "Primary Phases": "Agent 1, Agent 2, Workflow"
+    }
+  ]
+}
